@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
-/* Layout: a stone-floor board as the hero, rules beside it; below, statue diagrams, hints and a folded solution walkthrough. */
+/* Layout: a stone-floor board as the hero, rules beside it; level tabs switch the board, hints and folded solution. */
 :root {
   --bg: #e3e5df;
   --surface: #eff1ec;
@@ -60,14 +60,21 @@ h2 { font-size: 1.6rem; font-weight: 900; letter-spacing: 0.03em; }
 h3 { font-size: 1.15rem; font-weight: 700; }
 p { margin: 0; }
 .eyebrow { font-size: 0.8rem; letter-spacing: 0.18em; color: var(--muted); font-weight: 500; }
-.lede { max-width: 62ch; color: var(--ink); }
+.lede { max-width: 62ch; }
 .muted { color: var(--muted); }
 .coord { font-family: var(--mono); font-weight: 600; font-size: 0.92em; letter-spacing: 0.02em; }
 section { display: grid; gap: 20px; }
 .sec-head { display: grid; gap: 6px; }
 .sec-head p { max-width: 64ch; color: var(--muted); }
-
 header { display: grid; gap: 14px; }
+
+/* ---------- level tabs ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: inherit; text-align: left; cursor: pointer; padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; line-height: 1.4; }
+.tab b { font-family: var(--display); font-size: 1.05rem; }
+.tab span { font-size: 0.8rem; color: var(--muted); }
+.tab[aria-pressed="true"] { background: var(--statue); border-color: var(--statue); color: var(--statue-ink); }
+.tab[aria-pressed="true"] span { color: inherit; opacity: 0.8; }
 
 /* ---------- board ---------- */
 .play { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; align-items: start; }
@@ -92,7 +99,7 @@ header { display: grid; gap: 14px; }
 button.cell { cursor: default; }
 button.cell.can { cursor: pointer; box-shadow: inset 0 0 0 2px var(--jade); }
 button.cell.can:hover { background: var(--jade-soft); }
-button.cell:focus-visible, .door:focus-visible, .btn:focus-visible, summary:focus-visible { outline: 3px solid var(--jade); outline-offset: 2px; }
+button.cell:focus-visible, .door:focus-visible, .btn:focus-visible, .tab:focus-visible, summary:focus-visible { outline: 3px solid var(--jade); outline-offset: 2px; }
 
 .statue { position: absolute; inset: 8%; border-radius: 4px; background: var(--statue); color: var(--statue-ink); display: grid; place-items: center; }
 .statue .glyph { font-family: var(--display); font-weight: 900; font-size: clamp(1rem, 5.2vw, 1.55rem); line-height: 1; }
@@ -107,6 +114,7 @@ button.cell:focus-visible, .door:focus-visible, .btn:focus-visible, summary:focu
 .mini .facing::before { border-left-width: 5px; border-right-width: 5px; border-bottom-width: 6px; }
 .pips { position: absolute; bottom: 3px; left: 4px; display: flex; gap: 3px; }
 .pips i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+.pips.gem i { border-radius: 1px; transform: rotate(45deg); width: 5px; height: 5px; }
 .pips i.on { background: var(--charge); box-shadow: 0 0 6px var(--charge); }
 
 .me { position: relative; z-index: 2; width: 56%; aspect-ratio: 1; border-radius: 50%; background: var(--jade); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: clamp(0.8rem, 3.6vw, 1rem); box-shadow: 0 0 0 3px var(--surface); }
@@ -125,7 +133,7 @@ button.cell:focus-visible, .door:focus-visible, .btn:focus-visible, summary:focu
 @keyframes flash { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cell.hit::after { animation: none; } }
 
-.door { grid-column: 2 / 5; border: 0; border-radius: 4px; font: inherit; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; padding: 4px 0; text-align: center; color: var(--muted); background: transparent; border: 1px dashed var(--line); }
+.door { grid-column: 2 / 5; border-radius: 4px; font: inherit; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; padding: 4px 0; text-align: center; color: var(--muted); background: transparent; border: 1px dashed var(--line); }
 .mini .door { font-size: 0.65rem; padding: 1px 0; }
 .door.exit { color: var(--jade); border-color: var(--jade); }
 .door.can { background: var(--jade); color: #fff; cursor: pointer; border-style: solid; }
@@ -155,7 +163,7 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0
 .log li.bad { color: var(--danger); }
 
 .rules { display: grid; gap: 10px; }
-.rules ol, .rules ul { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.rules ul { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
 .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.88rem; }
 .flow span { padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
 .flow em { font-style: normal; color: var(--muted); }
@@ -164,9 +172,9 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0
 .cycles { display: grid; gap: 28px; }
 .cycle { display: grid; gap: 12px; }
 .strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
-.frame { flex: 0 0 auto; display: grid; gap: 4px; justify-items: center; font-size: 0.78rem; text-align: center; width: 84px; }
+.frame { flex: 0 0 auto; display: grid; gap: 4px; justify-items: center; align-content: start; font-size: 0.78rem; text-align: center; min-width: 84px; }
 .frame .k { font-family: var(--mono); font-weight: 600; color: var(--muted); }
-.mg { display: grid; gap: 2px; width: 72px; padding: 3px; background: var(--void); border-radius: 4px; }
+.mg { display: grid; gap: 2px; padding: 3px; background: var(--void); border-radius: 4px; }
 .mg div { aspect-ratio: 1; border-radius: 2px; background: var(--tile-light); position: relative; display: grid; place-items: center; }
 .mg div.hit { background: var(--danger); }
 .mg div.s { background: var(--statue); color: var(--statue-ink); font-family: var(--display); font-weight: 900; font-size: 0.75rem; }
@@ -177,16 +185,21 @@ label.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0
 .pips.m { bottom: 1px; left: 2px; gap: 2px; }
 .pips.m i { width: 4px; height: 4px; }
 
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.card { padding: 14px 16px; border-radius: 6px; background: var(--surface); display: grid; gap: 4px; align-content: start; }
+.card p { font-size: 0.92rem; }
+
 .ask { padding: 22px 24px; border-radius: 6px; background: var(--statue); color: var(--statue-ink); display: grid; gap: 8px; }
 .ask h2 { color: inherit; }
 .ask p { max-width: 62ch; }
 
 details { border-top: 1px solid var(--line); padding-top: 12px; }
-details:last-of-type { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.hints details:last-child { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
 summary { cursor: pointer; font-weight: 700; font-family: var(--display); font-size: 1.05rem; }
 .hints details > div { padding-top: 10px; max-width: 64ch; }
-.hints { display: grid; gap: 0; }
+.hints { display: grid; }
 
+.solution-gate { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
 .solution-gate summary { font-size: 1.25rem; }
 .sol { display: grid; gap: 40px; padding-top: 18px; }
 .step { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -211,25 +224,21 @@ td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 td .atk { color: var(--danger); font-weight: 700; }
 td .chg { color: var(--charge); }
 tr.cur td { background: var(--jade-soft); }
-tr.gate td.n { color: var(--danger); font-weight: 700; }
-
-.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-.note { padding: 16px 18px; border-radius: 6px; background: var(--surface); display: grid; gap: 6px; align-content: start; }
-.note p { font-size: 0.92rem; }
 </style>
 
 <div class="wrap">
   <header>
     <div class="eyebrow">邏輯謎題 · 古廟逃脫</div>
     <h1>古廟跳格子陷阱</h1>
-    <p class="lede">你在古廟深處找到了出口，但通往石門的走道是一片 5×7 的石磚地。身後的入口已經轟然關上。地上四座石像會在你<strong>每踩一格</strong>時各做一個動作。你在入口觀察了一陣子，記下了每座石像現在的狀態。目標：<strong>一次都不被打到</strong>，走到出口。</p>
+    <p class="lede">你在古廟深處找到了出口，但通往石門的走道是一片 5×7 的石磚地。身後的入口已經轟然關上。地上的石像會在你<strong>每踩一格</strong>時各做一個動作。你在入口觀察了一陣子，記下了每座石像現在的狀態。目標：<strong>一次都不被打到</strong>，走到出口。</p>
+    <div class="tabs" role="group" aria-label="選擇關卡" id="tabs"></div>
   </header>
 
   <!-- ===== Board + rules ===== -->
   <section aria-labelledby="h-board">
     <div class="sec-head">
       <h2 id="h-board">石廳地圖</h2>
-      <p>可以直接在地圖上試走：綠框是你下一步能踩的格子。每一步之後，被攻擊的格子會打上紅色斜線。</p>
+      <p id="levelBlurb"></p>
     </div>
     <div class="play">
       <div class="board-col">
@@ -249,7 +258,7 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
             <label class="toggle"><input type="checkbox" id="preview"> 顯示下一步會被打的格子</label>
           </div>
         </div>
-        <div class="msg" id="msg" aria-live="polite">點 <span class="coord">C1</span> 踏進石廳。</div>
+        <div class="msg" id="msg" aria-live="polite"></div>
         <div class="states" id="states"></div>
         <ol class="log" id="log"></ol>
 
@@ -258,11 +267,11 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
           <ul>
             <li>每一步必須移到<strong>上下左右</strong>相鄰的一格。不能斜走、不能跳格，也<strong>不能原地不動</strong>。</li>
             <li>石像與深淵都不能踩。入口在你踏上 <span class="coord">C1</span> 後就關閉，不能退回去。</li>
-            <li>從 <span class="coord">C7</span> 往上一步就是出口。踏出石廳的那一步不會觸發石像。</li>
-            <li>石像的攻擊打到深淵、牆壁或其他石像時沒有效果。</li>
+            <li>從 <span class="coord">C7</span> 往上一步就是出口。踏出石廳的那一步不會觸發石像，但也算一步。</li>
+            <li>攻擊打到深淵、牆壁或其他石像時沒有效果。箭會飛過深淵，但會被石像擋住。</li>
           </ul>
           <div class="flow" aria-label="每一步的結算順序">
-            <span>① 你踩上新格子</span><em>→</em><span>② 四座石像同時做下一個動作</span><em>→</em><span>③ 你的格子被打到就失敗</span>
+            <span>① 你踩上新格子</span><em>→</em><span>② 所有石像同時做下一個動作</span><em>→</em><span>③ 你的格子被打到就失敗</span>
           </div>
         </div>
       </div>
@@ -272,8 +281,8 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
   <!-- ===== Statue behaviour ===== -->
   <section aria-labelledby="h-statues">
     <div class="sec-head">
-      <h2 id="h-statues">兩種石像</h2>
-      <p>每座石像依照固定的動作循環。你每踩一格，它就往下做一個動作。</p>
+      <h2 id="h-statues">三種石像</h2>
+      <p>每座石像依照固定的動作循環。你每踩一格，它就往下做一個動作。第一關只有刀衛和石獅，第二關三種混搭。</p>
     </div>
     <div class="cycles">
       <div class="cycle">
@@ -286,24 +295,22 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
         <p class="muted">蓄力時眼睛會亮一顆。兩顆都亮之後的下一步，橫掃面前的左前、正前、右前三格，然後眼睛熄滅重來。石獅不會轉向。</p>
         <div class="strip" id="lionStrip"></div>
       </div>
+      <div class="cycle">
+        <h3>弓手像「弓」：拉弓 → 拉弓 → 拉弓 → 放箭</h3>
+        <p class="muted">每拉一次弓，弓上亮一顆寶石。三顆都亮之後的下一步放箭，箭沿面向一路飛到牆邊，路上每一格都會被打到。箭會飛過深淵，但會被其他石像擋住。弓手不會轉向。</p>
+        <div class="strip" id="archerStrip"></div>
+      </div>
     </div>
   </section>
 
   <!-- ===== Observed state ===== -->
   <section aria-labelledby="h-obs">
-    <div class="sec-head">
-      <h2 id="h-obs">你觀察到的狀態</h2>
-    </div>
-    <div class="notes">
-      <div class="note"><h3>刀衛甲 <span class="coord">B1</span></h3><p>面朝<strong>北</strong>，刀已舉起：下一個動作是<strong>攻擊</strong>。</p></div>
-      <div class="note"><h3>刀衛乙 <span class="coord">B4</span></h3><p>面朝<strong>西</strong>，刀已舉起：下一個動作是<strong>攻擊</strong>。</p></div>
-      <div class="note"><h3>石獅甲 <span class="coord">A2</span></h3><p>面朝<strong>東</strong>，雙眼全暗：還要蓄力 2 次，第 3 步橫掃。</p></div>
-      <div class="note"><h3>石獅乙 <span class="coord">D2</span></h3><p>面朝<strong>北</strong>，雙眼全暗：還要蓄力 2 次，第 3 步橫掃。</p></div>
-    </div>
+    <div class="sec-head"><h2 id="h-obs">你觀察到的狀態</h2></div>
+    <div class="cards" id="observed"></div>
   </section>
 
   <div class="ask">
-    <div class="eyebrow" style="color:inherit;opacity:.8">題目</div>
+    <div class="eyebrow" style="color:inherit;opacity:.8" id="askLevel">題目</div>
     <h2>最少要走幾步，才能毫髮無傷地走出石廳？</h2>
     <p>請寫出完整路線（「走出出口」那一步也算一步）。</p>
   </div>
@@ -311,11 +318,7 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
   <!-- ===== Hints ===== -->
   <section aria-labelledby="h-hints">
     <div class="sec-head"><h2 id="h-hints">提示</h2><p>卡關時再一個一個打開。</p></div>
-    <div class="hints">
-      <details><summary>提示一：地磚的顏色</summary><div><p>地板是深淺交錯的棋盤。你每一步都必須移動，那麼第奇數步時你站在哪種顏色上？刀衛只在第幾步攻擊？</p></div></details>
-      <details><summary>提示二：第 3 排</summary><div><p>把第 3 排的 <span class="coord">B3</span>、<span class="coord">C3</span>、<span class="coord">D3</span> 會被打到的步數都列出來。你一定得從這一排經過。</p></div></details>
-      <details><summary>提示三：怎麼「等」</summary><div><p>不能原地等，但可以來回踱步。來回一次會多 2 步。為什麼只多 2 步不夠？看看第 3 步時入口附近哪些格子安全。</p></div></details>
-    </div>
+    <div class="hints" id="hints"></div>
   </section>
 
   <!-- ===== Solution ===== -->
@@ -325,59 +328,14 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
       <div class="sol">
         <div>
           <p class="eyebrow">答案</p>
-          <p class="answer">最少 12 步：<br>
-            <span class="coord">C1 → D1 → E1 → D1 → C1 → C2 → C3 → C4 → C5 → C6 → C7 →</span> 出口</p>
-          <p class="muted">這也是唯一的 12 步路線（用程式窮舉所有走法驗證過）。</p>
+          <p class="answer" id="answer"></p>
+          <p class="muted">這也是唯一的最短路線（用程式窮舉所有走法驗證過）。</p>
         </div>
-
-        <div class="step">
-          <div id="dParity"></div>
-          <div class="txt">
-            <div class="num">思路 1</div>
-            <h3>棋盤染色：刀衛乙是紙老虎</h3>
-            <p>每一步都要換到相鄰格，所以你踩的顏色一定深、淺交替：從深色的 <span class="coord">C1</span> 出發，<strong>奇數步一定站在深色磚，偶數步一定站在淺色磚</strong>。</p>
-            <p>刀衛「攻擊、轉身」交替，只在第 1、3、5、7… 步攻擊，也就是只打得到<strong>此刻站在深色磚上的你</strong>。一座石像上下左右四格的顏色都一樣：</p>
-            <p>・刀衛甲（<span class="coord">B1</span>）四周是<span style="color:var(--danger);font-weight:700">深色</span>：真的危險。<br>
-               ・刀衛乙（<span class="coord">B4</span>）四周 <span class="coord">B3</span>、<span class="coord">C4</span>、<span class="coord">B5</span> 是<span style="color:var(--charge);font-weight:700">淺色</span>：你站在那裡時一定是偶數步，它剛好只會轉身。<strong>它永遠打不到你，可以直接忽略。</strong></p>
-          </div>
-        </div>
-
-        <div class="step">
-          <div id="dGate"></div>
-          <div class="txt">
-            <div class="num">思路 2</div>
-            <h3>第 3 排是一道掃擊閘門</h3>
-            <p>石獅甲掃 <span class="coord">B1·B2·B3</span>，石獅乙掃 <span class="coord">C3·D3·E3</span>。兩隻都從 0 開始蓄力，所以<strong>同時在第 3、6、9、12… 步橫掃</strong>。</p>
-            <p>第 3 排能站的只有 <span class="coord">B3</span>、<span class="coord">C3</span>、<span class="coord">D3</span>，全部在掃擊範圍內，而且想往上走一定得經過這一排。所以：<strong>經過第 3 排的那一步，不能是 3 的倍數。</strong></p>
-            <p>直直往上走會在第 3 步踩到 <span class="coord">C3</span>，正好被掃中。</p>
-          </div>
-        </div>
-
-        <div class="step">
-          <div id="dT3"></div>
-          <div class="txt">
-            <div class="num">思路 3</div>
-            <h3>只拖延 2 步不夠</h3>
-            <p>不能原地等，只能來回踱步，而且由思路 1，拖延的步數一定是偶數。</p>
-            <p>若只拖延 2 步，就得在第 5 步到 <span class="coord">C3</span>，也就是第 4 步在 <span class="coord">C2</span>，第 3 步在 <span class="coord">C2</span> 的鄰格。但第 3 步時 <span class="coord">C2</span> 的鄰格全是死路：<span class="coord">C1</span> 被刀衛甲砍、<span class="coord">B2</span> 和 <span class="coord">C3</span> 被石獅掃、<span class="coord">D2</span> 是石像。從 <span class="coord">B3</span> 或 <span class="coord">D3</span> 在第 4 步過閘也一樣進不去。</p>
-            <p>所以最早只能在<strong>第 7 步</strong>通過 <span class="coord">C3</span>，要拖延 4 步。</p>
-          </div>
-        </div>
-
-        <div class="step">
-          <div id="dPath"></div>
-          <div class="txt">
-            <div class="num">思路 4</div>
-            <h3>第 3 步唯一的安全格是 E1</h3>
-            <p>第 2 步如果去 <span class="coord">C2</span>，第 3 步無路可走。所以第 2 步只能往右到 <span class="coord">D1</span>，第 3 步再往右躲到 <span class="coord">E1</span>，這是附近唯一安全的格子。</p>
-            <p>之後折返 <span class="coord">D1</span>（4）→ <span class="coord">C1</span>（5，刀衛甲此時砍向南方的石門）→ <span class="coord">C2</span>（6，石獅掃的是 B2、B3、C3、D3，C2 不在範圍內）→ <span class="coord">C3</span>（7）過閘。</p>
-            <p>過了第 3 排就只剩紙老虎刀衛乙，直走 <span class="coord">C4 → C7</span>，第 12 步走出出口。</p>
-          </div>
-        </div>
+        <div class="sol" id="steps" style="padding-top:0"></div>
 
         <div class="sec-head">
           <h3>逐步重播</h3>
-          <p>拖動滑桿或按上一步、下一步，看每一步四座石像在做什麼。</p>
+          <p>拖動滑桿或按上一步、下一步，看每一步石像在做什麼。</p>
         </div>
         <div class="replay">
           <div class="board-col"><div id="replayBoard" style="width:100%"></div></div>
@@ -392,7 +350,7 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
           </div>
         </div>
 
-        <div class="sec-head"><h3>完整時間表</h3><p>紅色步數是石獅的橫掃回合。</p></div>
+        <div class="sec-head"><h3>完整時間表</h3><p>紅字是打得到人的動作。</p></div>
         <div class="tbl-wrap"><table id="timeline"></table></div>
       </div>
     </details>
@@ -402,102 +360,202 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
   <section aria-labelledby="h-notes">
     <div class="sec-head">
       <h2 id="h-notes">出題筆記</h2>
-      <p>這一關用了三個機關，每個都可以單獨調整難度。</p>
+      <p>兩關的答案都用程式窮舉過。三種石像的週期是 2、3、4 步，整個石廳每 24 步循環一次。</p>
     </div>
-    <div class="notes">
-      <div class="note"><h3>紙老虎（奇偶性）</h3><p>刀衛的週期是 2（攻、轉），棋盤也是 2 色，所以「刀衛的位置顏色」決定它是真威脅還是擺設。把刀衛乙往上移一格到 <span class="coord">B5</span>，它四周就變成深色格，立刻成為真威脅。</p></div>
-      <div class="note"><h3>同步閘門（週期 3）</h3><p>兩隻石獅蓄力同步，把整排封死。只要讓兩隻錯開，閘門就會出現空檔：石獅乙一開始亮 1 顆眼睛，直走 8 步就能過；石獅甲一開始亮 1 顆，最少變成 10 步。</p></div>
-      <div class="note"><h3>被迫繞路（2 與 3 互質）</h3><p>來回踱步只能 +2 步，閘門是每 3 步一次，2 與 3 互質，所以想調時間一定要繞。刀衛甲守在入口，讓最省的 +2 方案失效，逼玩家多繞一圈。</p></div>
+    <div class="cards">
+      <div class="card"><h3>紙老虎（奇偶性）</h3><p>刀衛只在奇數步攻擊，而你在哪種顏色的磚上取決於步數奇偶。刀衛四周顏色不對，就永遠打不到你。把它往上或往下移一格就會變成真威脅。</p></div>
+      <div class="card"><h3>同步閘門（週期 3）</h3><p>第一關兩隻石獅同步，把第 3 排封死。讓石獅乙一開始亮 1 顆眼睛，兩者錯開，直走 8 步就能過。</p></div>
+      <div class="card"><h3>被迫繞路（2 與 3 互質）</h3><p>來回踱步只能 +2 步，閘門每 3 步一次，想調時間只能在安全的地方來回走。在入口放一座刀衛，就能讓最省的踱步點失效。</p></div>
+      <div class="card"><h3>交叉火力（第二關）</h3><p>弓手射整條線、石獅掃一排，週期 4 與 3 疊在一起，B 欄幾乎沒有安全的步數。弓手乙一開始只要不是亮 1 顆寶石，左邊的捷徑就會打開，最少變 12 步。</p></div>
+      <div class="card"><h3>安全的危險區（第二關）</h3><p>唯一的踱步點 E4、E5 緊貼著紙老虎刀衛乙。沒看出奇偶性的玩家，不敢在那裡停留。</p></div>
     </div>
   </section>
 </div>
 
 <script>
 (function () {
-  const W = 5, H = 7, COLS = "ABCDE";
-  const HOLES = new Set(["A1", "A3", "A4", "A7", "D5", "E3", "E5", "E7"]);
-  const STATUES = [
-    { id: "g1", type: "guard", name: "刀衛甲", tag: "甲", at: "B1", dir: "N" },
-    { id: "g2", type: "guard", name: "刀衛乙", tag: "乙", at: "B4", dir: "W" },
-    { id: "l1", type: "lion",  name: "石獅甲", tag: "甲", at: "A2", dir: "E", charge: 0 },
-    { id: "l2", type: "lion",  name: "石獅乙", tag: "乙", at: "D2", dir: "N", charge: 0 },
-  ];
-  const START = "C1", EXIT_FROM = "C7", EXIT = "EXIT";
-  const SOLUTION = ["C1", "D1", "E1", "D1", "C1", "C2", "C3", "C4", "C5", "C6", "C7", EXIT];
+  const COLS = "ABCDE", W = 5, H = 7, EXIT = "EXIT", START = "C1", EXIT_FROM = "C7";
   const DIRS = { N: [0, 1], E: [1, 0], S: [0, -1], W: [-1, 0] };
   const ORDER = ["N", "E", "S", "W"];
   const DIRNAME = { N: "北", E: "東", S: "南", W: "西" };
   const ROT = { N: 0, E: 90, S: 180, W: 270 };
+  const GLYPH = { guard: "衛", lion: "獅", archer: "弓" };
+  const MAXPIPS = { lion: 2, archer: 3 };
+  const c = (k) => "<span class='coord'>" + k + "</span>";
 
-  const K = (c, r) => COLS[c] + (r + 1);
+  const LEVELS = [
+    {
+      id: "l1", name: "第一關", title: "石獅閘門", blurb: "4 座石像：刀衛 2、石獅 2",
+      holes: ["A1", "A3", "A4", "A7", "D5", "E3", "E5", "E7"],
+      statues: [
+        { kind: "guard", name: "刀衛甲", tag: "甲", at: "B1", dir: "N", phase: 0 },
+        { kind: "guard", name: "刀衛乙", tag: "乙", at: "B4", dir: "W", phase: 0 },
+        { kind: "lion", name: "石獅甲", tag: "甲", at: "A2", dir: "E", phase: 0 },
+        { kind: "lion", name: "石獅乙", tag: "乙", at: "D2", dir: "N", phase: 0 },
+      ],
+      solution: ["C1", "D1", "E1", "D1", "C1", "C2", "C3", "C4", "C5", "C6", "C7", EXIT],
+      hints: [
+        ["地磚的顏色", "地板是深淺交錯的棋盤。你每一步都必須移動，那麼第奇數步時你站在哪種顏色上？刀衛只在第幾步攻擊？"],
+        ["第 3 排", "把第 3 排的 " + c("B3") + "、" + c("C3") + "、" + c("D3") + " 會被打到的步數都列出來。你一定得從這一排經過。"],
+        ["怎麼「等」", "不能原地等，但可以來回踱步。來回一次會多 2 步。為什麼只多 2 步不夠？看看第 3 步時入口附近哪些格子安全。"],
+      ],
+      steps: [
+        { title: "棋盤染色：刀衛乙是紙老虎", diagram: { t: 0, parity: true, showHits: false, marks: { B2: "bad", C1: "bad", B3: "ring", C4: "ring", B5: "ring" } },
+          html: "<p>每一步都要換到相鄰格，所以你踩的顏色一定深、淺交替：從深色的 " + c("C1") + " 出發，<strong>奇數步一定站在深色磚，偶數步一定站在淺色磚</strong>。</p><p>刀衛「攻擊、轉身」交替，只在第 1、3、5… 步攻擊，只打得到站在深色磚上的你。一座石像上下左右四格的顏色都一樣：刀衛甲（" + c("B1") + "）四周是深色，真的危險；刀衛乙（" + c("B4") + "）四周 " + c("B3") + "、" + c("C4") + "、" + c("B5") + " 是淺色，<strong>它永遠打不到你</strong>。</p>" },
+        { title: "第 3 排是一道掃擊閘門", diagram: { t: 3, marks: { B3: "band", C3: "band", D3: "band" } },
+          html: "<p>石獅甲掃 " + c("B1·B2·B3") + "，石獅乙掃 " + c("C3·D3·E3") + "。兩隻都從 0 開始蓄力，所以<strong>同時在第 3、6、9、12… 步橫掃</strong>。</p><p>第 3 排能站的 " + c("B3") + "、" + c("C3") + "、" + c("D3") + " 全在範圍內，所以<strong>經過第 3 排的那一步不能是 3 的倍數</strong>。直直往上走會在第 3 步踩到 " + c("C3") + "，正好被掃中。</p>" },
+        { title: "只拖延 2 步不夠", diagram: { t: 3, marks: { C2: "ring" } },
+          html: "<p>不能原地等，只能來回踱步，拖延的步數一定是偶數。拖 2 步就得在第 4 步站在 " + c("C2") + "，但第 3 步時 " + c("C2") + " 的鄰格全是死路：" + c("C1") + " 被刀衛甲砍、" + c("B2") + " 和 " + c("C3") + " 被石獅掃、" + c("D2") + " 是石像。</p><p>所以最早只能在<strong>第 7 步</strong>通過 " + c("C3") + "，要拖延 4 步。</p>" },
+        { title: "第 3 步唯一的安全格是 E1", diagram: { t: 3, pos: "E1", marks: { E1: "safe" } },
+          html: "<p>第 2 步去 " + c("C2") + " 就無路可退，只能往右到 " + c("D1") + "，第 3 步再躲到 " + c("E1") + "。</p><p>之後折返 " + c("D1") + "（4）→ " + c("C1") + "（5，刀衛甲砍向南方石牆）→ " + c("C2") + "（6，石獅掃的是 B2、B3、C3、D3）→ " + c("C3") + "（7）過閘，直走到第 12 步走出出口。</p>" },
+      ],
+      captions: [
+        "站在入口。四座石像都還沒動。",
+        "踏上 C1。刀衛甲攻擊北方 B2，不是你。兩隻石獅各亮起 1 顆眼睛。",
+        "往右到 D1。這一步若改去 C2，下一步就無路可退。",
+        "閘門回合：石獅橫掃第 3 排，刀衛甲同時砍向 C1。你在 E1，附近唯一的安全格。",
+        "折返 D1。刀衛甲轉向南方。",
+        "回到 C1。刀衛甲這次砍向南方的石牆，C1 安全。石獅雙眼全亮。",
+        "前進 C2。石獅又掃一次，範圍是 B2、B3、C3、D3，C2 剛好在外面。",
+        "第 7 步，不是 3 的倍數：安全穿過閘門 C3。刀衛乙砍向 B3，那是淺色格。",
+        "C4 緊貼刀衛乙，但第 8 步是偶數步，它只會轉身。",
+        "第 9 步石獅橫掃，你已經在閘門後面了。",
+        "C6。",
+        "C7。刀衛乙攻擊北方 B5，刀衛甲攻擊 C1，都打不到你。",
+        "第 12 步走出石門，毫髮無傷。",
+      ],
+    },
+    {
+      id: "l2", name: "第二關", title: "交叉火力", blurb: "6 座石像三種混搭：刀衛 2、石獅 2、弓手 2",
+      holes: ["B1", "D5", "E7"],
+      statues: [
+        { kind: "guard", name: "刀衛甲", tag: "甲", at: "D3", dir: "S", phase: 0 },
+        { kind: "guard", name: "刀衛乙", tag: "乙", at: "D4", dir: "N", phase: 0 },
+        { kind: "lion", name: "石獅甲", tag: "甲", at: "C3", dir: "W", phase: 1 },
+        { kind: "lion", name: "石獅乙", tag: "乙", at: "D7", dir: "E", phase: 1 },
+        { kind: "archer", name: "弓手甲", tag: "甲", at: "E1", dir: "W", phase: 2 },
+        { kind: "archer", name: "弓手乙", tag: "乙", at: "B6", dir: "S", phase: 1 },
+      ],
+      solution: ["C1", "C2", "D2", "E2", "E3", "E4", "E5", "E4", "E5", "E6", "D6", "C6", "C7", EXIT],
+      hints: [
+        ["左半邊的入口", "左半邊只有一個入口。它在哪？那一格什麼時候才踩得上去？"],
+        ["老朋友", "第一關的棋盤觀察還有用。哪一座刀衛是紙老虎？"],
+        ["右邊的兩個時限", c("E3") + " 什麼時候不能踩？" + c("E6") + " 什麼時候不能踩？拖延要放在哪裡？"],
+      ],
+      steps: [
+        { title: "左邊是死亡走廊", diagram: { t: 3, marks: { B2: "ring", B3: "band", B4: "band", B5: "band" } },
+          html: "<p>左半邊唯一的入口是 " + c("B2") + "（" + c("B1") + " 是深淵，" + c("A1") + " 只通 " + c("A2") + "）。" + c("B2") + " 是深色磚，只有奇數步踩得上去。</p><p>弓手乙在第 3、7、11 步射穿整個 B 欄，石獅甲在第 2、5、8、11 步掃 " + c("B2–B4") + "。" + c("B2") + " 在第 3、5、7 步都會被打，<strong>最早第 9 步才進得去</strong>，再到出口至少還要 7 步，走左邊最少 16 步（窮舉是 18 步）。</p>" },
+        { title: "刀衛乙又是紙老虎", diagram: { t: 0, parity: true, showHits: false, marks: { C4: "ring", E4: "ring", E3: "bad", D2: "bad" } },
+          html: "<p>刀衛乙（" + c("D4") + "）四周能踩的 " + c("C4") + "、" + c("E4") + " 都是淺色磚，你只會在偶數步站在那裡，而它只在奇數步攻擊。</p><p>所以緊貼著它的 " + c("E4") + "、" + c("E5") + " 小口袋，其實是安全的踱步點。真正危險的是刀衛甲（" + c("D3") + "），它四周的 " + c("D2") + "、" + c("E3") + " 是深色磚。</p>" },
+        { title: "E3 只能在第 5 步踩", diagram: { t: 7, marks: { E3: "bad" } },
+          html: "<p>右邊往上一定得經過 " + c("E3") + "。刀衛甲第 1 步砍 " + c("D2") + "、第 3 步砍石獅、第 5 步砍刀衛乙、<strong>第 7 步砍 " + c("E3") + "</strong>。</p><p>最快的走法 " + c("C1 → C2 → D2 → E2 → E3") + " 剛好在第 5 步踩到 " + c("E3") + "。若在這之前拖延 2 步，就會在第 7 步踩到 " + c("E3") + " 被砍。</p>" },
+        { title: "E6 不能在第 8 步踩，就在紙老虎旁邊踱步", diagram: { t: 10, pos: "E6", trail: ["C1", "C2", "D2", "E2", "E3", "E4", "E5", "E4", "E5", "E6"], marks: { E4: "safe", E5: "safe" } },
+          html: "<p>" + c("E6") + " 是淺色磚（偶數步），石獅乙在第 2、5、8、11 步掃到它。從第 5 步的 " + c("E3") + " 直走，第 8 步會踩到 " + c("E6") + "，所以要多拖 2 步，而且只能拖在 " + c("E3") + " 之後。</p><p>" + c("E4") + "（6）→ " + c("E5") + "（7）→ " + c("E4") + "（8）→ " + c("E5") + "（9）→ " + c("E6") + "（10）→ " + c("D6") + "（11，石獅掃的是 E6）→ " + c("C6") + " → " + c("C7") + " → 第 14 步出口。</p>" },
+      ],
+      captions: [
+        "站在入口。弓手甲已經亮了 2 顆寶石，再拉一次弓就會放箭。",
+        "踏上 C1。刀衛甲砍向南方 D2，刀衛乙砍向深淵。弓手甲三顆寶石全亮。",
+        "前進 C2。弓手甲放箭射穿第 1 排，你剛好離開 C1。兩隻石獅橫掃。",
+        "右轉到 D2。弓手乙射穿 B 欄。刀衛甲這次砍向西方的石獅，D2 安全。",
+        "E2。",
+        "E3。這是唯一能踩 E3 的時機：第 7 步刀衛甲會砍這裡。兩隻石獅橫掃，E6 被掃。",
+        "E4，緊貼刀衛乙。但現在是偶數步，它只會轉身。弓手甲又射一次第 1 排。",
+        "E5。刀衛甲砍向 E3，你已經離開了。弓手乙射穿 B 欄。",
+        "退回 E4。石獅乙又掃 E6：如果剛才直走，這一步就站在 E6 上。",
+        "E5。",
+        "E6。石獅乙正在蓄力，安全。",
+        "D6。石獅乙橫掃 E6，你已經離開。弓手乙射穿 B 欄。",
+        "C6。",
+        "C7。",
+        "第 14 步走出石門，毫髮無傷。",
+      ],
+    },
+  ];
+
+  let L = LEVELS[0];
+  const K = (cc, r) => COLS[cc] + (r + 1);
   const P = (k) => [COLS.indexOf(k[0]), +k.slice(1) - 1];
-  const inB = (c, r) => c >= 0 && c < W && r >= 0 && r < H;
-  const statueAt = {}; STATUES.forEach((s) => (statueAt[s.at] = s));
-  const walkable = (k) => { const [c, r] = P(k); return inB(c, r) && !HOLES.has(k) && !statueAt[k]; };
-  const nbrs = (k) => { const [c, r] = P(k); return Object.values(DIRS).map(([dx, dy]) => [c + dx, r + dy]).filter(([a, b]) => inB(a, b)).map(([a, b]) => K(a, b)).filter(walkable); };
+  const inB = (cc, r) => cc >= 0 && cc < W && r >= 0 && r < H;
+  const statueAt = (lv, k) => lv.statues.find((s) => s.at === k);
+  const isHole = (lv, k) => lv.holes.includes(k);
+  const walkable = (lv, k) => { const [cc, r] = P(k); return inB(cc, r) && !isHole(lv, k) && !statueAt(lv, k); };
+  const nbrs = (lv, k) => { const [cc, r] = P(k); return Object.values(DIRS).map(([dx, dy]) => [cc + dx, r + dy]).filter(([a, b]) => inB(a, b)).map(([a, b]) => K(a, b)).filter((n) => walkable(lv, n)); };
 
-  // Statue state after t actions, and the action taken on step t (t >= 1).
-  const facing = (s, t) => s.type === "lion" ? s.dir : ORDER[(ORDER.indexOf(s.dir) + Math.floor(t / 2)) % 4];
-  const pips = (s, t) => (s.charge + t) % 3;
-  function action(s, t) {
-    const [c, r] = P(s.at);
-    if (s.type === "guard") {
-      if ((t - 1) % 2 === 0) {
-        const d = facing(s, t - 1), [dx, dy] = DIRS[d], tc = c + dx, tr = r + dy;
-        const target = inB(tc, tr) ? K(tc, tr) : null;
+  // State after t actions, and the action taken on step t (t >= 1).
+  function turnsDone(s, t) { let n = 0; for (let j = s.phase; j < s.phase + t; j++) if (j % 2 === 1) n++; return n; }
+  const facing = (s, t) => s.kind === "guard" ? ORDER[(ORDER.indexOf(s.dir) + turnsDone(s, t)) % 4] : s.dir;
+  const guardAttacksNext = (s, t) => (s.phase + t) % 2 === 0;
+  const pips = (s, t) => (s.phase + t) % (MAXPIPS[s.kind] + 1);
+  function action(lv, s, t) {
+    const [x, y] = P(s.at);
+    if (s.kind === "guard") {
+      if (guardAttacksNext(s, t - 1)) {
+        const d = facing(s, t - 1), [dx, dy] = DIRS[d], tx = x + dx, ty = y + dy;
+        const target = inB(tx, ty) ? K(tx, ty) : null;
         return { kind: "attack", dir: d, target, cells: target ? [target] : [] };
       }
       return { kind: "turn", dir: facing(s, t), cells: [] };
     }
-    const before = (s.charge + t - 1) % 3;
-    if (before === 2) {
-      const [dx, dy] = DIRS[s.dir], fx = c + dx, fy = r + dy, px = dy, py = -dx;
+    const max = MAXPIPS[s.kind], before = (s.phase + t - 1) % (max + 1);
+    if (before < max) return { kind: "charge", pips: before + 1, max, cells: [] };
+    const [dx, dy] = DIRS[s.dir];
+    if (s.kind === "lion") {
+      const fx = x + dx, fy = y + dy, px = dy, py = -dx;
       const cells = [[fx + px, fy + py], [fx, fy], [fx - px, fy - py]].filter(([a, b]) => inB(a, b)).map(([a, b]) => K(a, b));
       return { kind: "sweep", cells };
     }
-    return { kind: "charge", pips: before + 1, cells: [] };
+    const cells = []; let ax = x + dx, ay = y + dy;
+    while (inB(ax, ay) && !statueAt(lv, K(ax, ay))) { cells.push(K(ax, ay)); ax += dx; ay += dy; }
+    return { kind: "shoot", cells };
   }
-  function hitsAt(t) {
+  function hitsAt(lv, t) {
     const m = new Map(); if (t < 1) return m;
-    for (const s of STATUES) for (const k of action(s, t).cells) { if (!m.has(k)) m.set(k, []); m.get(k).push(s); }
+    for (const s of lv.statues) for (const k of action(lv, s, t).cells) { if (!m.has(k)) m.set(k, []); m.get(k).push(s); }
     return m;
   }
-  const where = (k) => k === null ? "石牆" : HOLES.has(k) ? k + "（深淵）" : statueAt[k] ? k + "（石像）" : k;
-  function describe(s, t) {
-    const a = action(s, t);
-    if (a.kind === "attack") return { text: "攻擊" + DIRNAME[a.dir] + "方 " + where(a.target), atk: true };
+  const where = (lv, k) => k === null ? "石牆" : isHole(lv, k) ? k + "（深淵）" : statueAt(lv, k) ? k + "（石像）" : k;
+  function describe(lv, s, t) {
+    const a = action(lv, s, t);
+    if (a.kind === "attack") return { text: "攻擊" + DIRNAME[a.dir] + "方 " + where(lv, a.target), atk: true };
     if (a.kind === "turn") return { text: "右轉，面朝" + DIRNAME[a.dir], atk: false };
     if (a.kind === "sweep") return { text: "橫掃 " + a.cells.join("·"), atk: true };
-    return { text: "蓄力 " + "●".repeat(a.pips) + "○".repeat(2 - a.pips), atk: false, chg: true };
+    if (a.kind === "shoot") return { text: "放箭 " + a.cells.join("·"), atk: true };
+    return { text: (s.kind === "lion" ? "蓄力 " : "拉弓 ") + "●".repeat(a.pips) + "○".repeat(a.max - a.pips), atk: false, chg: true };
+  }
+  function nextText(s, t) {
+    if (s.kind === "guard") return guardAttacksNext(s, t) ? "<span class='atk'>攻擊" + DIRNAME[facing(s, t)] + "方</span>" : "右轉";
+    const p = pips(s, t), max = MAXPIPS[s.kind];
+    if (p === max) return "<span class='atk'>" + (s.kind === "lion" ? "橫掃" : "放箭") + "</span>";
+    return (s.kind === "lion" ? "蓄力" : "拉弓") + "（" + p + "/" + max + "）";
   }
 
   function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function pipNode(n, max, cls) { const p = el("span", "pips" + (cls ? " " + cls : "")); for (let i = 0; i < max; i++) p.appendChild(el("i", i < n ? "on" : "")); return p; }
 
-  function statueNode(s, t, mini) {
+  function statueNode(s, t) {
     const n = el("div", "statue");
-    n.appendChild(el("span", "glyph", s.type === "guard" ? "衛" : "獅"));
+    n.appendChild(el("span", "glyph", GLYPH[s.kind]));
     const f = el("span", "facing"); f.style.transform = "rotate(" + ROT[facing(s, t)] + "deg)"; n.appendChild(f);
     n.appendChild(el("span", "tag", s.tag));
-    if (s.type === "guard") {
-      const atkNext = t % 2 === 0;
-      n.appendChild(el("span", "next" + (atkNext ? " atk" : ""), atkNext ? "攻" : "轉"));
+    if (s.kind === "guard") {
+      const atk = guardAttacksNext(s, t);
+      n.appendChild(el("span", "next" + (atk ? " atk" : ""), atk ? "攻" : "轉"));
     } else {
-      const p = el("span", "pips"); const lit = pips(s, t);
-      for (let i = 0; i < 2; i++) p.appendChild(el("i", i < lit ? "on" : ""));
-      n.appendChild(p);
+      n.appendChild(pipNode(pips(s, t), MAXPIPS[s.kind], s.kind === "archer" ? "gem" : ""));
     }
     return n;
   }
 
-  // o: { t, pos, trail, interactive, status, preview, mini, marks, parity, onMove }
+  // o: { lv, t, pos, trail, interactive, status, preview, mini, marks, parity, showHits, onMove }
   function renderBoard(host, o) {
+    const lv = o.lv;
     host.innerHTML = "";
-    const hits = o.showHits === false ? new Map() : hitsAt(o.t);
-    const warn = o.preview ? hitsAt(o.t + 1) : new Map();
+    const hits = o.showHits === false ? new Map() : hitsAt(lv, o.t);
+    const warn = o.preview ? hitsAt(lv, o.t + 1) : new Map();
     const can = new Set(); let canExit = false;
     if (o.interactive && o.status === "playing") {
       if (!o.pos) can.add(START);
-      else if (o.pos !== EXIT) { nbrs(o.pos).forEach((k) => can.add(k)); canExit = o.pos === EXIT_FROM; }
+      else if (o.pos !== EXIT) { nbrs(lv, o.pos).forEach((k) => can.add(k)); canExit = o.pos === EXIT_FROM; }
     }
     const stepsAt = {};
     (o.trail || []).forEach((k, i) => { if (k !== EXIT) (stepsAt[k] = stepsAt[k] || []).push(i + 1); });
@@ -510,19 +568,18 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
     top.appendChild(exitEl); stage.appendChild(top);
 
     const grid = el("div", "grid");
-    for (let r = H - 1; r >= 0; r--) for (let c = 0; c < W; c++) {
-      const k = K(c, r);
-      const isCan = can.has(k);
+    for (let r = H - 1; r >= 0; r--) for (let cc = 0; cc < W; cc++) {
+      const k = K(cc, r), st = statueAt(lv, k), hole = isHole(lv, k), isCan = can.has(k);
       const cell = el(o.interactive ? "button" : "div", "cell");
       if (o.interactive) { cell.type = "button"; cell.setAttribute("aria-label", k); if (!isCan) cell.disabled = true; else cell.addEventListener("click", () => o.onMove(k)); }
-      if ((c + r) % 2 === 0) cell.classList.add("dark");
-      if (HOLES.has(k)) cell.classList.add("void");
+      if ((cc + r) % 2 === 0) cell.classList.add("dark");
+      if (hole) cell.classList.add("void");
       if (isCan) cell.classList.add("can");
-      if (hits.has(k) && !statueAt[k] && !HOLES.has(k)) cell.classList.add("hit");
-      if (warn.has(k) && !statueAt[k] && !HOLES.has(k)) cell.classList.add("warn");
+      if (hits.has(k) && !st && !hole) cell.classList.add("hit");
+      if (warn.has(k) && !st && !hole) cell.classList.add("warn");
       if (marks[k]) cell.classList.add("mark-" + marks[k]);
       cell.appendChild(el("span", "lab", k));
-      if (statueAt[k]) cell.appendChild(statueNode(statueAt[k], o.t, o.mini));
+      if (st) cell.appendChild(statueNode(st, o.t));
       if (stepsAt[k] && !o.mini) cell.appendChild(el("span", "steps", stepsAt[k].join("·")));
       if (o.pos === k) cell.appendChild(el("span", "me" + (o.status === "hit" ? " hurt" : ""), "你"));
       grid.appendChild(cell);
@@ -535,15 +592,15 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
   }
 
   /* ---------- interactive play ---------- */
-  const game = { t: 0, pos: null, trail: [], status: "playing", hitBy: null };
   const $ = (id) => document.getElementById(id);
+  const game = { t: 0, pos: null, trail: [], status: "playing", hitBy: null };
   const previewBox = $("preview");
 
   function move(k) {
     if (game.status !== "playing") return;
     game.t += 1; game.pos = k; game.trail.push(k);
     if (k === EXIT) { game.status = "won"; draw(); return; }
-    const h = hitsAt(game.t);
+    const h = hitsAt(L, game.t);
     if (h.has(k)) { game.status = "hit"; game.hitBy = h.get(k); }
     draw();
   }
@@ -552,37 +609,32 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
     game.trail.pop(); game.t -= 1; game.pos = game.trail[game.trail.length - 1] || null;
     game.status = "playing"; game.hitBy = null; draw();
   }
-  function reset() { game.t = 0; game.pos = null; game.trail = []; game.status = "playing"; game.hitBy = null; draw(); }
+  function reset() { Object.assign(game, { t: 0, pos: null, trail: [], status: "playing", hitBy: null }); draw(); }
 
   function draw() {
-    renderBoard($("board"), { t: game.t, pos: game.pos, trail: game.trail, interactive: true, status: game.status, preview: previewBox.checked, onMove: move });
+    renderBoard($("board"), { lv: L, t: game.t, pos: game.pos, trail: game.trail, interactive: true, status: game.status, preview: previewBox.checked, onMove: move });
     const at = game.pos === EXIT ? "已脫出" : game.pos ? "站在 " + game.pos : "站在入口";
     $("turn").innerHTML = "第 " + game.t + " 步<small>" + at + "</small>";
-    const msg = $("msg");
+    const msg = $("msg"), best = L.solution.length;
     if (game.status === "hit") {
       msg.className = "msg bad";
-      msg.innerHTML = "第 " + game.t + " 步在 <span class='coord'>" + game.pos + "</span> 被 " + game.hitBy.map((s) => s.name).join("、") + " 打中了。撤回一步再想想。";
+      msg.innerHTML = "第 " + game.t + " 步在 " + c(game.pos) + " 被" + game.hitBy.map((s) => s.name).join("、") + "打中了。撤回一步再想想。";
     } else if (game.status === "won") {
       msg.className = "msg win";
-      msg.innerHTML = "成功脫出，共 " + game.t + " 步。" + (game.t === 12 ? "這就是最少步數。" : "能走出來就很厲害了，不過還有更少步數的走法。");
+      msg.innerHTML = "成功脫出，共 " + game.t + " 步。" + (game.t === best ? "這就是最少步數。" : "能走出來就很厲害了，不過還有更少步數的走法。");
     } else if (game.t === 0) {
-      msg.className = "msg"; msg.innerHTML = "點 <span class='coord'>C1</span> 踏進石廳。";
+      msg.className = "msg"; msg.innerHTML = "點 " + c("C1") + " 踏進石廳。";
     } else {
       msg.className = "msg ok"; msg.innerHTML = "第 " + game.t + " 步：安全。" + (game.pos === EXIT_FROM ? "點上方的「出口」走出去。" : "");
     }
     const st = $("states"); st.innerHTML = "";
-    for (const s of STATUES) {
-      let next;
-      if (s.type === "guard") next = game.t % 2 === 0 ? "<span class='atk'>攻擊" + DIRNAME[facing(s, game.t)] + "方</span>" : "右轉";
-      else next = pips(s, game.t) === 2 ? "<span class='atk'>橫掃</span>" : "蓄力（" + pips(s, game.t) + "/2）";
-      st.appendChild(el("div", "st", "<b>" + s.name + "</b> <span class='coord'>" + s.at + "</span><br>面朝" + DIRNAME[facing(s, game.t)] + "，下一動：" + next));
-    }
+    for (const s of L.statues) st.appendChild(el("div", "st", "<b>" + s.name + "</b> " + c(s.at) + "<br>面朝" + DIRNAME[facing(s, game.t)] + "，下一動：" + nextText(s, game.t)));
     const log = $("log"); log.innerHTML = "";
     game.trail.forEach((k, i) => {
       const t = i + 1;
       if (k === EXIT) { log.appendChild(el("li", "", "第 " + t + " 步 → 出口")); return; }
-      const hit = hitsAt(t).has(k);
-      const names = STATUES.map((s) => ({ s, d: describe(s, t) })).filter((x) => x.d.atk).map((x) => x.s.name + x.d.text);
+      const hit = hitsAt(L, t).has(k);
+      const names = L.statues.map((s) => ({ s, d: describe(L, s, t) })).filter((x) => x.d.atk).map((x) => x.s.name + x.d.text);
       log.appendChild(el("li", hit ? "bad" : "", "第 " + t + " 步 → " + k + (names.length ? "；" + names.join("，") : "") + (hit ? "（中招）" : "")));
     });
     log.scrollTop = log.scrollHeight;
@@ -593,101 +645,98 @@ tr.gate td.n { color: var(--danger); font-weight: 700; }
   previewBox.addEventListener("change", draw);
 
   /* ---------- statue cycle strips ---------- */
+  const DEMO = { holes: [], statues: [] };
   function miniGrid(cols, rows, fill) {
     const g = el("div", "mg"); g.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)"; g.style.width = (cols * 22 + 6) + "px";
-    for (let r = rows - 1; r >= 0; r--) for (let c = 0; c < cols; c++) g.appendChild(fill(c, r));
+    for (let r = rows - 1; r >= 0; r--) for (let cc = 0; cc < cols; cc++) g.appendChild(fill(cc, r));
     return g;
   }
-  (function guardStrip() {
-    const host = $("guardStrip"); const g = { type: "guard", dir: "N", at: "B2" };
-    for (let t = 1; t <= 8; t++) {
-      const a = action(g, t), f = el("div", "frame");
+  function statueCell(s, t) {
+    const d = el("div", "s"); d.textContent = GLYPH[s.kind];
+    const fc = el("span", "facing"); fc.style.transform = "rotate(" + ROT[facing(s, t)] + "deg)"; d.appendChild(fc);
+    if (s.kind !== "guard") d.appendChild(pipNode(pips(s, t), MAXPIPS[s.kind], "m" + (s.kind === "archer" ? " gem" : "")));
+    return d;
+  }
+  // Demo grids sit in the board's lower-left corner, so board coordinates work inside them.
+  function strip(hostId, s, frames, cols, rows, label) {
+    const host = $(hostId); DEMO.statues = [s];
+    for (let t = 1; t <= frames; t++) {
+      const a = action(DEMO, s, t), f = el("div", "frame"), hit = new Set(a.cells);
       f.appendChild(el("span", "k", "第" + t + "步"));
-      f.appendChild(miniGrid(3, 3, (c, r) => {
-        const d = el("div");
-        if (c === 1 && r === 1) { d.className = "s"; d.textContent = "衛"; const fc = el("span", "facing"); fc.style.transform = "rotate(" + ROT[facing(g, t)] + "deg)"; d.appendChild(fc); }
-        else if (a.kind === "attack" && K(c, r) === a.target) d.className = "hit";
-        return d;
-      }));
-      f.appendChild(el("span", "act" + (a.kind === "attack" ? " atk" : ""), a.kind === "attack" ? "攻擊" + DIRNAME[a.dir] : "右轉→" + DIRNAME[a.dir]));
+      f.appendChild(miniGrid(cols, rows, (cc, r) => K(cc, r) === s.at ? statueCell(s, t) : el("div", hit.has(K(cc, r)) ? "hit" : "")));
+      f.appendChild(el("span", "act" + (a.cells.length ? " atk" : a.kind === "charge" ? " chg" : ""), label(a)));
       host.appendChild(f);
     }
-  })();
-  (function lionStrip() {
-    const host = $("lionStrip"); const l = { type: "lion", dir: "N", at: "B1", charge: 0 };
-    for (let t = 1; t <= 6; t++) {
-      const a = action(l, t), f = el("div", "frame");
-      f.appendChild(el("span", "k", "第" + t + "步"));
-      f.appendChild(miniGrid(3, 2, (c, r) => {
-        const d = el("div");
-        if (c === 1 && r === 0) {
-          d.className = "s"; d.textContent = "獅";
-          const fc = el("span", "facing"); d.appendChild(fc);
-          const p = el("span", "pips m"); const lit = pips(l, t);
-          for (let i = 0; i < 2; i++) p.appendChild(el("i", i < lit ? "on" : ""));
-          d.appendChild(p);
-        } else if (a.kind === "sweep" && r === 1) d.className = "hit";
-        return d;
-      }));
-      f.appendChild(el("span", "act" + (a.kind === "sweep" ? " atk" : " chg"), a.kind === "sweep" ? "橫掃三格" : "蓄力 " + a.pips + "/2"));
-      host.appendChild(f);
-    }
-  })();
+  }
+  strip("guardStrip", { kind: "guard", dir: "N", at: "B2", phase: 0 }, 8, 3, 3, (a) => a.kind === "attack" ? "攻擊" + DIRNAME[a.dir] : "右轉→" + DIRNAME[a.dir]);
+  strip("lionStrip", { kind: "lion", dir: "N", at: "B1", phase: 0 }, 6, 3, 2, (a) => a.kind === "sweep" ? "橫掃三格" : "蓄力 " + a.pips + "/2");
+  strip("archerStrip", { kind: "archer", dir: "E", at: "A1", phase: 0 }, 8, 5, 1, (a) => a.kind === "shoot" ? "放箭！" : "拉弓 " + a.pips + "/3");
 
-  /* ---------- solution diagrams ---------- */
-  renderBoard($("dParity"), { t: 0, pos: null, mini: true, parity: true, showHits: false,
-    marks: { B2: "bad", C1: "bad", B3: "ring", C4: "ring", B5: "ring" } });
-  renderBoard($("dGate"), { t: 3, pos: null, mini: true, marks: { B3: "band", C3: "band", D3: "band" } });
-  renderBoard($("dT3"), { t: 3, pos: null, mini: true, marks: { C2: "ring" } });
-  renderBoard($("dPath"), { t: 3, pos: "E1", trail: ["C1", "D1", "E1"], mini: true, marks: { E1: "safe" } });
-
-  /* ---------- replay ---------- */
-  const CAPTIONS = [
-    "站在入口。四座石像都還沒動。",
-    "踏上 C1。刀衛甲攻擊北方 B2，不是你。兩隻石獅各亮起 1 顆眼睛。",
-    "往右到 D1。這一步若改去 C2，下一步就無路可退。",
-    "閘門回合：石獅橫掃第 3 排，刀衛甲同時砍向 C1。你在 E1，附近唯一的安全格。",
-    "折返 D1。刀衛甲轉向南方。",
-    "回到 C1。刀衛甲這次砍向南方的石門，C1 安全。石獅雙眼全亮。",
-    "前進 C2。石獅又掃一次，範圍是 B2、B3、C3、D3，C2 剛好在外面。",
-    "第 7 步，不是 3 的倍數：安全穿過閘門 C3。刀衛乙砍向 B3，那是淺色格。",
-    "C4 緊貼刀衛乙，但第 8 步是偶數步，它只會轉身。",
-    "第 9 步石獅橫掃，你已經在閘門後面了。",
-    "C6。",
-    "C7。刀衛乙攻擊北方 B5，刀衛甲攻擊 C1，都打不到你。",
-    "第 12 步走出石門，毫髮無傷。",
-  ];
+  /* ---------- level-specific content ---------- */
   let rt = 0;
   function drawReplay() {
-    const pos = rt === 0 ? null : SOLUTION[rt - 1];
-    renderBoard($("replayBoard"), { t: rt, pos, trail: SOLUTION.slice(0, rt) });
+    const max = L.solution.length, pos = rt === 0 ? null : L.solution[rt - 1];
+    renderBoard($("replayBoard"), { lv: L, t: rt, pos, trail: L.solution.slice(0, rt) });
     $("rTurn").textContent = "第 " + rt + " 步";
-    $("rCaption").textContent = CAPTIONS[rt];
-    $("rSlider").value = rt;
-    $("rPrev").disabled = rt === 0; $("rNext").disabled = rt === 12;
+    $("rCaption").textContent = L.captions[rt];
+    $("rSlider").max = max; $("rSlider").value = rt;
+    $("rPrev").disabled = rt === 0; $("rNext").disabled = rt === max;
     document.querySelectorAll("#timeline tbody tr").forEach((tr, i) => tr.classList.toggle("cur", i + 1 === rt));
   }
   $("rPrev").addEventListener("click", () => { if (rt > 0) { rt--; drawReplay(); } });
-  $("rNext").addEventListener("click", () => { if (rt < 12) { rt++; drawReplay(); } });
+  $("rNext").addEventListener("click", () => { if (rt < L.solution.length) { rt++; drawReplay(); } });
   $("rSlider").addEventListener("input", (e) => { rt = +e.target.value; drawReplay(); });
 
-  (function timeline() {
-    const tb = $("timeline");
-    let html = "<thead><tr><th>步</th><th>你在</th>" + STATUES.map((s) => "<th>" + s.name + " " + s.at + "</th>").join("") + "<th>結果</th></tr></thead><tbody>";
-    SOLUTION.forEach((k, i) => {
-      const t = i + 1, gate = t % 3 === 0;
-      html += "<tr class='" + (gate ? "gate" : "") + "'><td class='n'>" + t + "</td><td class='coord'>" + (k === EXIT ? "出口" : k) + "</td>";
-      for (const s of STATUES) {
-        if (k === EXIT) { html += "<td class='muted'>（不觸發）</td>"; continue; }
-        const d = describe(s, t);
+  function obsText(s) {
+    const base = "面朝<strong>" + DIRNAME[s.dir] + "</strong>，";
+    if (s.kind === "guard") return base + (s.phase === 0 ? "刀已舉起：下一個動作是<strong>攻擊</strong>。" : "刀已放下：下一個動作是<strong>右轉</strong>。");
+    const max = MAXPIPS[s.kind], unit = s.kind === "lion" ? "顆眼睛" : "顆寶石", first = max - s.phase + 1;
+    return base + (s.phase ? "亮了 " + s.phase + " " + unit : "全暗") + "（" + s.phase + "/" + max + "）：第 " + first + " 步" + (s.kind === "lion" ? "橫掃" : "放箭") + "。";
+  }
+
+  function renderLevel() {
+    $("levelBlurb").textContent = L.name + "「" + L.title + "」：" + L.blurb + "。可以直接在地圖上試走：綠框是下一步能踩的格子，每一步之後被攻擊的格子會打上紅色斜線。";
+    $("askLevel").textContent = L.name + " · 題目";
+    const obs = $("observed"); obs.innerHTML = "";
+    for (const s of L.statues) obs.appendChild(el("div", "card", "<h3>" + s.name + " " + c(s.at) + "</h3><p>" + obsText(s) + "</p>"));
+    const hints = $("hints"); hints.innerHTML = "";
+    L.hints.forEach(([title, body], i) => hints.appendChild(el("details", "", "<summary>提示" + "一二三"[i] + "：" + title + "</summary><div><p>" + body + "</p></div>")));
+    $("answer").innerHTML = "最少 " + L.solution.length + " 步：<br>" + c(L.solution.filter((k) => k !== EXIT).join(" → ") + " →") + " 出口";
+    const steps = $("steps"); steps.innerHTML = "";
+    L.steps.forEach((s, i) => {
+      const box = el("div", "step"), dia = el("div"), txt = el("div", "txt");
+      renderBoard(dia, Object.assign({ lv: L, mini: true, pos: null }, s.diagram));
+      txt.appendChild(el("div", "num", "思路 " + (i + 1)));
+      txt.appendChild(el("h3", "", s.title));
+      txt.insertAdjacentHTML("beforeend", s.html);
+      box.appendChild(dia); box.appendChild(txt); steps.appendChild(box);
+    });
+    let html = "<thead><tr><th>步</th><th>你在</th>" + L.statues.map((s) => "<th>" + s.name + " " + s.at + "</th>").join("") + "</tr></thead><tbody>";
+    L.solution.forEach((k, i) => {
+      const t = i + 1;
+      html += "<tr><td class='n'>" + t + "</td><td class='coord'>" + (k === EXIT ? "出口" : k) + "</td>";
+      for (const s of L.statues) {
+        if (k === EXIT) { html += "<td class='muted'>—</td>"; continue; }
+        const d = describe(L, s, t);
         html += "<td><span class='" + (d.atk ? "atk" : d.chg ? "chg" : "") + "'>" + d.text + "</span></td>";
       }
-      html += "<td>" + (k === EXIT ? "脫出" : hitsAt(t).has(k) ? "中招" : "安全") + "</td></tr>";
+      html += "</tr>";
     });
-    tb.innerHTML = html + "</tbody>";
-  })();
+    $("timeline").innerHTML = html + "</tbody>";
+    rt = 0; drawReplay();
+    reset();
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === L.id)));
+  }
 
-  draw();
-  drawReplay();
+  const tabs = $("tabs");
+  LEVELS.forEach((lv) => {
+    const b = el("button", "tab", "<b>" + lv.name + "：" + lv.title + "</b><span>" + lv.blurb + "</span>");
+    b.type = "button"; b.dataset.id = lv.id;
+    b.addEventListener("click", () => { L = lv; try { history.replaceState(null, "", "#" + lv.id); } catch (e) {} renderLevel(); });
+    tabs.appendChild(b);
+  });
+  const fromHash = LEVELS.find((lv) => "#" + lv.id === location.hash);
+  if (fromHash) L = fromHash;
+  renderLevel();
 })();
 </script>
