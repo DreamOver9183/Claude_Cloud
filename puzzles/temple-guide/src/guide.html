@@ -1,0 +1,431 @@
+<title>古廟逃脫說明書</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* Layout: a reading document in the games' stone-and-jade palette. One text column; level chapters widen
+   to put the map beside its short solution. Each chapter carries the slide numbers it will feed. */
+:root {
+  --bg: #e3e5df;
+  --paper: #eff1ec;
+  --ink: #1b2321;
+  --muted: #56625e;
+  --line: #c3c9c2;
+  --tile-dark: #b4bcb3;
+  --tile-light: #d6dad2;
+  --void: #1d2321;
+  --statue: #33504a;
+  --statue-ink: #eef3ef;
+  --jade: #23725f;
+  --jade-soft: #cfe3db;
+  --danger: #b83a22;
+  --charge: #b97c0d;
+  --monk: #8a5a22;
+  --monk-ink: #fff6ea;
+  --eye: #6b47a8;
+  --eye-ink: #f6f1ff;
+  --pillar: #6d6658;
+  --pillar-ink: #f4f1ea;
+  --display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --cell: 34px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111615; --paper: #192120; --ink: #e4eae6; --muted: #93a19b; --line: #2b3533;
+    --tile-dark: #2a3331; --tile-light: #3a4441; --void: #050707;
+    --statue: #4b7a6f; --statue-ink: #f1f6f3; --jade: #52b79c; --jade-soft: #1d3a33; --danger: #ff6b4f; --charge: #f0b43c;
+    --monk: #d9a066; --monk-ink: #2b1a08; --eye: #b79cf0; --eye-ink: #1d1530; --pillar: #908979; --pillar-ink: #15100a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111615; --paper: #192120; --ink: #e4eae6; --muted: #93a19b; --line: #2b3533;
+  --tile-dark: #2a3331; --tile-light: #3a4441; --void: #050707;
+  --statue: #4b7a6f; --statue-ink: #f1f6f3; --jade: #52b79c; --jade-soft: #1d3a33; --danger: #ff6b4f; --charge: #f0b43c;
+  --monk: #d9a066; --monk-ink: #2b1a08; --eye: #b79cf0; --eye-ink: #1d1530; --pillar: #908979; --pillar-ink: #15100a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.8; }
+.doc {
+  max-width: 1040px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 44px 80px;
+  display: grid; gap: 64px;
+}
+.col { max-width: 720px; display: grid; gap: 18px; min-width: 0; }
+.doc > *, .chapter > *, .col > *, .sub > *, li { min-width: 0; }
+.path { font-family: var(--mono); font-size: 0.85em; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.3; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 900; letter-spacing: 0.06em; }
+h2 { font-size: 1.65rem; font-weight: 900; letter-spacing: 0.03em; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+h4 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+a { color: var(--jade); }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.18em; color: var(--muted); font-weight: 500; }
+.muted { color: var(--muted); }
+.coord { font-family: var(--mono); font-weight: 600; font-size: 0.9em; letter-spacing: 0.02em; white-space: nowrap; }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; padding: 0 7px; border-radius: 3px; vertical-align: 1px; margin-right: 4px; }
+.tag.basic { background: var(--jade-soft); color: var(--jade); }
+.tag.adv { background: color-mix(in srgb, var(--monk) 18%, transparent); color: var(--monk); }
+
+/* ---------- 封面 ---------- */
+.cover { display: grid; gap: 16px; max-width: 760px; }
+.cover .lede { font-size: 1.08rem; max-width: 62ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 6px 0 0; padding: 14px 0; border-block: 1px solid var(--line); }
+.facts div { display: grid; }
+.facts dt { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.08em; }
+.facts dd { margin: 0; font-family: var(--display); font-weight: 900; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.toc { display: grid; gap: 4px; padding-left: 1.6em; }
+.toc a { color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
+.toc a:hover { text-decoration-color: var(--jade); }
+.toc .slides { font-size: 0.8rem; color: var(--muted); margin-left: 6px; font-family: var(--mono); }
+
+/* ---------- 章節 ---------- */
+.chapter { display: grid; gap: 22px; scroll-margin-top: 16px; }
+.ch-head { display: grid; gap: 4px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.ch-head .ch-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 0.8rem; letter-spacing: 0.12em; color: var(--muted); font-weight: 500; }
+.ch-head .ch-meta .slides { font-family: var(--mono); letter-spacing: 0.04em; color: var(--charge); font-weight: 600; }
+.ch-head p { color: var(--muted); max-width: 66ch; }
+.sub { display: grid; gap: 10px; }
+
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; line-height: 1.6; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 0.78rem; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wide-table { min-width: 680px; }
+
+.steps-flow { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 8px; }
+.steps-flow li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.steps-flow li::before { counter-increment: s; content: counter(s); font-family: var(--display); font-weight: 900; font-size: 1.1rem; color: var(--jade); text-align: right; }
+
+.glyph { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 4px; font-family: var(--display); font-weight: 900; font-size: 0.9rem; vertical-align: -0.3em; margin-right: 6px; background: var(--statue); color: var(--statue-ink); }
+.glyph.monk { background: var(--monk); color: var(--monk-ink); border-radius: 50%; }
+.glyph.eye { background: var(--eye); color: var(--eye-ink); }
+.glyph.shade { background: transparent; color: var(--ink); border: 1.5px dashed var(--ink); border-radius: 50%; }
+.glyph.plate { background: transparent; color: var(--charge); border: 2px solid var(--charge); border-radius: 50%; }
+
+.tools { display: grid; gap: 0; }
+.tool { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 6px 22px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.tool:first-child { border-top: 1px solid var(--line); }
+.tool h3 { font-size: 1.05rem; }
+.tool .where { font-size: 0.82rem; color: var(--muted); }
+.tool .body { display: grid; gap: 4px; min-width: 0; }
+@media (max-width: 600px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 關卡 ---------- */
+.series-intro { max-width: 720px; display: grid; gap: 8px; }
+.level { display: grid; gap: 14px; padding: 22px 0 26px; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
+.lv-head { display: grid; gap: 2px; }
+.lv-label { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; color: var(--jade); letter-spacing: 0.08em; }
+.lv-head h3 { font-size: 1.45rem; font-weight: 900; }
+.lv-head .meta { font-size: 0.88rem; color: var(--muted); }
+.lv-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 760px) { .lv-body { grid-template-columns: minmax(0, 1fr); } }
+.lv-text { display: grid; gap: 16px; min-width: 0; max-width: 64ch; }
+.answer { padding: 12px 14px; border-radius: 6px; background: var(--paper); border-left: 4px solid var(--jade); display: grid; gap: 2px; }
+.answer .k { font-size: 0.75rem; letter-spacing: 0.14em; color: var(--muted); font-weight: 700; }
+.answer strong { font-family: var(--display); font-size: 1.15rem; }
+.answer p { font-size: 0.9rem; line-height: 1.9; }
+.roster { font-size: 0.9rem; gap: 2px; }
+.points { gap: 8px; }
+.skills { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.skills span { padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); }
+
+.map { margin: 0; display: grid; gap: 3px; justify-items: start; width: max-content; max-width: 100%; }
+.map .board { display: grid; gap: 2px; padding: 3px; background: var(--void); border-radius: 5px; }
+.map .doors { display: grid; gap: 2px; padding: 0 3px; }
+.map .doors span { font-size: 0.62rem; font-weight: 700; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 3px; line-height: 1.5; white-space: nowrap; }
+.map .doors:first-child span { color: var(--jade); border-color: var(--jade); }
+.map figcaption { font-size: 0.75rem; color: var(--muted); max-width: 30ch; line-height: 1.5; margin-top: 4px; }
+.c { width: var(--cell); height: var(--cell); position: relative; border-radius: 2px; background: var(--tile-light); }
+.c.d { background: var(--tile-dark); }
+.c.hole { background: var(--void); background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(127,127,127,0.14) 6px 7px); }
+.c.sight { background-image: radial-gradient(circle, color-mix(in srgb, var(--eye) 60%, transparent) 1.4px, transparent 1.8px); background-size: 8px 8px; background-position: center; }
+.c.on { box-shadow: inset 0 0 0 2px var(--jade); }
+.c .rail { position: absolute; background: color-mix(in srgb, var(--monk) 55%, transparent); }
+.c .rail.v { left: calc(50% - 1.5px); width: 3px; top: 0; bottom: 0; }
+.c .rail.h { top: calc(50% - 1.5px); height: 3px; left: 0; right: 0; }
+.c .plate { position: absolute; inset: 14%; border-radius: 50%; border: 1.5px solid var(--charge); color: var(--charge); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 0.62rem; }
+.c .pillar { position: absolute; inset: 12%; border-radius: 2px; border: 1.5px dashed var(--pillar); }
+.c .pillar.up { border: 0; background: var(--pillar); color: var(--pillar-ink); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 0.72rem; }
+.c .tok { position: absolute; inset: 6%; border-radius: 3px; background: var(--statue); color: var(--statue-ink); display: grid; place-items: center; z-index: 1; }
+.c .tok.monk { background: var(--monk); color: var(--monk-ink); border-radius: 50%; }
+.c .tok.eye { background: var(--eye); color: var(--eye-ink); }
+.c .tok b { font-family: var(--display); font-weight: 900; font-size: 0.82rem; line-height: 1; }
+.c .tok em { position: absolute; top: 0; right: 2px; font-style: normal; font-size: 0.5rem; color: var(--charge); line-height: 1.2; }
+.c .tok i { position: absolute; bottom: 0; right: 2px; font-style: normal; font-size: 0.5rem; line-height: 1.2; opacity: 0.85; }
+.c .n { position: absolute; left: 2px; bottom: 1px; z-index: 2; font-family: var(--mono); font-size: 0.56rem; font-weight: 600; color: var(--jade); line-height: 1.1; max-width: calc(100% - 3px); overflow-wrap: anywhere; }
+.c .tok ~ .n { color: var(--statue-ink); }
+.c .tok.monk ~ .n { color: var(--monk-ink); }
+.c .pillar.up ~ .n { color: var(--pillar-ink); }
+
+.summary { min-width: 760px; }
+.summary .bar-cell { width: 34%; min-width: 180px; }
+.bar { display: flex; height: 12px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--line) 50%, transparent); margin-top: 5px; }
+.bar .bare { background: var(--muted); opacity: 0.55; }
+.bar .forced { background: var(--danger); }
+
+.outline td:first-child { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.note { font-size: 0.88rem; color: var(--muted); }
+
+@media print {
+  :root { --bg: #fff; --paper: #f4f5f2; }
+  .doc { padding-block: 0; gap: 36px; }
+  .chapter { break-before: page; }
+  .level, .tool, tr { break-inside: avoid; }
+  .tbl { overflow: visible; }
+  a { color: var(--ink); text-decoration: none; }
+}
+</style>
+
+<main class="doc">
+  <header class="cover">
+    <div class="eyebrow">說明書 · 基礎篇＋進階篇</div>
+    <h1>古廟逃脫說明書</h1>
+    <p class="lede">一系列走格子的邏輯謎題。你每踩一格，地上的石像就各做一個動作；你要一次都不被打到，用最少的步數走出去。基礎篇《古廟跳格子陷阱》有 2 關，進階篇《古廟地宮迴廊》有 3 層。這份文件整理兩部的玩法、守衛、通用解題技巧，以及每一關的簡潔解法，之後可以直接拆成簡報。</p>
+    <dl class="facts">
+      <div><dt>關卡</dt><dd>5 關</dd></div>
+      <div><dt>守衛</dt><dd>5 種</dd></div>
+      <div><dt>特殊規則</dt><dd>2 種</dd></div>
+      <div><dt>最短路線</dt><dd>12–30 步</dd></div>
+      <div><dt>每關答案</dt><dd>唯一</dd></div>
+    </dl>
+    <nav aria-label="目錄">
+      <p class="eyebrow" style="margin-bottom:6px">目錄</p>
+      <ol class="toc">
+        <li><a href="#ch-intro">遊戲概要</a><span class="slides">簡報 P1–P2</span></li>
+        <li><a href="#ch-rules">基本規則</a><span class="slides">P3</span></li>
+        <li><a href="#ch-guards">守衛與機關</a><span class="slides">P4–P5</span></li>
+        <li><a href="#ch-tools">解題工具箱</a><span class="slides">P6–P7</span></li>
+        <li><a href="#ch-basic">基礎篇關卡</a><span class="slides">P8–P9</span></li>
+        <li><a href="#ch-advanced">進階篇關卡</a><span class="slides">P10–P12</span></li>
+        <li><a href="#ch-summary">難度一覽</a><span class="slides">P13</span></li>
+        <li><a href="#ch-workshop">自訂地圖工坊</a><span class="slides">P14</span></li>
+        <li><a href="#ch-outline">簡報分頁建議</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <!-- ===== 1 ===== -->
+  <section class="chapter" id="ch-intro" aria-labelledby="h-intro">
+    <div class="ch-head">
+      <div class="ch-meta"><span>第 1 章</span><span class="slides">→ 簡報 P1–P2</span></div>
+      <h2 id="h-intro">遊戲概要</h2>
+    </div>
+    <div class="col">
+      <div class="sub">
+        <h3>一句話玩法</h3>
+        <p>在石磚地上一步一格走向出口。你每踩一格，所有石像同時做下一個動作。只要被打到一次就失敗。</p>
+      </div>
+      <div class="sub">
+        <h3>題目</h3>
+        <p>每一關都問同一件事：<strong>最少要走幾步，才能毫髮無傷地走出去？請寫出完整路線。</strong>走出出口的那一步也算一步。五關的最短路線都只有一條，所以答案是唯一的。</p>
+      </div>
+      <div class="sub">
+        <h3>兩部作品</h3>
+        <div class="tbl"><table class="wide-table">
+          <thead><tr><th>篇</th><th>作品</th><th>情境</th><th>關卡</th><th>登場的東西</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag basic">基礎</span></td><td>古廟跳格子陷阱</td><td>古廟深處的石廳，身後的入口已經關上</td><td>2 關，都是 5×7</td><td>刀衛、石獅、弓手</td></tr>
+            <tr><td><span class="tag adv">進階</span></td><td>古廟地宮迴廊</td><td>逃出石廳時地板塌陷，掉進古廟底下的地宮</td><td>3 層：6×8、6×8、7×9</td><td>新增石僧、千里眼、影子、機關與石柱</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="sub">
+        <h3>試玩頁怎麼操作</h3>
+        <ul>
+          <li>點綠框的格子前進，到了終點就點上方的「出口」。</li>
+          <li>可以「撤回一步」或「重來」。勾選「顯示下一步會被打的格子」可以當輔助。</li>
+          <li>每關附 3 個提示、分步圖解、逐步重播和完整時間表，解答預設摺起來。</li>
+          <li>檔案：基礎篇 <span class="path">puzzles/temple-hopscotch/export/古廟跳格子陷阱.html</span>；進階篇 <span class="path">puzzles/temple-depths/export/古廟地宮迴廊.html</span>（線上版：<a href="https://claude.ai/artifact/HtHDnxJbCgnPDS2nUjn1Mo" target="_blank" rel="noopener">古廟地宮迴廊</a>）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2 ===== -->
+  <section class="chapter" id="ch-rules" aria-labelledby="h-rules">
+    <div class="ch-head">
+      <div class="ch-meta"><span>第 2 章</span><span class="slides">→ 簡報 P3</span></div>
+      <h2 id="h-rules">基本規則</h2>
+      <p>兩部共用同一套規則，進階篇只是多了幾條。標了<span class="tag adv">進階</span>的只在進階篇出現。</p>
+    </div>
+    <div class="col">
+      <div class="sub">
+        <h3>座標</h3>
+        <p>欄用英文字母，由左到右（A、B、C…）；排用數字，由下到上（1、2、3…）。入口在最下排起點格的下方，出口在最上排終點格的上方。</p>
+      </div>
+      <div class="sub">
+        <h3>移動</h3>
+        <ul>
+          <li>每一步都要移到<strong>上下左右</strong>相鄰的一格。不能斜走、不能跳格，也<strong>不能原地不動</strong>。</li>
+          <li>不能踩：深淵、石像。<span class="tag adv">進階</span>升起的石柱、石僧正站著的格子、影子。</li>
+          <li>踏上起點後入口就關閉，不能退回去。</li>
+          <li>從終點往上一步就是出口。走出去的那一步不觸發石像，但也算一步。</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>攻擊</h3>
+        <ul>
+          <li>攻擊打到深淵、牆壁或其他石像時沒有效果。</li>
+          <li>箭會飛過深淵，但會被石像擋住。<span class="tag adv">進階</span>千里眼的視線也一樣；升起的石柱也擋得住；石僧和影子擋不住。</li>
+        </ul>
+      </div>
+      <div class="sub">
+        <h3>每一步的結算順序</h3>
+        <ol class="steps-flow">
+          <li><span>你踩上新的格子。<span class="tag adv">進階</span>踩到機關石板，全場石柱立刻翻轉。</span></li>
+          <li><span>所有石像同時做下一個動作。<span class="tag adv">進階</span>石僧沿軌道走一格。</span></li>
+          <li><span>你站的格子被打到就失敗。<span class="tag adv">進階</span>石僧走進你的格子也算。</span></li>
+          <li><span><span class="tag adv">進階</span>千里眼檢查你是否站在牠的視線上；是的話，下一步牠會射穿整條視線。</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3 ===== -->
+  <section class="chapter" id="ch-guards" aria-labelledby="h-guards">
+    <div class="ch-head">
+      <div class="ch-meta"><span>第 3 章</span><span class="slides">→ 簡報 P4 基礎守衛、P5 進階守衛與規則</span></div>
+      <h2 id="h-guards">守衛與機關</h2>
+      <p>每座石像照固定的循環行動，你每踩一格，它就往下做一個動作。開場時會告訴你每座石像目前的狀態，從那裡開始推算。</p>
+    </div>
+    <div class="tbl"><table class="wide-table">
+      <thead><tr><th>守衛</th><th>篇</th><th>動作循環</th><th class="num">週期</th><th>攻擊範圍</th><th>怎麼看狀態</th></tr></thead>
+      <tbody>
+        <tr><td><span class="glyph">衛</span>迴旋刀衛</td><td><span class="tag basic">基礎</span></td><td>攻擊 → 右轉 90° → 攻擊 → 右轉…</td><td class="num">8 步</td><td>面前 1 格；每 2 步才攻擊一次</td><td>刀舉起表示下一動是攻擊</td></tr>
+        <tr><td><span class="glyph">獅</span>蓄力石獅</td><td><span class="tag basic">基礎</span></td><td>蓄力 → 蓄力 → 橫掃</td><td class="num">3 步</td><td>左前、正前、右前 3 格</td><td>眼睛亮幾顆（0–2）</td></tr>
+        <tr><td><span class="glyph">弓</span>弓手像</td><td><span class="tag basic">基礎</span></td><td>拉弓 ×3 → 放箭</td><td class="num">4 步</td><td>面向的整條直線，直到牆邊</td><td>弓上亮幾顆寶石（0–3）</td></tr>
+        <tr><td><span class="glyph monk">僧</span>巡邏石僧</td><td><span class="tag adv">進階</span></td><td>沿直線軌道來回走，一步一格，到盡頭就掉頭</td><td class="num">2×(軌道格數−1)</td><td>牠走進的那一格；牠站著的格子不能踩</td><td>位置與正在走的方向</td></tr>
+        <tr><td><span class="glyph eye">眼</span>千里眼</td><td><span class="tag adv">進階</span></td><td>不會轉向。某一步結束時你在牠的視線上，下一步就射穿整條視線</td><td class="num">沒有</td><td>面向的整條直線</td><td>看到你時眼睛發紅</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col">
+      <div class="sub">
+        <h3><span class="glyph shade">影</span>影子<span class="tag adv" style="margin-left:8px">進階</span></h3>
+        <p>有影子的樓層，影子永遠站在你上一步的格子，你不能踩它，所以<strong>不能立刻折返</strong>。原本 A → B → A 的踱步不能用了。</p>
+      </div>
+      <div class="sub">
+        <h3><span class="glyph plate">機</span>機關石板與升降石柱<span class="tag adv" style="margin-left:8px">進階</span></h3>
+        <p>踩上機關石板，全場石柱同時翻轉：升起的降下，降下的升起。升起的石柱是牆，不能踩，也會擋住箭和千里眼的視線。踩兩次就翻回原樣。</p>
+      </div>
+      <p class="note">整個地圖的循環週期是所有石像週期的最小公倍數。基礎篇是 8、3、4 → 24 步一循環；進階篇再加上石僧的軌道週期。千里眼和影子沒有固定週期，它們看的是你自己的走法。</p>
+    </div>
+  </section>
+
+  <!-- ===== 4 ===== -->
+  <section class="chapter" id="ch-tools" aria-labelledby="h-tools">
+    <div class="ch-head">
+      <div class="ch-meta"><span>第 4 章</span><span class="slides">→ 簡報 P6 前四項、P7 後四項</span></div>
+      <h2 id="h-tools">解題工具箱</h2>
+      <p>五關的解法都由下面八個技巧組合而成。順序大致就是解題時思考的順序。</p>
+    </div>
+    <div class="tools">
+      <div class="tool"><div><h3>1. 棋盤奇偶</h3><p class="where">基礎 1、基礎 2、進階全部</p></div><div class="body"><p>地板像棋盤一樣深淺交錯，每走一步就換一次顏色。所以奇數步一定站在和起點同色的磚上，偶數步站在另一色。</p><p>刀衛每 2 步才攻擊一次。如果刀衛四周的磚色和它出手時你會站的顏色不同，它永遠打不到你，是「紙老虎」。</p></div></div>
+      <div class="tool"><div><h3>2. 危險時刻表</h3><p class="where">每一關</p></div><div class="body"><p>挑出關鍵格，把它會被打到的步數列出來，例如「第 3 排在第 3、6、9、12 步被掃」。踩那一格的步數只要避開這張表就安全。</p></div></div>
+      <div class="tool"><div><h3>3. 瓶頸格</h3><p class="where">基礎 1 的第 3 排、進階 2 與 3 的 D3</p></div><div class="body"><p>先找每條路線都得經過的格子，先解它能在第幾步踩。瓶頸的時間一定，前後的路線就跟著定下來。</p></div></div>
+      <div class="tool"><div><h3>4. 拖延的價格</h3><p class="where">每一關</p></div><div class="body"><p>因為奇偶性，拖延一定是偶數步。能踱步時一次 +2；有影子時只能繞 2×2 小圈（+4）或繞過障礙物（+2）。也要想清楚<strong>在哪裡</strong>拖：拖延之後的每一步時間都會跟著往後移。</p></div></div>
+      <div class="tool"><div><h3>5. 石僧的顏色</h3><p class="where">進階 1、2、3</p></div><div class="body"><p>你和石僧每一步都換磚色，所以顏色關係永遠不變。和你<strong>同色</strong>的石僧會撞你，但不會擋在你要踩的格子上；和你<strong>異色</strong>的石僧只會擋路，永遠撞不到你。</p></div></div>
+      <div class="tool"><div><h3>6. 千里眼：不能連走兩步</h3><p class="where">進階 1、3</p></div><div class="body"><p>同一條視線上不能連續站兩步，橫越視線沒事。需要沿著視線走，就先找東西擋住視線（石像或升起的石柱）。</p></div></div>
+      <div class="tool"><div><h3>7. 從出口倒推</h3><p class="where">進階 3</p></div><div class="body"><p>先問「最後幾步一定要怎麼走、那時地圖要是什麼狀態」，再往回推出中途必須做的事，例如必須先踩機關升起某根石柱。</p></div></div>
+      <div class="tool"><div><h3>8. 機關的奇偶</h3><p class="where">進階 3</p></div><div class="body"><p>石柱的狀態只看機關踩了奇數次還是偶數次。有影子時不能踩了就原路退回，要事先想好進出機關的路線。</p></div></div>
+    </div>
+    <div class="col">
+      <p class="note">理解一關的好方法：把某座石像換成不會動的石塊，看最少步數怎麼變。進階篇三層裡，每一座石像換掉後最少步數都會變少，代表每一座都封住了一條捷徑；基礎篇的紙老虎刀衛則是故意放的障眼法，換掉也不影響答案。</p>
+    </div>
+  </section>
+
+  <!-- ===== 5 ===== -->
+  <section class="chapter" id="ch-basic" aria-labelledby="h-basic">
+    <div class="ch-head">
+      <div class="ch-meta"><span>第 5 章</span><span class="slides">→ 簡報 P8 基礎 1、P9 基礎 2</span></div>
+      <h2 id="h-basic">基礎篇關卡：古廟跳格子陷阱</h2>
+      <p>兩關都在 5×7 的石廳，從 <span class="coord">C1</span> 進場、<span class="coord">C7</span> 出場。主題是棋盤奇偶與「該在哪裡拖延」。</p>
+    </div>
+<!--@BASIC@-->
+  </section>
+
+  <!-- ===== 6 ===== -->
+  <section class="chapter" id="ch-advanced" aria-labelledby="h-advanced">
+    <div class="ch-head">
+      <div class="ch-meta"><span>第 6 章</span><span class="slides">→ 簡報 P10 進階 1、P11 進階 2、P12 進階 3</span></div>
+      <h2 id="h-advanced">進階篇關卡：古廟地宮迴廊</h2>
+      <p>三層一層比一層大。第一層介紹石僧與千里眼，第二層加入影子，第三層把機關、影子和所有守衛放在一起。地圖上的紫點是千里眼的視線，銅色線是石僧的軌道。</p>
+    </div>
+<!--@ADVANCED@-->
+  </section>
+
+  <!-- ===== 7 ===== -->
+  <section class="chapter" id="ch-summary" aria-labelledby="h-summary">
+    <div class="ch-head">
+      <div class="ch-meta"><span>第 7 章</span><span class="slides">→ 簡報 P13</span></div>
+      <h2 id="h-summary">難度一覽</h2>
+      <p>「直走」是地圖上沒有任何石像時的最少步數（第三層的石柱維持開場狀態）。「被迫多走」是守衛逼你多繞的步數，可以當作難度的粗略指標。</p>
+    </div>
+    <div class="tbl">
+<!--@SUMMARY@-->
+    </div>
+  </section>
+
+  <!-- ===== 8 ===== -->
+  <section class="chapter" id="ch-workshop" aria-labelledby="h-workshop">
+    <div class="ch-head">
+      <div class="ch-meta"><span>第 8 章</span><span class="slides">→ 簡報 P14</span></div>
+      <h2 id="h-workshop">自訂地圖工坊</h2>
+      <p>進階篇試玩頁的最下面可以自己出題。</p>
+    </div>
+    <div class="col">
+      <ul>
+        <li><strong>擺放</strong>：選工具後點格子，可以放五種守衛、深淵、機關石板和石柱，也能切換有沒有影子。選取石像可以改面向、初始狀態和石僧的軌道。</li>
+        <li><strong>即時驗證</strong>：每次變動都會窮舉所有走法，顯示最少步數、最短路線有幾條、守衛逼你多走了幾步，以及每座石像拿掉後的結果。</li>
+        <li><strong>自動調嚴苛</strong>：不動石像位置，只調面向與初始狀態，找出要多繞最多步、而且答案唯一的版本。</li>
+        <li><strong>分享</strong>：每張地圖都有一串地圖代碼，也可以用網址分享；載入後就是一個可以試玩的分頁。</li>
+      </ul>
+      <div class="sub">
+        <h3>好題目的三個條件</h3>
+        <ol>
+          <li>最短路線只有一條。</li>
+          <li>每座石像都有用：拿掉任何一座，最少步數都會改變。</li>
+          <li>至少有一個「看起來安全其實不行」或「看起來危險其實沒事」的地方，例如紙老虎刀衛、千里眼旁邊最安全的那一格。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 9 ===== -->
+  <section class="chapter" id="ch-outline" aria-labelledby="h-outline">
+    <div class="ch-head">
+      <div class="ch-meta"><span>附錄</span></div>
+      <h2 id="h-outline">簡報分頁建議</h2>
+      <p>14 頁的建議拆法。每一頁的文字都可以直接取自對應章節，視覺素材可以從試玩頁截圖。</p>
+    </div>
+    <div class="tbl"><table class="outline wide-table">
+      <thead><tr><th>頁</th><th>標題</th><th>這一頁要講的事</th><th>來源</th><th>建議視覺</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>古廟逃脫</td><td>作品名稱、5 關、答案唯一</td><td>封面</td><td>石廳地圖全景</td></tr>
+        <tr><td>P2</td><td>一句話玩法</td><td>每踩一格石像就動一次；題目是最少步數</td><td>第 1 章</td><td>你、石像、出口三者的示意</td></tr>
+        <tr><td>P3</td><td>規則與結算順序</td><td>移動限制、出口那一步、四個結算步驟</td><td>第 2 章</td><td>①→②→③→④ 流程</td></tr>
+        <tr><td>P4</td><td>基礎守衛</td><td>刀衛、石獅、弓手的循環與範圍</td><td>第 3 章</td><td>三條動作循環圖</td></tr>
+        <tr><td>P5</td><td>進階守衛與規則</td><td>石僧、千里眼、影子、機關</td><td>第 3 章</td><td>四格小圖，各一個情境</td></tr>
+        <tr><td>P6</td><td>解題工具箱（上）</td><td>棋盤奇偶、危險時刻表、瓶頸格、拖延的價格</td><td>第 4 章 1–4</td><td>棋盤染色圖、時刻表</td></tr>
+        <tr><td>P7</td><td>解題工具箱（下）</td><td>石僧顏色、千里眼、從出口倒推、機關奇偶</td><td>第 4 章 5–8</td><td>同色／異色對照</td></tr>
+        <tr><td>P8</td><td>基礎 1 石獅閘門</td><td>紙老虎與第 3 排閘門，拖 4 步</td><td>第 5 章</td><td>地圖＋路線</td></tr>
+        <tr><td>P9</td><td>基礎 2 交叉火力</td><td>左邊是陷阱，在紙老虎旁邊踱步</td><td>第 5 章</td><td>地圖＋路線</td></tr>
+        <tr><td>P10</td><td>進階 1 石僧巡廊</td><td>同色石僧、最安全的格子是陷阱</td><td>第 6 章</td><td>地圖＋路線</td></tr>
+        <tr><td>P11</td><td>進階 2 追影迴廊</td><td>影子讓等待變貴，唯一的小圈</td><td>第 6 章</td><td>地圖＋路線</td></tr>
+        <tr><td>P12</td><td>進階 3 機關地宮</td><td>從出口倒推、機關的兩面（可拆成兩頁）</td><td>第 6 章</td><td>踩機關前後對照</td></tr>
+        <tr><td>P13</td><td>難度曲線</td><td>直走與最少步數的差距逐關變大</td><td>第 7 章</td><td>長條圖</td></tr>
+        <tr><td>P14</td><td>自己出題</td><td>工坊功能與好題目的三個條件</td><td>第 8 章</td><td>工坊截圖</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
