@@ -1,0 +1,1216 @@
+<title>古廟地宮迴廊</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* Layout: same stone-hall system as 古廟跳格子陷阱 (board as hero, rules beside it, floors as tabs),
+   extended with bronze for the walking monk, violet for the watching eye, and a map workshop at the end. */
+:root {
+  --bg: #e3e5df;
+  --surface: #eff1ec;
+  --ink: #1b2321;
+  --muted: #56625e;
+  --line: #c3c9c2;
+  --tile-dark: #b4bcb3;
+  --tile-light: #d6dad2;
+  --void: #1d2321;
+  --statue: #33504a;
+  --statue-ink: #eef3ef;
+  --jade: #23725f;
+  --jade-soft: #cfe3db;
+  --danger: #b83a22;
+  --danger-soft: #f1d3ca;
+  --charge: #b97c0d;
+  --monk: #8a5a22;
+  --monk-ink: #fff6ea;
+  --eye: #6b47a8;
+  --eye-ink: #f6f1ff;
+  --pillar: #6d6658;
+  --pillar-ink: #f4f1ea;
+  --display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111615; --surface: #192120; --ink: #e4eae6; --muted: #93a19b; --line: #2b3533;
+    --tile-dark: #2a3331; --tile-light: #3a4441; --void: #050707;
+    --statue: #4b7a6f; --statue-ink: #f1f6f3;
+    --jade: #52b79c; --jade-soft: #1d3a33; --danger: #ff6b4f; --danger-soft: #4a221a; --charge: #f0b43c;
+    --monk: #d9a066; --monk-ink: #2b1a08; --eye: #b79cf0; --eye-ink: #1d1530; --pillar: #908979; --pillar-ink: #15100a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111615; --surface: #192120; --ink: #e4eae6; --muted: #93a19b; --line: #2b3533;
+  --tile-dark: #2a3331; --tile-light: #3a4441; --void: #050707;
+  --statue: #4b7a6f; --statue-ink: #f1f6f3;
+  --jade: #52b79c; --jade-soft: #1d3a33; --danger: #ff6b4f; --danger-soft: #4a221a; --charge: #f0b43c;
+  --monk: #d9a066; --monk-ink: #2b1a08; --eye: #b79cf0; --eye-ink: #1d1530; --pillar: #908979; --pillar-ink: #15100a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.75;
+}
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+  display: grid; gap: 56px;
+}
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); font-weight: 900; letter-spacing: 0.04em; }
+h2 { font-size: 1.6rem; font-weight: 900; letter-spacing: 0.03em; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.18em; color: var(--muted); font-weight: 500; }
+.lede { max-width: 64ch; }
+.muted { color: var(--muted); }
+.coord { font-family: var(--mono); font-weight: 600; font-size: 0.92em; letter-spacing: 0.02em; }
+section { display: grid; gap: 20px; }
+.sec-head { display: grid; gap: 6px; }
+.sec-head p { max-width: 66ch; color: var(--muted); }
+header { display: grid; gap: 14px; }
+.atk { color: var(--danger); font-weight: 700; }
+
+/* ---------- floor tabs ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: inherit; text-align: left; cursor: pointer; padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; line-height: 1.4; }
+.tab b { font-family: var(--display); font-size: 1.05rem; }
+.tab span { font-size: 0.8rem; color: var(--muted); }
+.tab[aria-pressed="true"] { background: var(--statue); border-color: var(--statue); color: var(--statue-ink); }
+.tab[aria-pressed="true"] span { color: inherit; opacity: 0.8; }
+.tab.custom { border-style: dashed; }
+
+/* ---------- board ---------- */
+.play { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 860px) { .play { grid-template-columns: minmax(0, 1fr); } }
+.board-col { display: grid; gap: 14px; justify-items: center; min-width: 0; }
+.stage { --cols: 6; width: 100%; max-width: calc(var(--cols) * 76px + 12px); display: grid; gap: 6px; }
+.stage.mini { max-width: calc(var(--cols) * 36px + 8px); gap: 4px; }
+.stage.tiny { width: calc(var(--cols) * 24px + 8px); max-width: none; gap: 2px; }
+.rowline { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4px; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4px; padding: 6px; background: var(--void); border-radius: 6px; }
+.mini .grid, .mini .rowline { gap: 3px; }
+.mini .grid { padding: 4px; }
+.tiny .grid { gap: 2px; padding: 3px; border-radius: 4px; }
+.cell {
+  position: relative; aspect-ratio: 1; max-width: 100%; min-width: 0;
+  border: 0; border-radius: 3px; padding: 0; margin: 0;
+  font: inherit; color: var(--ink); background: var(--tile-light);
+  display: grid; place-items: center; overflow: hidden;
+}
+.tiny .cell { border-radius: 2px; }
+.cell.dark { background: var(--tile-dark); }
+.cell.void { background: var(--void); background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(127,127,127,0.12) 7px 8px); }
+.cell .lab { position: absolute; top: 2px; left: 4px; font-family: var(--mono); font-size: 0.6rem; color: var(--muted); font-weight: 600; z-index: 1; }
+.mini .cell .lab, .tiny .cell .lab { display: none; }
+.cell.void .lab { opacity: 0.35; }
+button.cell { cursor: default; }
+button.cell.can { cursor: pointer; box-shadow: inset 0 0 0 2px var(--jade); }
+button.cell.can:hover { background: var(--jade-soft); }
+.editing button.cell { cursor: pointer; }
+.editing button.cell:hover { box-shadow: inset 0 0 0 2px var(--charge); }
+button.cell:focus-visible, .door:focus-visible, .btn:focus-visible, .tab:focus-visible, summary:focus-visible, .tool:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--jade); outline-offset: 2px; }
+
+/* overlays inside a cell */
+.rail { position: absolute; background: color-mix(in srgb, var(--monk) 50%, transparent); border-radius: 2px; }
+.rail.v { left: calc(50% - 2px); width: 4px; top: 0; bottom: 0; }
+.rail.h { top: calc(50% - 2px); height: 4px; left: 0; right: 0; }
+.sight { position: absolute; inset: 0; background-image: radial-gradient(circle, color-mix(in srgb, var(--eye) 60%, transparent) 1.5px, transparent 2px); background-size: 9px 9px; background-position: center; }
+.plate { position: absolute; inset: 15%; border-radius: 50%; border: 2px solid var(--charge); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 0.72rem; color: var(--charge); }
+.tiny .plate, .mini .plate { inset: 12%; border-width: 1.5px; font-size: 0; }
+.pillar { position: absolute; inset: 14%; border-radius: 3px; border: 2px dashed var(--pillar); }
+.pillar.up { border: 0; background: var(--pillar); color: var(--pillar-ink); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: clamp(0.85rem, 4vw, 1.25rem); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--ink) 25%, transparent); }
+.mini .pillar.up, .tiny .pillar.up { font-size: 0; }
+
+.statue { position: absolute; inset: 8%; border-radius: 4px; background: var(--statue); color: var(--statue-ink); display: grid; place-items: center; z-index: 1; }
+.statue.monk { background: var(--monk); color: var(--monk-ink); border-radius: 50%; inset: 9%; }
+.statue.eye { background: var(--eye); color: var(--eye-ink); }
+.statue.eye.locked { box-shadow: 0 0 0 3px var(--danger), 0 0 12px var(--danger); }
+.statue.stone { background: var(--pillar); color: var(--pillar-ink); }
+.statue .glyph { font-family: var(--display); font-weight: 900; font-size: clamp(0.95rem, 4.6vw, 1.5rem); line-height: 1; }
+.mini .statue .glyph { font-size: 0.85rem; }
+.tiny .statue .glyph { font-size: 0.72rem; }
+.statue .tag { position: absolute; bottom: 1px; right: 4px; font-size: 0.6rem; opacity: 0.85; }
+.statue .next { position: absolute; top: 2px; right: 3px; font-size: 0.58rem; font-weight: 700; padding: 0 3px; border-radius: 3px; background: var(--statue-ink); color: var(--statue); line-height: 1.4; }
+.statue .next.atk { background: var(--danger); color: #fff; }
+.mini .statue .tag, .mini .statue .next, .tiny .statue .tag, .tiny .statue .next { display: none; }
+.facing { position: absolute; inset: 0; pointer-events: none; }
+.facing::before { content: ""; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 9px solid var(--charge); }
+.mini .facing::before { border-left-width: 5px; border-right-width: 5px; border-bottom-width: 6px; }
+.tiny .facing::before { border-left-width: 4px; border-right-width: 4px; border-bottom-width: 5px; }
+.pips { position: absolute; bottom: 3px; left: 4px; display: flex; gap: 3px; }
+.pips i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+.pips.gem i { border-radius: 1px; transform: rotate(45deg); width: 5px; height: 5px; }
+.pips i.on { background: var(--charge); box-shadow: 0 0 6px var(--charge); }
+.mini .pips, .tiny .pips { bottom: 1px; left: 2px; gap: 2px; }
+.mini .pips i, .tiny .pips i { width: 4px; height: 4px; }
+
+.me { position: relative; z-index: 3; width: 56%; aspect-ratio: 1; border-radius: 50%; background: var(--jade); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: clamp(0.75rem, 3.4vw, 1rem); box-shadow: 0 0 0 3px var(--surface); }
+.mini .me, .tiny .me { font-size: 0; box-shadow: 0 0 0 2px var(--surface); }
+.me.hurt { background: var(--danger); }
+.shade { position: relative; z-index: 2; width: 54%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed var(--ink); background: color-mix(in srgb, var(--ink) 30%, transparent); color: var(--ink); display: grid; place-items: center; font-weight: 700; font-size: clamp(0.7rem, 3.2vw, 0.95rem); }
+.mini .shade, .tiny .shade { font-size: 0; border-width: 1.5px; }
+.steps { position: absolute; bottom: 1px; left: 4px; font-family: var(--mono); font-size: 0.6rem; font-weight: 600; color: var(--jade); z-index: 4; max-width: calc(100% - 6px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bang { position: absolute; top: 1px; right: 5px; color: var(--danger); font-weight: 700; font-size: 0.75rem; z-index: 4; }
+.cell.hit::after { content: ""; position: absolute; inset: 0; z-index: 2; background:
+  repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--danger) 70%, transparent) 6px 9px);
+  box-shadow: inset 0 0 0 2px var(--danger); animation: flash 0.5s ease-out; pointer-events: none; }
+.tiny .cell.hit::after { background: color-mix(in srgb, var(--danger) 80%, transparent); }
+.cell.warn { box-shadow: inset 0 0 0 2px var(--danger); }
+.cell.mark-safe { box-shadow: inset 0 0 0 3px var(--jade); }
+.cell.mark-ring { box-shadow: inset 0 0 0 3px var(--charge); }
+.cell.mark-bad { box-shadow: inset 0 0 0 3px var(--danger); }
+.cell.mark-band { background-image: linear-gradient(color-mix(in srgb, var(--danger) 28%, transparent), color-mix(in srgb, var(--danger) 28%, transparent)); }
+.cell.sel { box-shadow: inset 0 0 0 3px var(--charge); }
+.parity .cell.dark { background: color-mix(in srgb, var(--tile-dark) 55%, var(--ink) 30%); }
+@keyframes flash { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cell.hit::after { animation: none; } }
+
+.door { border-radius: 4px; font: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; padding: 3px 0; text-align: center; color: var(--muted); background: transparent; border: 1px dashed var(--line); white-space: nowrap; overflow: hidden; }
+.mini .door, .tiny .door { font-size: 0.58rem; padding: 0; letter-spacing: 0; }
+.door.exit { color: var(--jade); border-color: var(--jade); }
+.door.can { background: var(--jade); color: #fff; cursor: pointer; border-style: solid; }
+.door.here { background: var(--jade); color: #fff; border-style: solid; }
+.door.shaded { background: color-mix(in srgb, var(--ink) 25%, transparent); color: var(--ink); }
+
+/* ---------- side panel ---------- */
+.panel { display: grid; gap: 22px; min-width: 0; }
+.hud { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; }
+.turn { font-family: var(--display); font-size: 1.5rem; font-weight: 900; }
+.turn small { font-family: var(--body); font-size: 0.85rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.msg { padding: 12px 14px; border-radius: 6px; background: var(--surface); border-left: 4px solid var(--line); }
+.msg.ok { border-left-color: var(--jade); }
+.msg.bad { border-left-color: var(--danger); background: var(--danger-soft); }
+.msg.win { border-left-color: var(--jade); background: var(--jade-soft); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-size: 0.9rem; font-weight: 500; padding: 6px 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--jade); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--jade); color: #fff; border-color: var(--jade); }
+label.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+.states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 420px) { .states { grid-template-columns: minmax(0, 1fr); } }
+.st { padding: 8px 10px; border-radius: 5px; background: var(--surface); font-size: 0.88rem; line-height: 1.5; min-width: 0; }
+.st b { font-family: var(--display); font-weight: 700; }
+.log { max-height: 180px; overflow-y: auto; font-size: 0.85rem; color: var(--muted); padding-left: 1.6em; margin: 0; }
+.log li { margin-bottom: 2px; }
+.log li.bad { color: var(--danger); }
+
+.rules { display: grid; gap: 10px; }
+.rules ul { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.86rem; }
+.flow span { padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.flow em { font-style: normal; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+
+/* ---------- bestiary ---------- */
+.cycles { display: grid; gap: 30px; }
+.cycle { display: grid; gap: 10px; }
+.cycle .kicker { font-size: 0.75rem; letter-spacing: 0.14em; color: var(--charge); font-weight: 700; }
+.cycle > p { max-width: 70ch; }
+.strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.frame { flex: 0 0 auto; display: grid; gap: 4px; justify-items: center; align-content: start; font-size: 0.78rem; text-align: center; min-width: 76px; }
+.frame .k { font-family: var(--mono); font-weight: 600; color: var(--muted); }
+.frame .act { font-weight: 700; line-height: 1.4; max-width: 9em; }
+.frame .act.bad { color: var(--danger); }
+.frame .act.chg { color: var(--charge); }
+.frame .act.ok { color: var(--jade); }
+.strip .sep { flex: 0 0 1px; background: var(--line); margin: 0 4px; }
+.old-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.card { padding: 14px 16px; border-radius: 6px; background: var(--surface); display: grid; gap: 4px; align-content: start; min-width: 0; }
+.card p { font-size: 0.92rem; }
+.card .kind { font-size: 0.72rem; letter-spacing: 0.12em; color: var(--muted); font-weight: 700; }
+
+.ask { padding: 22px 24px; border-radius: 6px; background: var(--statue); color: var(--statue-ink); display: grid; gap: 8px; }
+.ask h2 { color: inherit; }
+.ask p { max-width: 64ch; }
+
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+.hints details:last-child { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+summary { cursor: pointer; font-weight: 700; font-family: var(--display); font-size: 1.05rem; }
+.hints details > div { padding-top: 10px; max-width: 66ch; }
+.hints { display: grid; }
+
+.solution-gate { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.solution-gate summary { font-size: 1.25rem; }
+.sol { display: grid; gap: 40px; padding-top: 18px; }
+.step { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 680px) { .step { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+.step .txt { display: grid; gap: 10px; min-width: 0; max-width: 64ch; }
+.step .num { font-family: var(--mono); font-size: 0.8rem; color: var(--jade); font-weight: 600; letter-spacing: 0.1em; }
+
+.replay { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 860px) { .replay { grid-template-columns: minmax(0, 1fr); } }
+.replay .caption { min-height: 6.5em; }
+input[type=range] { width: 100%; accent-color: var(--jade); }
+
+.answer { font-family: var(--display); font-size: 1.1rem; font-weight: 700; line-height: 1.9; }
+.answer .coord { font-size: 0.95rem; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.84rem; width: 100%; }
+#timeline { min-width: 720px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 700; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.06em; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td .chg { color: var(--charge); }
+tr.cur td { background: var(--jade-soft); }
+
+/* ---------- workshop ---------- */
+.ws { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 36px; align-items: start; }
+@media (max-width: 860px) { .ws { grid-template-columns: minmax(0, 1fr); } }
+.ws-side { display: grid; gap: 16px; min-width: 0; }
+.ws-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 0.9rem; }
+.ws-row label { display: inline-flex; gap: 6px; align-items: center; }
+select, input[type=text] { font: inherit; font-size: 0.9rem; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-width: 0; }
+input[type=text] { font-family: var(--mono); width: 100%; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.tool { font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.tool i { font-style: normal; font-family: var(--display); font-weight: 900; width: 1.4em; height: 1.4em; border-radius: 3px; display: inline-grid; place-items: center; font-size: 0.8rem; }
+.tool[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.inspector { padding: 12px 14px; border-radius: 6px; border: 1px solid var(--line); display: grid; gap: 10px; }
+.inspector .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.9rem; }
+.inspector .dirs { display: inline-flex; gap: 4px; }
+.inspector .dirs .btn { padding: 2px 10px; }
+.inspector .dirs .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 0.8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.chip.good { background: var(--jade-soft); border-color: var(--jade); color: var(--jade); }
+.chip.warn { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.big { font-family: var(--display); font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.abl td:last-child { font-family: var(--mono); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">邏輯謎題 · 古廟逃脫 第二部</div>
+    <h1>古廟地宮迴廊</h1>
+    <p class="lede">你逃出了石廳，腳下的地板卻塌了，把你摔進古廟底下的地宮。這裡的守衛更狡猾：會巡邏的<strong>石僧</strong>、盯著你看的<strong>千里眼</strong>，有的樓層還有一道<strong>影子</strong>緊跟在你身後；最深的一層，地板上還藏著翻轉石柱的<strong>機關</strong>。規矩和上面一樣：石像在你<strong>每踩一格</strong>時各做一個動作，一次都不能被打到。</p>
+    <div class="tabs" role="group" aria-label="選擇樓層" id="tabs"></div>
+  </header>
+
+  <!-- ===== Board + rules ===== -->
+  <section aria-labelledby="h-board">
+    <div class="sec-head">
+      <h2 id="h-board">地宮地圖</h2>
+      <p id="levelBlurb"></p>
+    </div>
+    <div class="play">
+      <div class="board-col">
+        <div id="board" style="width:100%"></div>
+        <div class="legend">
+          <span><i style="background:var(--statue)"></i>石像</span>
+          <span><i style="background:var(--monk);border-radius:50%"></i>石僧（會走）</span>
+          <span><i style="background:var(--eye)"></i>千里眼</span>
+          <span><i style="background:var(--void)"></i>深淵</span>
+          <span><i style="background:var(--pillar)"></i>升起的石柱</span>
+          <span><i style="border:2px solid var(--charge);border-radius:50%"></i>機關石板</span>
+          <span><i style="background:var(--charge)"></i>三角形＝面向／石僧下一步</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="hud">
+          <div class="turn" id="turn">第 0 步<small>站在入口</small></div>
+          <div class="controls">
+            <button class="btn" id="undo" type="button">撤回一步</button>
+            <button class="btn" id="reset" type="button">重來</button>
+            <label class="toggle"><input type="checkbox" id="preview"> 顯示下一步會被打的格子</label>
+          </div>
+        </div>
+        <div class="msg" id="msg" aria-live="polite"></div>
+        <div class="states" id="states"></div>
+        <ol class="log" id="log"></ol>
+
+        <div class="rules">
+          <h3>規則</h3>
+          <ul>
+            <li>每一步必須移到<strong>上下左右</strong>相鄰的一格。不能斜走、不能跳格，也<strong>不能原地不動</strong>。</li>
+            <li>深淵、石像、升起的石柱、石僧站著的格子都不能踩。踏上起點後入口就關閉。</li>
+            <li>從最上排的終點往上一步就是出口。走出去那一步不觸發石像，但也算一步。</li>
+            <li>箭和千里眼的視線會飛過深淵，但會被石像和升起的石柱擋住；石僧和影子擋不住。</li>
+            <li id="ruleShadow">有<strong>影子</strong>的樓層：影子永遠站在你上一步的格子，你不能踩它，所以<strong>不能立刻折返</strong>。</li>
+            <li id="rulePlate">踩上<strong>機關石板</strong>，全場石柱立刻翻轉（升起的降下、降下的升起）。</li>
+          </ul>
+          <div class="flow" aria-label="每一步的結算順序">
+            <span>① 你踩上新格子</span><em>→</em><span>② 石像同時行動，石僧走一格</span><em>→</em><span>③ 被打到或被石僧撞上就失敗</span><em>→</em><span>④ 千里眼看到你，下一步就射穿視線</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Bestiary ===== -->
+  <section aria-labelledby="h-statues">
+    <div class="sec-head">
+      <h2 id="h-statues">地宮的守衛</h2>
+      <p>上面石廳的三種石像在這裡也有，另外多了兩種新守衛和兩種新規則。圖中的紅格是那一步被打到的格子。</p>
+    </div>
+    <div class="cycles">
+      <div class="cycle">
+        <div class="kicker">新守衛</div>
+        <h3>巡邏石僧「僧」：沿著軌道來回走，一步一格</h3>
+        <p class="muted">石僧在一段直線軌道上來回巡邏，每一步走一格，走到盡頭就掉頭。牠站著的格子不能踩；牠走進你站的格子，你就被撞倒。你每一步都換一次磚色，石僧也是，所以<strong>你們的顏色關係永遠不變</strong>：和你同色的石僧會撞人、但從不擋路；和你異色的石僧只會擋路、永遠撞不到你。</p>
+        <div class="strip" id="monkStrip"></div>
+      </div>
+      <div class="cycle">
+        <div class="kicker">新守衛</div>
+        <h3>千里眼「眼」：看到你，下一步就射穿整條視線</h3>
+        <p class="muted">千里眼不會轉向，一直盯著面前的那一條直線。只要你在某一步結束時站在牠的視線上，下一步牠就射穿整條線。所以<strong>橫越視線沒事，沿著視線連走兩步就會中箭</strong>。視線會被石像和升起的石柱擋住。</p>
+        <div class="strip" id="eyeStrip"></div>
+      </div>
+      <div class="cycle">
+        <div class="kicker">新規則</div>
+        <h3>影子「影」：不能立刻折返</h3>
+        <p class="muted">有影子的樓層，影子永遠站在你上一步的格子，你不能踩影子。來回踱步（A → B → A）不能用了，想拖時間只能<strong>繞圈</strong>：繞一個 2×2 的小圈多 4 步，繞過一塊障礙物多 2 步。</p>
+        <div class="strip" id="shadowStrip"></div>
+      </div>
+      <div class="cycle">
+        <div class="kicker">新機關</div>
+        <h3>機關石板與升降石柱</h3>
+        <p class="muted">踩上機關石板，全場石柱同時翻轉。升起的石柱是一堵牆，不能踩，也會擋住箭和千里眼的視線；降下的石柱就是普通地板。再踩一次會翻回來。</p>
+        <div class="strip" id="plateStrip"></div>
+      </div>
+      <div class="cycle">
+        <div class="kicker">老面孔</div>
+        <h3>刀衛、石獅、弓手</h3>
+        <div class="old-kinds">
+          <div class="card"><h3>迴旋刀衛「衛」</h3><p>攻擊面前一格 → 右轉 90° → 攻擊 → 右轉……，8 步轉一圈。刀舉起（攻）表示下一動是攻擊。</p><div class="strip" id="guardStrip"></div></div>
+          <div class="card"><h3>蓄力石獅「獅」</h3><p>蓄力 → 蓄力 → 橫掃左前、正前、右前三格。眼睛亮幾顆就是蓄了幾次。</p><div class="strip" id="lionStrip"></div></div>
+          <div class="card"><h3>弓手像「弓」</h3><p>拉弓 ×3 → 放箭，箭沿面向飛到牆邊。寶石亮幾顆就是拉了幾次。</p><div class="strip" id="archerStrip"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Observed state ===== -->
+  <section aria-labelledby="h-obs">
+    <div class="sec-head"><h2 id="h-obs">你觀察到的狀態</h2><p id="obsNote"></p></div>
+    <div class="cards" id="observed"></div>
+  </section>
+
+  <div class="ask">
+    <div class="eyebrow" style="color:inherit;opacity:.8" id="askLevel">題目</div>
+    <h2>最少要走幾步，才能毫髮無傷地走出這一層？</h2>
+    <p>請寫出完整路線（「走出出口」那一步也算一步）。</p>
+  </div>
+
+  <!-- ===== Hints ===== -->
+  <section aria-labelledby="h-hints">
+    <div class="sec-head"><h2 id="h-hints">提示</h2><p id="hintsNote">卡關時再一個一個打開。</p></div>
+    <div class="hints" id="hints"></div>
+  </section>
+
+  <!-- ===== Solution ===== -->
+  <section aria-labelledby="h-sol">
+    <details class="solution-gate" id="solution">
+      <summary id="h-sol">看解答與圖解（雷）</summary>
+      <div class="sol">
+        <div>
+          <p class="eyebrow">答案</p>
+          <p class="answer" id="answer"></p>
+          <p class="muted" id="answerNote"></p>
+        </div>
+        <div class="sol" id="steps" style="padding-top:0"></div>
+
+        <div id="replayBlock" class="sol" style="padding-top:0">
+          <div class="sec-head">
+            <h3>逐步重播</h3>
+            <p>拖動滑桿或按上一步、下一步，看每一步石像在做什麼。</p>
+          </div>
+          <div class="replay">
+            <div class="board-col"><div id="replayBoard" style="width:100%"></div></div>
+            <div class="panel">
+              <div class="controls">
+                <button class="btn" id="rPrev" type="button">上一步</button>
+                <button class="btn primary" id="rNext" type="button">下一步</button>
+                <span class="turn" id="rTurn" style="font-size:1.2rem">第 0 步</span>
+              </div>
+              <input type="range" id="rSlider" min="0" max="12" value="0" aria-label="重播步數">
+              <div class="msg ok caption" id="rCaption"></div>
+            </div>
+          </div>
+
+          <div class="sec-head"><h3>完整時間表</h3><p>紅字是打得到人的動作。</p></div>
+          <div class="tbl-wrap"><table id="timeline"></table></div>
+
+          <div class="sec-head"><h3>每座石像擋掉了什麼</h3><p>把一座石像換成不會動的石塊（石僧則直接拿掉）再窮舉一次。最少步數變少，就表示這座石像封住了一條捷徑。</p></div>
+          <div class="tbl-wrap"><table class="abl" id="ablation"></table></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===== Workshop ===== -->
+  <section aria-labelledby="h-ws">
+    <div class="sec-head">
+      <h2 id="h-ws">自訂地圖工坊</h2>
+      <p>自己擺石像、挖深淵，工坊會即時窮舉所有走法，告訴你最少幾步、最短路線有幾條。「自動調嚴苛」會在不動石像位置的前提下，調整面向與初始狀態，找出逼你多繞最多步、而且解答唯一的版本。</p>
+    </div>
+    <div class="ws">
+      <div class="board-col editing">
+        <div id="edBoard" style="width:100%"></div>
+        <p class="muted" style="font-size:.85rem">選好工具後點格子。用石像工具點已經放好的同種石像，可以選取它來調整。</p>
+      </div>
+      <div class="ws-side">
+        <div class="ws-row">
+          <label>寬 <select id="edW"></select></label>
+          <label>高 <select id="edH"></select></label>
+          <label>起點欄 <select id="edStart"></select></label>
+          <label>終點欄 <select id="edExit"></select></label>
+          <label class="toggle"><input type="checkbox" id="edShadow"> 有影子</label>
+        </div>
+        <div class="tools" role="group" aria-label="工具" id="tools"></div>
+        <div class="inspector" id="inspector"></div>
+        <div class="msg" id="analysis" aria-live="polite"></div>
+        <div class="controls">
+          <button class="btn primary" id="edPlay" type="button">在上方試玩這張地圖</button>
+          <button class="btn" id="edHarden" type="button">自動調嚴苛</button>
+          <button class="btn" id="edUndo" type="button" disabled>復原調整</button>
+          <label class="toggle"><input type="checkbox" id="edRoute"> 在圖上顯示最短路線</label>
+        </div>
+        <div class="ws-row">
+          <label>從樓層複製 <select id="edLoad"></select></label>
+          <button class="btn" id="edClear" type="button">清空地圖</button>
+        </div>
+        <div>
+          <p class="eyebrow" style="margin-bottom:4px">地圖代碼（可以貼給朋友）</p>
+          <div class="code-row"><input type="text" id="edCode" readonly aria-label="地圖代碼"><button class="btn" id="edCopy" type="button">複製</button></div>
+        </div>
+        <div class="code-row"><input type="text" id="edPaste" placeholder="貼上地圖代碼" aria-label="貼上地圖代碼"><button class="btn" id="edImport" type="button">載入</button></div>
+        <div class="tbl-wrap"><table class="abl" id="edAbl"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Designer notes ===== -->
+  <section aria-labelledby="h-notes">
+    <div class="sec-head">
+      <h2 id="h-notes">出題筆記</h2>
+      <p>三層的答案都用窮舉驗證過：最少步數正確、最短路線只有一條，而且每一座石像都有作用。</p>
+    </div>
+    <div class="cards">
+      <div class="card"><h3>石僧的顏色</h3><p>你和石僧每一步都換磚色，所以一開始誰和誰同色就決定了一切：同色的石僧是撞人的威脅，異色的石僧是會移動的牆。第一層的石僧和你同色，第二、三層的和你異色。</p></div>
+      <div class="card"><h3>千里眼的節拍</h3><p>千里眼沒有固定節奏，牠只看你上一步站在哪。結果就是「同一條線上不能連走兩步」。第一層最安全的 B5 因此變成陷阱；第三層要先升起石柱擋住視線，才能沿出口那排走。</p></div>
+      <div class="card"><h3>影子讓等待變貴</h3><p>能踱步時，拖延一次只要 2 步。有影子之後要繞 2×2 的小圈，一次 4 步，還得剛好有小圈可繞。第二層入口旁唯一的小圈就是整關的關鍵。</p></div>
+      <div class="card"><h3>機關的兩面</h3><p>第三層踩下機關，升起 E8 擋住千里眼，同時降下 C5。影子不讓你從機關原路退回，剛降下的 C5 正好是唯一能掉頭的小圈。</p></div>
+      <div class="card"><h3>週期</h3><p>刀衛 8 步、石獅 3 步、弓手 4 步、石僧依軌道長度而定（3 格軌道 4 步、4 格 6 步、5 格 8 步）。窮舉時把「位置、步數除以總週期的餘數、上一步的位置、石柱狀態」當成一個狀態，所有狀態都走過就能確定答案。</p></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/*@ENGINE@*/
+</script>
+<script>
+/*@LEVELS@*/
+</script>
+<script>
+(function () {
+  "use strict";
+  const E = window.TempleEngine;
+  const DEFS = window.TEMPLE_LEVELS;
+  const GLYPH = { guard: "衛", lion: "獅", archer: "弓", eye: "眼", monk: "僧", stone: "石" };
+  const DIRNAME = { N: "北", E: "東", S: "南", W: "西" };
+  const ROT = { N: 0, E: 90, S: 180, W: 270 };
+  const $ = (id) => document.getElementById(id);
+  const c = (k) => "<span class='coord'>" + k + "</span>";
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function pipNode(n, max, cls) { const p = el("span", "pips" + (cls ? " " + cls : "")); for (let i = 0; i < max; i++) p.appendChild(el("i", i < n ? "on" : "")); return p; }
+  const span = (L, cells) => cells.length > 2 ? L.key(cells[0]) + "–" + L.key(cells[cells.length - 1]) : cells.map((i) => L.key(i)).join("·");
+
+  /* ---------- 文字描述 ---------- */
+  function describe(L, s, t, ctx) {
+    if (!ctx) return { text: "—" };
+    const a = E.action(L, s, t, ctx);
+    const where = (i) => i < 0 ? "石牆" : L.hole[i] ? L.key(i) + "（深淵）" : L.fixed[i] >= 0 ? L.key(i) + "（石像）" : E.raised(L, i, ctx.g) ? L.key(i) + "（石柱）" : L.key(i);
+    switch (a.kind) {
+      case "attack": return { text: "攻擊" + DIRNAME[a.dir] + "方 " + where(a.target), atk: a.target >= 0 && !L.hole[a.target] && L.fixed[a.target] < 0 && !E.raised(L, a.target, ctx.g) };
+      case "turn": return { text: "右轉→" + DIRNAME[a.dir] };
+      case "charge": return { text: (s.kind === "lion" ? "蓄力 " : "拉弓 ") + a.pips + "/" + a.max, chg: true };
+      case "sweep": return { text: "橫掃 " + a.cells.map((i) => L.key(i)).join("·"), atk: true };
+      case "shoot": return { text: a.cells.length ? "放箭 " + span(L, a.cells) : "放箭（被擋住）", atk: true };
+      case "gaze": return { text: a.cells.length ? "射穿 " + span(L, a.cells) : "射穿（被擋住）", atk: true };
+      case "watch": return { text: "注視" };
+      case "walk": return { text: "走到 " + L.key(a.to), walk: true };
+      default: return { text: "—" };
+    }
+  }
+  function stateText(L, s, st) {
+    const t = st.t;
+    if (s.kind === "guard") return "面朝" + DIRNAME[E.facing(s, t)] + "，下一動：" + (E.guardAttacksNext(s, t) ? "<span class='atk'>攻擊" + DIRNAME[E.facing(s, t)] + "方</span>" : "右轉");
+    if (s.kind === "lion" || s.kind === "archer") {
+      const p = E.pips(s, t), max = E.MAXPIPS[s.kind];
+      return p === max ? "下一動：<span class='atk'>" + (s.kind === "lion" ? "橫掃" : "放箭") + "</span>" : "下一動：" + (s.kind === "lion" ? "蓄力" : "拉弓") + "（已 " + p + "/" + max + "）";
+    }
+    if (s.kind === "eye") return E.lockedFor(L, st)[L.eyes.indexOf(s)] ? "<span class='atk'>看到你了：下一步射穿視線</span>" : "盯著" + DIRNAME[s.dir] + "方，沒看到你";
+    if (s.kind === "monk") return "在 " + c(L.key(E.monkCell(s, t))) + "，下一步走到 " + c(L.key(E.monkCell(s, t + 1)));
+    return "";
+  }
+  function obsText(L, s) {
+    const base = "面朝<strong>" + DIRNAME[s.dir] + "</strong>，";
+    if (s.kind === "guard") return base + (s.phase === 0 ? "刀已舉起：下一個動作是<strong>攻擊</strong>。" : "刀已放下：下一個動作是<strong>右轉</strong>。");
+    if (s.kind === "lion" || s.kind === "archer") {
+      const max = E.MAXPIPS[s.kind], unit = s.kind === "lion" ? "顆眼睛" : "顆寶石", first = max - s.phase + 1;
+      return base + (s.phase ? "亮了 " + s.phase + " " + unit : "全暗") + "（" + s.phase + "/" + max + "）：第 " + first + " 步" + (s.kind === "lion" ? "橫掃" : "放箭") + "。";
+    }
+    if (s.kind === "eye") { const ln = E.line(L, s.cell, s.dir, 0); return base + "視線 " + c(span(L, ln)) + "。"; }
+    if (s.kind === "monk") return "在 " + c(s.at) + "，沿 " + c(L.key(s.cells[0]) + "–" + L.key(s.cells[s.cells.length - 1])) + " 來回巡邏，正往<strong>" + DIRNAME[s.dir] + "</strong>走（每 " + s.per + " 步一趟）。";
+    return "";
+  }
+
+  /* ---------- 棋盤 ---------- */
+  function statueNode(L, s, st, locked) {
+    const t = st.t, kind = s.kind;
+    const n = el("div", "statue " + kind + (kind === "eye" && locked[L.eyes.indexOf(s)] ? " locked" : ""));
+    n.appendChild(el("span", "glyph", GLYPH[kind]));
+    if (kind !== "stone") {
+      const f = el("span", "facing");
+      f.style.transform = "rotate(" + ROT[kind === "monk" ? E.monkNextDir(s, t) : E.facing(s, t)] + "deg)";
+      n.appendChild(f);
+    }
+    if (s.tag) n.appendChild(el("span", "tag", s.tag));
+    if (kind === "guard") { const atk = E.guardAttacksNext(s, t); n.appendChild(el("span", "next" + (atk ? " atk" : ""), atk ? "攻" : "轉")); }
+    else if (kind === "lion" || kind === "archer") n.appendChild(pipNode(E.pips(s, t), E.MAXPIPS[kind], kind === "archer" ? "gem" : ""));
+    else if (kind === "eye" && locked[L.eyes.indexOf(s)]) n.appendChild(el("span", "next atk", "盯"));
+    return n;
+  }
+
+  // o: { L, st, hits, trail, interactive, status, preview, mini, tiny, marks, parity, you, onMove, editor, onCell, sel, noDoors }
+  function renderBoard(host, o) {
+    const L = o.L, st = o.st || E.initial(), t = st.t;
+    host.innerHTML = "";
+    const hits = o.hits || new Map();
+    const warn = o.preview && st.pos !== E.EXIT ? E.hitsAt(L, t + 1, { g: st.g, locked: E.lockedFor(L, st) }) : new Map();
+    const can = new Set(); let canExit = false;
+    if (o.interactive && o.status === "playing") for (const m of E.moves(L, st)) { if (m === E.EXIT) canExit = true; else can.add(m); }
+    const stepsAt = {};
+    if (!o.tiny) (o.trail || []).forEach((k, i) => { if (k >= 0) (stepsAt[k] = stepsAt[k] || []).push(i + 1); });
+    const marks = {};
+    for (const k in o.marks || {}) marks[L.idx(k)] = o.marks[k];
+    const monkAt = new Map(); for (const m of L.monks) monkAt.set(E.monkCell(m, t), m);
+    const rail = new Map(); for (const m of L.monks) for (const cc of m.cells) rail.set(cc, m.fwd === "N" || m.fwd === "S" ? "v" : "h");
+    const sight = new Set(); for (const e of L.eyes) for (const cc of E.line(L, e.cell, e.dir, st.g)) sight.add(cc);
+    const locked = o.you === false ? L.eyes.map(() => false) : E.lockedFor(L, st);
+    const showYou = o.you !== false && st.pos >= 0;
+    const shadowAt = L.shadow && t >= 1 && st.pos !== E.EXIT && o.you !== false ? st.prev : null;
+    const sel = new Set(o.sel || []);
+    const stage = el("div", "stage" + (o.mini ? " mini" : "") + (o.tiny ? " tiny" : "") + (o.parity ? " parity" : ""));
+    stage.style.setProperty("--cols", L.W);
+    const exitCol = L.xy(L.exit)[0] + 1, startCol = L.xy(L.start)[0] + 1;
+    if (!o.noDoors) {
+      const top = el("div", "rowline");
+      const exitEl = el(canExit ? "button" : "div", "door exit" + (canExit ? " can" : "") + (st.pos === E.EXIT ? " here" : ""), st.pos === E.EXIT ? "脫出" : "出口");
+      exitEl.style.gridColumn = String(exitCol);
+      if (canExit) { exitEl.type = "button"; exitEl.addEventListener("click", () => o.onMove(E.EXIT)); }
+      top.appendChild(exitEl); stage.appendChild(top);
+    }
+    const grid = el("div", "grid");
+    for (let r = L.H - 1; r >= 0; r--) for (let x = 0; x < L.W; x++) {
+      const i = r * L.W + x, key = L.key(i);
+      const isBtn = o.interactive || o.editor;
+      const cell = el(isBtn ? "button" : "div", "cell");
+      if (isBtn) {
+        cell.type = "button"; cell.setAttribute("aria-label", key);
+        if (o.editor) cell.addEventListener("click", () => o.onCell(i));
+        else if (can.has(i)) cell.addEventListener("click", () => o.onMove(i));
+        else cell.disabled = true;
+      }
+      if ((x + r) % 2 === 0) cell.classList.add("dark");
+      const fixed = L.fixed[i] >= 0 ? L.statues[L.fixed[i]] : null;
+      const up = E.raised(L, i, st.g);
+      const solid = L.hole[i] || fixed || up;
+      if (L.hole[i]) cell.classList.add("void");
+      if (can.has(i)) cell.classList.add("can");
+      // 石僧走進的格子就是牠現在站的位置，只有撞到你時才標紅
+      if (hits.has(i) && !solid && (!monkAt.has(i) || (showYou && st.pos === i))) cell.classList.add("hit");
+      if (warn.has(i) && !solid) cell.classList.add("warn");
+      if (marks[i]) cell.classList.add("mark-" + marks[i]);
+      if (sel.has(i)) cell.classList.add("sel");
+      cell.appendChild(el("span", "lab", key));
+      if (rail.has(i)) cell.appendChild(el("span", "rail " + rail.get(i)));
+      if (sight.has(i) && !L.hole[i]) cell.appendChild(el("span", "sight"));
+      if (L.plate[i]) cell.appendChild(el("span", "plate", "機"));
+      if (L.pillar[i] >= 0) cell.appendChild(el("span", "pillar" + (up ? " up" : ""), up ? "柱" : ""));
+      if (fixed) cell.appendChild(statueNode(L, fixed, st, locked));
+      if (monkAt.has(i)) cell.appendChild(statueNode(L, monkAt.get(i), st, locked));
+      if (shadowAt === i) cell.appendChild(el("span", "shade", "影"));
+      if (stepsAt[i]) cell.appendChild(el("span", "steps", stepsAt[i].join("·")));
+      if (showYou && st.pos === i) cell.appendChild(el("span", "me" + (o.status === "hit" ? " hurt" : ""), "你"));
+      if (warn.has(i) && !solid) cell.appendChild(el("span", "bang", "!"));
+      grid.appendChild(cell);
+    }
+    stage.appendChild(grid);
+    if (!o.noDoors) {
+      const bot = el("div", "rowline");
+      const atDoor = st.pos === E.ENTRANCE && o.you !== false && !o.editor;
+      const d = el("div", "door" + (atDoor ? " here" : "") + (shadowAt === E.ENTRANCE ? " shaded" : ""), atDoor && !o.mini ? "你" : shadowAt === E.ENTRANCE && !o.mini ? "影" : "入口");
+      d.style.gridColumn = String(startCol);
+      bot.appendChild(d); stage.appendChild(bot);
+    }
+    host.appendChild(stage);
+  }
+
+  /* ---------- 關卡資料 ---------- */
+  function prepare(def) {
+    const L = E.compile(def.spec);
+    const res = E.solve(L, { maxPaths: 1 });
+    const sol = res.best ? res.paths[0].map((k) => (k === "出口" ? E.EXIT : L.idx(k))) : null;
+    if (def.solution && res.paths[0] && res.paths[0].join(" ") !== def.solution) console.warn("解答和窮舉結果不一致", def.id);
+    return { def, L, res, sol, frames: sol ? E.simulate(L, sol) : null, bare: E.bareDistance(L) };
+  }
+  const LV = DEFS.map((d) => Object.assign({ prep: null }, d));
+  let custom = null;
+  let cur = null;
+
+  /* ---------- 試玩 ---------- */
+  const game = { st: E.initial(), frames: [], status: "playing", by: null };
+  const previewBox = $("preview");
+
+  function move(to) {
+    if (game.status !== "playing") return;
+    const r = E.step(cur.L, game.st, to);
+    game.frames.push(r); game.st = r.state;
+    if (to === E.EXIT) game.status = "won";
+    else if (r.hit) { game.status = "hit"; game.by = r.by; }
+    draw();
+  }
+  function undo() {
+    if (!game.frames.length) return;
+    game.frames.pop();
+    game.st = game.frames.length ? game.frames[game.frames.length - 1].state : E.initial();
+    game.status = "playing"; game.by = null; draw();
+  }
+  function reset() { Object.assign(game, { st: E.initial(), frames: [], status: "playing", by: null }); draw(); }
+
+  function draw() {
+    const L = cur.L, st = game.st, last = game.frames[game.frames.length - 1];
+    renderBoard($("board"), { L, st, hits: last ? last.hits : null, trail: game.frames.map((f) => f.state.pos), interactive: true, status: game.status, preview: previewBox.checked, onMove: move });
+    const at = st.pos === E.EXIT ? "已脫出" : st.pos >= 0 ? "站在 " + L.key(st.pos) : "站在入口";
+    $("turn").innerHTML = "第 " + st.t + " 步<small>" + at + "</small>";
+    const msg = $("msg"), best = cur.res.best;
+    if (game.status === "hit") {
+      msg.className = "msg bad";
+      const monks = game.by.filter((s) => s.kind === "monk").map((s) => s.name), others = game.by.filter((s) => s.kind !== "monk").map((s) => s.name);
+      msg.innerHTML = "第 " + st.t + " 步在 " + c(L.key(st.pos)) + (others.length ? " 被" + others.join("、") + "打中" : "") + (others.length && monks.length ? "，又" : "") + (monks.length ? " 被" + monks.join("、") + "撞上" : "") + "了。撤回一步再想想。";
+    } else if (game.status === "won") {
+      msg.className = "msg win";
+      msg.innerHTML = "成功脫出，共 " + st.t + " 步。" + (best && st.t === best ? "這就是最少步數。" : "能走出來就很厲害了，不過還有更少步數的走法。");
+    } else if (st.t === 0) {
+      msg.className = "msg";
+      msg.innerHTML = E.moves(L, st).length ? "點 " + c(L.key(L.start)) + " 踏進這一層。" : "起點現在踩不上去。這張地圖一開始就無路可走。";
+    } else {
+      const mv = E.moves(L, st);
+      msg.className = "msg ok";
+      msg.innerHTML = "第 " + st.t + " 步：安全。" + (mv.includes(E.EXIT) ? "點上方的「出口」走出去。" : mv.length ? "" : "可是四面都沒路了，撤回幾步吧。");
+    }
+    const box = $("states"); box.innerHTML = "";
+    for (const s of L.statues) if (s.kind !== "stone") box.appendChild(el("div", "st", "<b>" + s.name + "</b> " + (s.kind === "monk" ? "" : c(s.at)) + "<br>" + stateText(L, s, st)));
+    if (L.hasGates) box.appendChild(el("div", "st", "<b>石柱</b><br>" + (L.spec.pillars.map((p) => c(p.at) + (E.raised(L, L.idx(p.at), st.g) ? " 升起" : " 降下")).join("、"))));
+    const log = $("log"); log.innerHTML = "";
+    game.frames.forEach((f, j) => {
+      const t = j + 1, k = f.state.pos;
+      if (k === E.EXIT) { log.appendChild(el("li", "", "第 " + t + " 步 → 出口")); return; }
+      const names = L.statues.map((s) => ({ s, d: describe(L, s, t, f.ctx) })).filter((x) => x.d.atk).map((x) => x.s.name + x.d.text);
+      log.appendChild(el("li", f.hit ? "bad" : "", "第 " + t + " 步 → " + L.key(k) + (L.plate[k] ? "（機關）" : "") + (names.length ? "；" + names.join("，") : "") + (f.hit ? "（中招）" : "")));
+    });
+    log.scrollTop = log.scrollHeight;
+    $("undo").disabled = !game.frames.length;
+  }
+  $("undo").addEventListener("click", undo);
+  $("reset").addEventListener("click", reset);
+  previewBox.addEventListener("change", draw);
+
+  /* ---------- 圖鑑 ---------- */
+  function frame(host, L, st, hits, label, cls, opts) {
+    const f = el("div", "frame"), b = el("div");
+    renderBoard(b, Object.assign({ L, st, hits, tiny: true, noDoors: true }, opts || {}));
+    f.appendChild(el("span", "k", (opts && opts.k) || (st.t ? "第" + st.t + "步" : "開始")));
+    f.appendChild(b);
+    f.appendChild(el("span", "act " + (cls || ""), label));
+    host.appendChild(f);
+  }
+  function cycleStrip(id, spec, frames, label) {
+    const L = E.compile(spec), host = $(id);
+    for (let t = 1; t <= frames; t++) {
+      const s = L.statues[0], a = E.action(L, s, t, { g: 0, locked: [] }), hits = s.kind === "monk" ? null : E.hitsAt(L, t, { g: 0, locked: [] });
+      frame(host, L, { t, pos: E.ENTRANCE, prev: E.ENTRANCE, g: 0 }, hits, label(a, L), a.kind === "charge" ? "chg" : a.kind === "walk" ? "" : a.cells.length ? "bad" : "", { you: false });
+    }
+  }
+  function pathStrip(host, spec, path, labels) {
+    const L = E.compile(spec), fr = E.simulate(L, path.map((k) => L.idx(k)));
+    fr.forEach((f, t) => { if (t) frame(host, L, f.state, f.hits, labels[t - 1][0], labels[t - 1][1], { status: f.hit ? "hit" : "playing" }); });
+  }
+  const sep = (host) => host.appendChild(el("div", "sep"));
+
+  cycleStrip("monkStrip", { w: 5, h: 1, start: "A1", exit: "A1", statues: [{ kind: "monk", at: "A1", dir: "E", track: ["A1", "E1"] }] }, 8, (a, L) => "走到 " + L.key(a.to));
+  (function () {
+    const host = $("eyeStrip");
+    const spec = { w: 4, h: 3, start: "B1", exit: "B3", statues: [{ kind: "eye", at: "A2", dir: "E" }] };
+    pathStrip(host, spec, ["B1", "B2", "B3"], [["踏上 B1", ""], ["進入視線：被看到", "chg"], ["離開，牠射空", "ok"]]);
+    sep(host);
+    pathStrip(host, spec, ["B1", "B2", "C2"], [["踏上 B1", ""], ["進入視線：被看到", "chg"], ["沿線走：中箭", "bad"]]);
+  })();
+  (function () {
+    const host = $("shadowStrip");
+    const spec = { w: 3, h: 3, start: "B1", exit: "B3", shadow: true, holes: ["C3"], statues: [] };
+    pathStrip(host, spec, ["B1", "A1", "A2", "B2", "B1", "A1"], [["踏上 B1", ""], ["影子站在 B1", ""], ["不能回頭，只能往上", "chg"], ["繞小圈", ""], ["回到 B1", ""], ["繞一圈多 4 步", "ok"]]);
+  })();
+  (function () {
+    const host = $("plateStrip");
+    const spec = { w: 4, h: 2, start: "B1", exit: "B2", plates: ["C1"], pillars: [{ at: "C2", up: true }], statues: [{ kind: "archer", at: "A2", dir: "E", phase: 3 }] };
+    const L = E.compile(spec), shot = (g) => E.hitsAt(L, 1, { g, locked: [] });
+    frame(host, L, { t: 1, pos: L.idx("B1"), prev: E.ENTRANCE, g: 0 }, shot(0), "石柱升起：箭被擋住", "ok", { k: "踩機關前" });
+    frame(host, L, { t: 1, pos: L.idx("C1"), prev: L.idx("B1"), g: 1 }, shot(1), "踩下機關：石柱降下，箭射穿整排", "bad", { k: "踩機關後" });
+  })();
+  cycleStrip("guardStrip", { w: 3, h: 3, start: "A1", exit: "A3", statues: [{ kind: "guard", at: "B2", dir: "N", phase: 0 }] }, 8, (a) => a.kind === "attack" ? "攻擊" + DIRNAME[a.dir] : "右轉→" + DIRNAME[a.dir]);
+  cycleStrip("lionStrip", { w: 3, h: 2, start: "A1", exit: "A2", statues: [{ kind: "lion", at: "B1", dir: "N", phase: 0 }] }, 3, (a) => a.kind === "sweep" ? "橫掃三格" : "蓄力 " + a.pips + "/2");
+  cycleStrip("archerStrip", { w: 4, h: 1, start: "A1", exit: "A1", statues: [{ kind: "archer", at: "A1", dir: "E", phase: 0 }] }, 4, (a) => a.kind === "shoot" ? "放箭！" : "拉弓 " + a.pips + "/3");
+
+  /* ---------- 關卡內容 ---------- */
+  let rt = 0;
+  function captionFor(t) {
+    const L = cur.L, f = cur.frames[t], caps = cur.def.captions || {};
+    if (caps[t]) return caps[t];
+    if (t === 0) return "站在入口。";
+    if (f.state.pos === E.EXIT) return "第 " + t + " 步走出出口。";
+    const parts = L.statues.map((s) => ({ s, d: describe(L, s, t, f.ctx) })).filter((x) => x.d.atk).map((x) => x.s.name + x.d.text);
+    return "第 " + t + " 步到 " + L.key(f.state.pos) + "。" + (L.plate[f.state.pos] ? "踩下機關，石柱翻轉。" : "") + (parts.length ? parts.join("，") + "，都打不到你。" : "這一步沒有石像出手。");
+  }
+  function drawReplay() {
+    if (!cur.sol) return;
+    const max = cur.sol.length, f = cur.frames[rt];
+    renderBoard($("replayBoard"), { L: cur.L, st: f.state, hits: f.hits, trail: cur.sol.slice(0, rt) });
+    $("rTurn").textContent = "第 " + rt + " 步";
+    $("rCaption").textContent = captionFor(rt);
+    $("rSlider").max = max; $("rSlider").value = rt;
+    $("rPrev").disabled = rt === 0; $("rNext").disabled = rt === max;
+    document.querySelectorAll("#timeline tbody tr").forEach((tr, i) => tr.classList.toggle("cur", i + 1 === rt));
+  }
+  $("rPrev").addEventListener("click", () => { if (rt > 0) { rt--; drawReplay(); } });
+  $("rNext").addEventListener("click", () => { if (cur.sol && rt < cur.sol.length) { rt++; drawReplay(); } });
+  $("rSlider").addEventListener("input", (e) => { rt = +e.target.value; drawReplay(); });
+
+  function ablationRows(spec, best) {
+    let html = "<thead><tr><th>石像</th><th>位置</th><th>拿掉後最少步數</th></tr></thead><tbody>";
+    spec.statues.forEach((s, i) => {
+      const r = E.solve(E.compile(E.without(spec, i)), { maxPaths: 1 });
+      const txt = r.best === null ? "無解" : r.best + " 步" + (r.count > 1 ? "（" + r.count + " 條路線）" : "");
+      const note = r.best === null ? "" : r.best < best ? "：封住了捷徑" : r.count > 1 ? "：讓答案唯一" : "：沒有影響";
+      html += "<tr><td>" + s.name + "</td><td class='coord'>" + s.at + "</td><td>" + txt + note + "</td></tr>";
+    });
+    return html + "</tbody>";
+  }
+
+  function renderLevel() {
+    const def = cur.def, L = cur.L;
+    const isCustom = !!def.custom;
+    $("levelBlurb").innerHTML = def.name + "「" + def.title + "」：" + def.blurb + "。" + "可以直接在地圖上試走：綠框是下一步能踩的格子，每一步之後被攻擊的格子會打上紅色斜線，紫點是千里眼的視線。";
+    $("askLevel").textContent = def.name + " · 題目";
+    $("ruleShadow").hidden = !L.shadow;
+    $("rulePlate").hidden = !L.hasGates;
+    const obs = $("observed"); obs.innerHTML = "";
+    for (const s of L.statues) obs.appendChild(el("div", "card", "<div class='kind'>" + E.KIND_NAME[s.kind] + "</div><h3>" + s.name + (s.kind === "monk" ? "" : " " + c(s.at)) + "</h3><p>" + obsText(L, s) + "</p>"));
+    if (L.hasGates) obs.appendChild(el("div", "card", "<div class='kind'>機關</div><h3>機關石板 " + c(def.spec.plates.join("、")) + "</h3><p>石柱 " + def.spec.pillars.map((p) => c(p.at) + (p.up ? " 升起" : " 降下")).join("、") + "。踩一次機關，全部翻轉。</p>"));
+    if (L.shadow) obs.appendChild(el("div", "card", "<div class='kind'>影子</div><h3>這一層有影子</h3><p>影子站在你上一步的格子，不能立刻折返。</p>"));
+    $("obsNote").textContent = "地圖大小 " + L.W + "×" + L.H + "，從 " + L.key(L.start) + " 進來，從 " + L.key(L.exit) + " 往上走出去。";
+
+    const hints = $("hints"); hints.innerHTML = "";
+    if (isCustom || !def.hints) $("hintsNote").textContent = "自訂地圖沒有提示。可以打開下面的解答，或在工坊勾選「在圖上顯示最短路線」。";
+    else {
+      $("hintsNote").textContent = "卡關時再一個一個打開。";
+      def.hints.forEach(([title, body], i) => hints.appendChild(el("details", "", "<summary>提示" + "一二三四五"[i] + "：" + title + "</summary><div><p>" + body + "</p></div>")));
+    }
+
+    const r = cur.res;
+    $("replayBlock").hidden = !cur.sol;
+    if (!cur.sol) {
+      $("answer").textContent = "這張地圖無解。";
+      $("answerNote").textContent = "窮舉了所有走法，沒有一條能毫髮無傷走出去。";
+      $("steps").innerHTML = "";
+    } else {
+      $("answer").innerHTML = "最少 " + r.best + " 步：<br>" + c(cur.sol.filter((k) => k !== E.EXIT).map((k) => L.key(k)).join(" → ") + " →") + " 出口";
+      const extra = cur.bare ? "沒有任何石像時最少 " + cur.bare + " 步，守衛逼你多走了 " + (r.best - cur.bare) + " 步。" : "";
+      $("answerNote").textContent = (r.count === 1 ? "這也是唯一的最短路線（窮舉所有走法驗證過）。" : "最短路線一共有 " + r.count + " 條，這裡列出其中一條。") + extra;
+      const steps = $("steps"); steps.innerHTML = "";
+      (def.steps || []).forEach((s, i) => {
+        const box = el("div", "step"), dia = el("div"), txt = el("div", "txt"), d = s.diagram || {};
+        const f = cur.frames[d.t || 0];
+        renderBoard(dia, { L, st: f.state, hits: d.showHits === false ? null : f.hits, mini: true, trail: d.trail ? cur.sol.slice(0, d.t) : [], marks: d.marks, parity: d.parity, you: d.you });
+        txt.appendChild(el("div", "num", "思路 " + (i + 1)));
+        txt.appendChild(el("h3", "", s.title));
+        txt.insertAdjacentHTML("beforeend", s.html);
+        box.appendChild(dia); box.appendChild(txt); steps.appendChild(box);
+      });
+      let html = "<thead><tr><th>步</th><th>你在</th>" + L.statues.map((s) => "<th>" + s.name + (s.kind === "monk" ? "" : " " + s.at) + "</th>").join("") + (L.hasGates ? "<th>石柱</th>" : "") + "</tr></thead><tbody>";
+      cur.sol.forEach((k, j) => {
+        const t = j + 1, f = cur.frames[t];
+        html += "<tr><td class='n'>" + t + "</td><td class='coord'>" + (k === E.EXIT ? "出口" : L.key(k) + (L.plate[k] ? " 機" : "")) + "</td>";
+        for (const s of L.statues) {
+          const d = describe(L, s, t, f.ctx);
+          html += "<td><span class='" + (d.atk ? "atk" : d.chg ? "chg" : "") + "'>" + d.text + "</span></td>";
+        }
+        if (L.hasGates) html += "<td>" + (k === E.EXIT ? "—" : def.spec.pillars.filter((p) => E.raised(L, L.idx(p.at), f.state.g)).map((p) => p.at).join("、") + " 升起") + "</td>";
+        html += "</tr>";
+      });
+      $("timeline").innerHTML = html + "</tbody>";
+      $("ablation").innerHTML = ablationRows(def.spec, r.best);
+    }
+    rt = 0; drawReplay();
+    reset();
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === def.id)));
+  }
+
+  function select(def) {
+    if (!def.prep) def.prep = prepare(def);
+    cur = def.prep;
+    renderLevel();
+  }
+  function setHash(h) { try { history.replaceState(null, "", "#" + h); } catch (e) { /* 預覽環境可能不允許 */ } }
+
+  const tabs = $("tabs");
+  function addTab(def) {
+    const b = el("button", "tab" + (def.custom ? " custom" : ""), "<b>" + def.name + "：" + def.title + "</b><span>" + def.blurb + "</span>");
+    b.type = "button"; b.dataset.id = def.id;
+    b.addEventListener("click", () => { select(def); setHash(def.custom ? "map-" + E.encode(def.spec) : def.id); });
+    tabs.appendChild(b);
+    return b;
+  }
+  LV.forEach(addTab);
+
+  /* ---------- 工坊 ---------- */
+  const COLS = E.COLS;
+  const ED = { spec: null, tool: "select", sel: null, prev: null, busy: false, result: null, ablTimer: 0 };
+  const TOOLS = [
+    ["select", "選取", "", ""], ["floor", "地板", "", "background:var(--tile-light)"], ["hole", "深淵", "", "background:var(--void)"],
+    ["guard", "刀衛", "衛", "background:var(--statue);color:var(--statue-ink)"], ["lion", "石獅", "獅", "background:var(--statue);color:var(--statue-ink)"],
+    ["archer", "弓手", "弓", "background:var(--statue);color:var(--statue-ink)"], ["eye", "千里眼", "眼", "background:var(--eye);color:var(--eye-ink)"],
+    ["monk", "石僧", "僧", "background:var(--monk);color:var(--monk-ink);border-radius:50%"], ["plate", "機關石板", "機", "border:2px solid var(--charge);color:var(--charge);border-radius:50%"],
+    ["pillarUp", "石柱（升）", "柱", "background:var(--pillar);color:var(--pillar-ink)"], ["pillarDown", "石柱（降）", "", "border:2px dashed var(--pillar)"],
+  ];
+  const PHASES = {
+    guard: [["0", "刀已舉起：下一動攻擊"], ["1", "刀已放下：下一動右轉"]],
+    lion: [["0", "雙眼全暗：第 3 步橫掃"], ["1", "亮 1 顆：第 2 步橫掃"], ["2", "亮 2 顆：第 1 步橫掃"]],
+    archer: [["0", "全暗：第 4 步放箭"], ["1", "亮 1 顆：第 3 步放箭"], ["2", "亮 2 顆：第 2 步放箭"], ["3", "亮 3 顆：第 1 步放箭"]],
+  };
+  const fill = (sel, items) => { sel.innerHTML = ""; for (const [v, t] of items) { const o = el("option", "", t); o.value = v; sel.appendChild(o); } };
+
+  const inB = (s, k) => COLS.indexOf(k[0]) < s.w && +k.slice(1) <= s.h;
+  function monkCells(m) {
+    const a = m.track[0], b = m.track[1], ax = COLS.indexOf(a[0]), ay = +a.slice(1), bx = COLS.indexOf(b[0]), by = +b.slice(1);
+    const n = Math.abs(bx - ax) + Math.abs(by - ay) + 1, sx = Math.sign(bx - ax), sy = Math.sign(by - ay), out = [];
+    for (let j = 0; j < n; j++) out.push(COLS[ax + sx * j] + (ay + sy * j));
+    return out;
+  }
+  function statueAt(s, k) {
+    for (let j = 0; j < s.statues.length; j++) {
+      const st = s.statues[j];
+      if (st.kind === "monk" ? monkCells(st).includes(k) : st.at === k) return j;
+    }
+    return null;
+  }
+  function clearCell(s, k) {
+    s.holes = s.holes.filter((h) => h !== k);
+    s.plates = s.plates.filter((h) => h !== k);
+    s.pillars = s.pillars.filter((p) => p.at !== k);
+    const j = statueAt(s, k);
+    if (j !== null) { s.statues.splice(j, 1); if (ED.sel === j) ED.sel = null; else if (ED.sel > j) ED.sel--; }
+  }
+  function cellFree(s, k, ignore) {
+    if (!inB(s, k) || k === s.start || k === s.exit) return false;
+    if (s.holes.includes(k) || s.plates.includes(k) || s.pillars.some((p) => p.at === k)) return false;
+    const j = statueAt(s, k);
+    return j === null || j === ignore;
+  }
+  function trackFrom(s, k, d, len, ignore) {
+    const [dx, dy] = E.DIRS[d], x = COLS.indexOf(k[0]), y = +k.slice(1), cells = [];
+    for (let j = 0; j < len; j++) {
+      const cx = x + dx * j, cy = y + dy * j;
+      if (cx < 0 || cy < 1) return null;
+      const kk = COLS[cx] + cy;
+      if (!cellFree(s, kk, ignore)) return null;
+      cells.push(kk);
+    }
+    return cells;
+  }
+  function placeMonk(s, k) {
+    for (const len of [3, 2]) for (const d of ["N", "E", "S", "W"]) {
+      const cells = trackFrom(s, k, d, len, null);
+      if (cells) return { kind: "monk", at: k, dir: d, track: [k, cells[cells.length - 1]] };
+    }
+    return null;
+  }
+
+  let edNote = "";
+  function edClick(i) {
+    if (ED.busy) return;
+    const s = ED.spec, k = COLS[i % s.w] + (Math.floor(i / s.w) + 1);
+    edNote = "";
+    const tool = ED.tool;
+    if (tool === "select") { ED.sel = statueAt(s, k); edDraw(); return; }
+    if ((k === s.start || k === s.exit) && tool !== "floor") { edNote = "起點和終點要保持空地。"; edDraw(); return; }
+    if (tool === "floor") clearCell(s, k);
+    else if (tool === "hole") { clearCell(s, k); s.holes.push(k); }
+    else if (tool === "plate") { clearCell(s, k); s.plates.push(k); }
+    else if (tool === "pillarUp" || tool === "pillarDown") { clearCell(s, k); s.pillars.push({ at: k, up: tool === "pillarUp" }); }
+    else {
+      const j = statueAt(s, k);
+      if (j !== null && s.statues[j].kind === tool) { ED.sel = j; edDraw(); return; }
+      clearCell(s, k);
+      if (tool === "monk") {
+        const m = placeMonk(s, k);
+        if (!m) { edNote = "這裡放不下石僧：牠需要至少兩格連成直線的空地當軌道。"; edDraw(); return; }
+        s.statues.push(m);
+      } else {
+        const st = { kind: tool, at: k, dir: "N" };
+        if (tool !== "eye") st.phase = 0;
+        s.statues.push(st);
+      }
+      ED.sel = s.statues.length - 1;
+    }
+    edChanged();
+  }
+
+  function inspector() {
+    const box = $("inspector"), s = ED.spec;
+    box.innerHTML = "";
+    if (ED.sel === null || !s.statues[ED.sel]) {
+      box.appendChild(el("p", "muted", "還沒選取石像。用「選取」工具點地圖上的石像，可以改它的面向和初始狀態。"));
+      return;
+    }
+    const st = s.statues[ED.sel];
+    box.appendChild(el("h3", "", st.name + " " + c(st.at)));
+    const dirRow = el("div", "row"), dirs = el("span", "dirs");
+    dirRow.appendChild(el("span", "", st.kind === "monk" ? "軌道方向" : "面向"));
+    for (const d of ["N", "E", "S", "W"]) {
+      const b = el("button", "btn", DIRNAME[d]); b.type = "button";
+      const anchorDir = st.kind === "monk" ? monkAxis(st) : st.dir;
+      b.setAttribute("aria-pressed", String(anchorDir === d));
+      b.addEventListener("click", () => setDir(d));
+      dirs.appendChild(b);
+    }
+    dirRow.appendChild(dirs); box.appendChild(dirRow);
+    if (PHASES[st.kind]) {
+      const row = el("div", "row"), sel = el("select");
+      sel.id = "edPhase"; sel.setAttribute("aria-label", "初始狀態");
+      fill(sel, PHASES[st.kind]); sel.value = String(st.phase || 0);
+      sel.addEventListener("change", () => { st.phase = +sel.value; edChanged(); });
+      row.appendChild(el("span", "", "初始狀態")); row.appendChild(sel); box.appendChild(row);
+    }
+    if (st.kind === "monk") {
+      const cells = monkCells(st), n = cells.length;
+      const row = el("div", "row"), len = el("select");
+      len.id = "edLen"; len.setAttribute("aria-label", "軌道長度");
+      fill(len, [2, 3, 4, 5, 6, 7, 8].map((v) => [String(v), v + " 格"])); len.value = String(n);
+      len.addEventListener("change", () => setMonk(st.track[0], monkAxis(st), +len.value, 0));
+      row.appendChild(el("span", "", "軌道長度")); row.appendChild(len);
+      const ph = el("select"); ph.id = "edStartPos"; ph.setAttribute("aria-label", "起始位置");
+      const per = 2 * (n - 1), axis = monkAxis(st), back = { N: "S", S: "N", E: "W", W: "E" }[axis], opts = [];
+      for (let k = 0; k < per; k++) { const idx = k <= n - 1 ? k : per - k, d = k < n - 1 ? axis : back; opts.push([String(k), "在 " + cells[idx] + " 往" + DIRNAME[d]]); }
+      fill(ph, opts);
+      const curIdx = cells.indexOf(st.at), curK = st.dir === axis ? curIdx : per - curIdx;
+      ph.value = String(curK);
+      ph.addEventListener("change", () => setMonk(st.track[0], axis, n, +ph.value));
+      row.appendChild(el("span", "", "起始")); row.appendChild(ph);
+      box.appendChild(row);
+    }
+    const del = el("button", "btn", "刪除這座石像"); del.type = "button";
+    del.addEventListener("click", () => { s.statues.splice(ED.sel, 1); ED.sel = null; edChanged(); });
+    box.appendChild(del);
+  }
+  function monkAxis(m) { const c0 = m.track[0], c1 = m.track[1]; return c1[0] > c0[0] ? "E" : c1[0] < c0[0] ? "W" : +c1.slice(1) > +c0.slice(1) ? "N" : "S"; }
+  function setMonk(anchor, axis, n, k) {
+    const s = ED.spec, cells = trackFrom(s, anchor, axis, n, ED.sel);
+    if (!cells) { edNote = "軌道往" + DIRNAME[axis] + "延伸 " + n + " 格會超出地圖或壓到別的東西。"; edDraw(); return; }
+    const per = 2 * (n - 1), kk = ((k % per) + per) % per, idx = kk <= n - 1 ? kk : per - kk;
+    const back = { N: "S", S: "N", E: "W", W: "E" }[axis];
+    Object.assign(s.statues[ED.sel], { track: [cells[0], cells[n - 1]], at: cells[idx], dir: kk < n - 1 ? axis : back });
+    edChanged();
+  }
+  function setDir(d) {
+    const st = ED.spec.statues[ED.sel];
+    if (st.kind === "monk") setMonk(st.track[0], d, monkCells(st).length, 0);
+    else { st.dir = d; edChanged(); }
+  }
+
+  function edChanged() {
+    E.nameStatues(ED.spec);
+    const errs = E.validate(ED.spec);
+    if (errs.length) ED.result = { errs };
+    else {
+      const L = E.compile(ED.spec), r = E.solve(L, { maxPaths: 1 });
+      ED.result = { L, r, bare: E.bareDistance(L) };
+    }
+    $("edCode").value = E.encode(ED.spec);
+    edDraw();
+    clearTimeout(ED.ablTimer);
+    $("edAbl").innerHTML = "";
+    if (ED.result.r && ED.result.r.best) ED.ablTimer = setTimeout(() => { $("edAbl").innerHTML = ablationRows(ED.spec, ED.result.r.best); }, 250);
+  }
+
+  function edDraw() {
+    const s = ED.spec, res = ED.result;
+    let L = res.L;
+    if (!L) { try { L = E.compile(s); } catch (e) { L = null; } }
+    if (L) {
+      const showRoute = $("edRoute").checked && res.r && res.r.best;
+      const trail = showRoute ? res.r.paths[0].filter((k) => k !== "出口").map((k) => L.idx(k)) : [];
+      let selCells = [];
+      if (ED.sel !== null && s.statues[ED.sel]) { const st = s.statues[ED.sel]; selCells = (st.kind === "monk" ? monkCells(st) : [st.at]).map((k) => L.idx(k)); }
+      renderBoard($("edBoard"), { L, st: E.initial(), editor: true, onCell: edClick, trail, sel: selCells, you: false });
+    }
+    const a = $("analysis");
+    let html = "";
+    if (res.errs) { a.className = "msg bad"; html = "<strong>地圖還不能用：</strong><br>" + res.errs.join("<br>"); }
+    else if (!res.r.best) { a.className = "msg bad"; html = "<div class='chips'><span class='chip warn'>無解</span></div><p>窮舉了 " + res.r.states + " 種狀態，沒有一條路能毫髮無傷走出去。試著拿掉一座石像、改它的初始狀態，或按「自動調嚴苛」找一個有解的版本。</p>"; }
+    else {
+      const r = res.r, uniq = r.count === 1;
+      a.className = "msg " + (uniq ? "win" : "ok");
+      const forced = res.bare ? r.best - res.bare : null;
+      html = "<div class='big'>最少 " + r.best + " 步</div><div class='chips'><span class='chip " + (uniq ? "good" : "warn") + "'>" + (uniq ? "唯一解" : r.count + " 條最短路線") + "</span>" +
+        (forced !== null ? "<span class='chip'>守衛逼你多走 " + forced + " 步</span>" : "<span class='chip'>不踩機關就出不去</span>") +
+        "<span class='chip'>" + r.states + " 種狀態</span></div>" +
+        "<p>" + (uniq ? "很好，這是一道只有一個標準答案的謎題。" : "最短路線不只一條。想讓答案唯一，可以再加一座石像封住其中一條，或按「自動調嚴苛」。") + "</p>";
+    }
+    if (edNote) html += "<p class='atk' style='margin-top:6px'>" + edNote + "</p>";
+    a.innerHTML = html;
+    inspector();
+    document.querySelectorAll(".tool").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tool === ED.tool)));
+    $("edW").value = String(s.w); $("edH").value = String(s.h);
+    fill($("edStart"), [...COLS.slice(0, s.w)].map((x) => [x, x])); $("edStart").value = s.start[0];
+    fill($("edExit"), [...COLS.slice(0, s.w)].map((x) => [x, x])); $("edExit").value = s.exit[0];
+    $("edShadow").checked = !!s.shadow;
+    $("edPlay").disabled = !!res.errs || ED.busy;
+    $("edHarden").disabled = !!res.errs || ED.busy || !ED.spec.statues.length;
+    $("edUndo").disabled = !ED.prev || ED.busy;
+  }
+
+  function loadSpec(spec) {
+    ED.spec = clone(spec);
+    for (const k of ["holes", "plates", "pillars", "statues"]) ED.spec[k] = ED.spec[k] || [];
+    ED.sel = null; ED.prev = null;
+    edChanged();
+  }
+  function resize(w, h, startCol, exitCol) {
+    const s = ED.spec;
+    s.w = w; s.h = h;
+    s.start = (COLS.indexOf(startCol) < w ? startCol : COLS[Math.floor((w - 1) / 2)]) + "1";
+    s.exit = (COLS.indexOf(exitCol) < w ? exitCol : COLS[Math.floor(w / 2)]) + h;
+    const ok = (k) => inB(s, k) && k !== s.start && k !== s.exit;
+    s.holes = s.holes.filter(ok); s.plates = s.plates.filter(ok); s.pillars = s.pillars.filter((p) => ok(p.at));
+    s.statues = s.statues.filter((st) => st.kind === "monk" ? monkCells(st).every(ok) : ok(st.at));
+    ED.sel = null;
+    edChanged();
+  }
+
+  // 只動面向與初始狀態，找「被迫多走最多步、且解答唯一」的版本
+  function hscore(spec) {
+    if (E.validate(spec).length) return -1e9;
+    const L = E.compile(spec), r = E.solve(L, { maxPaths: 1 });
+    if (!r.best) return -1e6;
+    const bare = E.bareDistance(L) || 0;
+    return (r.best - bare) * 10 - Math.log2(r.count) * 14;
+  }
+  function tweak(spec) {
+    const s = clone(spec), st = s.statues[Math.floor(Math.random() * s.statues.length)];
+    if (!st) return s;
+    if (st.kind === "monk") {
+      const cells = monkCells(st), n = cells.length, per = 2 * (n - 1), k = Math.floor(Math.random() * per), axis = monkAxis(st);
+      st.at = cells[k <= n - 1 ? k : per - k]; st.dir = k < n - 1 ? axis : { N: "S", S: "N", E: "W", W: "E" }[axis];
+    } else if (st.kind === "eye" || Math.random() < 0.5) st.dir = "NESW"[Math.floor(Math.random() * 4)];
+    else st.phase = Math.floor(Math.random() * PHASES[st.kind].length);
+    return s;
+  }
+  function harden() {
+    if (ED.busy || !ED.spec.statues.length) return;
+    ED.prev = clone(ED.spec); ED.busy = true;
+    const before = ED.result.r && ED.result.r.best;
+    let best = clone(ED.spec), bs = hscore(best), it = 0;
+    const N = 240;
+    const tick = () => {
+      const t0 = performance.now();
+      while (it < N && performance.now() - t0 < 24) { const nx = tweak(best), ns = hscore(nx); if (ns >= bs) { best = nx; bs = ns; } it++; }
+      edNote = "調整中…（" + it + "/" + N + "）";
+      edDraw();
+      if (it < N) { setTimeout(tick, 0); return; }
+      ED.busy = false; ED.sel = null; edNote = "";
+      if (bs <= -1e6) { ED.spec = ED.prev; ED.prev = null; edChanged(); edNote = "找不到有解的組合，地圖維持原樣。試著拿掉一座石像或少挖一點深淵。"; edDraw(); return; }
+      ED.spec = best;
+      edChanged();
+      const r = ED.result.r;
+      edNote = !r || !r.best ? "找不到有解的組合，試著拿掉一座石像或挖少一點深淵。" : "調整完成：最少步數" + (before ? "從 " + before + " " : "從無解") + "變成 " + r.best + (r.count === 1 ? "，而且解答唯一。" : "，但還有 " + r.count + " 條最短路線。");
+      edDraw();
+    };
+    tick();
+  }
+
+  function playCustom(scroll) {
+    if (ED.result.errs) return;
+    if (!custom) {
+      custom = { id: "custom", custom: true, name: "自訂", title: "自訂地圖", blurb: "", spec: null };
+      custom.tab = addTab(custom);
+    }
+    custom.spec = clone(ED.spec); custom.prep = null;
+    custom.blurb = custom.spec.w + "×" + custom.spec.h + " · " + custom.spec.statues.length + " 座石像" + (custom.spec.shadow ? " · 影子" : "");
+    custom.tab.querySelector("span").textContent = custom.blurb;
+    select(custom);
+    setHash("map-" + E.encode(custom.spec));
+    if (scroll !== false) $("h-board").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  // 工坊的控制項
+  fill($("edW"), [3, 4, 5, 6, 7, 8, 9].map((v) => [String(v), String(v)]));
+  fill($("edH"), [3, 4, 5, 6, 7, 8, 9].map((v) => [String(v), String(v)]));
+  fill($("edLoad"), [["", "選擇樓層…"]].concat(LV.map((d) => [d.id, d.name + "：" + d.title])));
+  const toolBox = $("tools");
+  for (const [id, label, glyph, style] of TOOLS) {
+    const b = el("button", "tool", (glyph || style ? "<i style='" + style + "'>" + glyph + "</i>" : "") + label);
+    b.type = "button"; b.dataset.tool = id;
+    b.addEventListener("click", () => { ED.tool = id; edNote = ""; edDraw(); });
+    toolBox.appendChild(b);
+  }
+  $("edW").addEventListener("change", () => resize(+$("edW").value, ED.spec.h, ED.spec.start[0], ED.spec.exit[0]));
+  $("edH").addEventListener("change", () => resize(ED.spec.w, +$("edH").value, ED.spec.start[0], ED.spec.exit[0]));
+  $("edStart").addEventListener("change", () => { const k = $("edStart").value + "1"; clearCell(ED.spec, k); ED.spec.start = k; edChanged(); });
+  $("edExit").addEventListener("change", () => { const k = $("edExit").value + ED.spec.h; clearCell(ED.spec, k); ED.spec.exit = k; edChanged(); });
+  $("edShadow").addEventListener("change", () => { ED.spec.shadow = $("edShadow").checked; edChanged(); });
+  $("edRoute").addEventListener("change", edDraw);
+  $("edPlay").addEventListener("click", () => playCustom(true));
+  $("edHarden").addEventListener("click", harden);
+  $("edUndo").addEventListener("click", () => { if (ED.prev) { ED.spec = ED.prev; ED.prev = null; ED.sel = null; edNote = "已復原。"; edChanged(); } });
+  $("edLoad").addEventListener("change", () => { const d = LV.find((x) => x.id === $("edLoad").value); if (d) { edNote = ""; loadSpec(d.spec); } $("edLoad").value = ""; });
+  $("edClear").addEventListener("click", () => { edNote = ""; loadSpec({ w: ED.spec.w, h: ED.spec.h, start: ED.spec.start, exit: ED.spec.exit, shadow: false, holes: [], plates: [], pillars: [], statues: [] }); });
+  $("edCopy").addEventListener("click", () => {
+    const v = $("edCode").value;
+    const done = () => { edNote = "代碼已複製。"; edDraw(); };
+    const fallback = () => { $("edCode").select(); edNote = "已選取代碼，請自行複製。"; edDraw(); };
+    try { navigator.clipboard.writeText(v).then(done, fallback); } catch (e) { fallback(); }
+  });
+  $("edImport").addEventListener("click", () => {
+    const v = $("edPaste").value.trim().replace(/^#?map-/, "");
+    if (!v) return;
+    try { const spec = E.decode(v); edNote = ""; loadSpec(spec); $("edPaste").value = ""; }
+    catch (e) { edNote = e.message; edDraw(); }
+  });
+
+  /* ---------- 開場 ---------- */
+  loadSpec(LV[0].spec);
+  const hash = location.hash.replace(/^#/, "");
+  const fromHash = LV.find((d) => d.id === hash);
+  if (hash.indexOf("map-") === 0) {
+    try { loadSpec(E.decode(hash.slice(4))); if (!ED.result.errs) playCustom(false); else select(LV[0]); }
+    catch (e) { select(LV[0]); }
+  } else select(fromHash || LV[0]);
+})();
+</script>
