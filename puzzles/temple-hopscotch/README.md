@@ -1,3 +1,13 @@
+---
+id: temple-hopscotch
+category: puzzles
+summary: 古廟跳格子陷阱：石像邏輯謎題（基礎篇，2 關）
+tech: [HTML, Python]
+entry: [index.html, solver.py]
+status: stable
+depends: []
+---
+
 # 古廟跳格子陷阱
 
 邏輯謎題：主角要踩著石磚走出古廟，地上的石像在主角每踩一格時各做一個動作。目標是一次都不被打到，用最少步數走到出口。

@@ -1,3 +1,13 @@
+---
+id: temple-depths
+category: puzzles
+summary: 古廟地宮迴廊：續篇，3 層 + 自訂地圖工坊
+tech: [HTML, Node]
+entry: [index.html, build.js]
+status: stable
+depends: []
+---
+
 # 古廟地宮迴廊
 
 [古廟跳格子陷阱](../temple-hopscotch/) 的續篇。主角逃出石廳後掉進古廟底下的地宮，規則不變：石像在主角每踩一格時各做一個動作，一次都不能被打到，用最少步數走出去。這一部多了兩種新守衛、兩種新規則，地圖也更大更擠。
