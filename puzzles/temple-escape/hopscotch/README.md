@@ -2,7 +2,7 @@
 project: temple-escape
 part: hopscotch
 summary: 古廟跳格子陷阱：石像邏輯謎題（基礎篇，2 關）
-entry: [index.html, solver.py]
+entry: [index.html, src/solver.py]
 depends: []
 ---
 
@@ -45,7 +45,7 @@ depends: []
 ## 重新產生匯出檔
 
 ```sh
-python3 solver.py                       # 驗證每一關
+python3 src/solver.py                       # 驗證每一關
 cd export
 pandoc manual.md -o 古廟跳格子陷阱-說明書.docx
 ```
