@@ -1,18 +1,16 @@
 ---
-id: temple-depths
-category: puzzles
+project: temple-escape
+part: depths
 summary: 古廟地宮迴廊：續篇，3 層 + 自訂地圖工坊
-tech: [HTML, Node]
 entry: [index.html, build.js]
-status: stable
 depends: []
 ---
 
 # 古廟地宮迴廊
 
-[古廟跳格子陷阱](../temple-hopscotch/) 的續篇。主角逃出石廳後掉進古廟底下的地宮，規則不變：石像在主角每踩一格時各做一個動作，一次都不能被打到，用最少步數走出去。這一部多了兩種新守衛、兩種新規則，地圖也更大更擠。
+[古廟跳格子陷阱](../hopscotch/) 的續篇。主角逃出石廳後掉進古廟底下的地宮，規則不變：石像在主角每踩一格時各做一個動作，一次都不能被打到，用最少步數走出去。這一部多了兩種新守衛、兩種新規則，地圖也更大更擠。
 
-兩部合在一起的說明書（玩法與簡潔解法）：[古廟逃脫說明書](../temple-guide/)。
+兩部合在一起的說明書（玩法與簡潔解法）：[古廟逃脫說明書](../guide/)。
 
 ## 檔案
 
@@ -20,9 +18,9 @@ depends: []
 | --- | --- |
 | [`export/古廟地宮迴廊.html`](export/古廟地宮迴廊.html) | 可直接用瀏覽器打開的單一檔案：三層關卡、守衛圖鑑、提示、圖解、重播，以及自訂地圖工坊 |
 | [`index.html`](index.html) | 同一頁的 Artifact 發佈版本（沒有 `<html>`/`<head>`） |
-| [`engine.js`](engine.js) | 規則引擎與窮舉求解器。試玩頁、工坊和命令列都用這一份 |
-| [`levels.js`](levels.js) | 三層的地圖、提示、圖解文字與標準答案 |
-| [`solver.js`](solver.js) | 命令列驗證：每一層的最少步數、解是否唯一、每座石像的作用 |
+| [`src/engine.js`](src/engine.js) | 規則引擎與窮舉求解器。試玩頁、工坊和命令列都用這一份 |
+| [`src/levels.js`](src/levels.js) | 三層的地圖、提示、圖解文字與標準答案 |
+| [`src/solver.js`](src/solver.js) | 命令列驗證：每一層的最少步數、解是否唯一、每座石像的作用 |
 | [`build.js`](build.js) | 把 `engine.js`、`levels.js` 內嵌進 `src/page.html`，產生兩個 HTML |
 
 ## 新守衛與新規則
@@ -44,7 +42,7 @@ depends: []
 | 第二層：追影迴廊 | 6×8 | 影子、石僧、刀衛、石獅、弓手 2 | 20 |
 | 第三層：機關地宮 | 7×9 | 影子、機關與 2 根石柱、千里眼、石僧、石獅、刀衛 | 30 |
 
-三層的最短路線都只有一條，而且每一座石像都有作用：換成不會動的石塊後，最少步數都會變少（`node solver.js` 會列出來）。
+三層的最短路線都只有一條，而且每一座石像都有作用：換成不會動的石塊後，最少步數都會變少（`node src/solver.js` 會列出來）。
 
 ## 自訂地圖工坊
 
@@ -57,10 +55,10 @@ depends: []
 ## 指令
 
 ```sh
-node solver.js                 # 驗證三層（不符就以錯誤碼結束）
-node solver.js -v              # 加印每一步的時間表
-node solver.js 68CD0-xA1…      # 解一張自訂地圖
-node build.js                  # 改了 engine.js、levels.js 或 src/page.html 之後重新產生 HTML
+node src/solver.js                 # 驗證三層（不符就以錯誤碼結束）
+node src/solver.js -v              # 加印每一步的時間表
+node src/solver.js 68CD0-xA1…      # 解一張自訂地圖
+node build.js                  # 改了 src/ 內的檔案 之後重新產生 HTML
 ```
 
 求解方法：把「位置、步數除以總週期的餘數、上一步的位置、石柱狀態」當成一個狀態做廣度優先搜尋，所有狀態都走過就能確定最少步數和最短路線的數量。總週期是刀衛 8、石獅 3、弓手 4、石僧 2×(軌道長度−1) 的最小公倍數。

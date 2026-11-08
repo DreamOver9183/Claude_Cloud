@@ -7,9 +7,7 @@
 
 | ID | 分類 | 路徑 | 一句話 | 技術 | 入口 | 狀態 | 依賴 | 關鍵字 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `temple-hopscotch` | puzzles | [`puzzles/temple-hopscotch/`](puzzles/temple-hopscotch/) | 古廟跳格子陷阱：石像邏輯謎題（基礎篇，2 關） | HTML、Python | `index.html`、`solver.py` | stable | — | 謎題 邏輯 石像 解題 |
-| `temple-depths` | puzzles | [`puzzles/temple-depths/`](puzzles/temple-depths/) | 古廟地宮迴廊：續篇，3 層 + 自訂地圖工坊 | HTML、Node | `index.html`、`build.js` | stable | — | 謎題 引擎 求解器 工坊 |
-| `temple-guide` | puzzles | [`puzzles/temple-guide/`](puzzles/temple-guide/) | 古廟逃脫說明書：兩部合併的玩法與解法 HTML | HTML、Node | `index.html`、`build.js` | stable | `temple-depths`（用其 `engine.js` 驗證答案） | 說明書 簡報 解法 |
+| `temple-escape` | puzzles | [`puzzles/temple-escape/`](puzzles/temple-escape/) | 古廟逃脫系列：石像邏輯謎題（基礎篇 `hopscotch/`、進階篇 `depths/`、說明書 `guide/`） | HTML、Node、Python | `*/index.html` | stable | — | 古廟 謎題 邏輯 石像 解題 說明書 簡報 地圖工坊 |
 
 ## 分類
 

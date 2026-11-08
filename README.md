@@ -24,4 +24,4 @@ Claude_Cloud/
 
 | 分類 | 內容 | 專案數 |
 | --- | --- | --- |
-| [`puzzles/`](puzzles/) | 邏輯謎題與說明書 | 3 |
+| [`puzzles/`](puzzles/) | 邏輯謎題與說明書 | 1 |

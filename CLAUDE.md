@@ -15,12 +15,14 @@
 ```
 <分類>/<專案-slug>/
 ├── README.md      必備：專案說明 + 檔案表 + 指令（用 _templates/project/README.md）
+│                  多部分專案：此為總覽，各部分再放自己的 README
 ├── src/           原始碼／原稿（要手動編輯的東西）
 ├── export/        產出物（html、pdf、docx、圖片…），可重新產生
 └── index.html 等   專案入口（依專案類型）
 ```
 
-- 分類與專案名一律小寫英文 kebab-case（`temple-guide`），可含中文的只有檔案內容與產出檔名。
+- 分類與專案名一律小寫英文 kebab-case（`temple-escape`），可含中文的只有檔案內容與產出檔名。
+- 一個主題一個專案；系列／多個子成品放在專案內的「部分」子資料夾（如 `temple-escape/{hopscotch,depths,guide}/`），每個部分各自有 README、`src/`、`export/`，專案根目錄 README 放總覽與部分表。
 - 專案只能放在某個分類目錄下；根目錄只放索引與設定，不放專案檔案。
 - 專案之間不要直接 import 對方的內部檔案；非用不可就在 INDEX「依賴」欄與雙方 README 註明。
 - 產出物放 `export/`，不要和原始碼混放。

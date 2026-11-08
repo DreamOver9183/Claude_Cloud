@@ -1,10 +1,8 @@
 ---
-id: temple-hopscotch
-category: puzzles
+project: temple-escape
+part: hopscotch
 summary: 古廟跳格子陷阱：石像邏輯謎題（基礎篇，2 關）
-tech: [HTML, Python]
 entry: [index.html, solver.py]
-status: stable
 depends: []
 ---
 
@@ -12,9 +10,9 @@ depends: []
 
 邏輯謎題：主角要踩著石磚走出古廟，地上的石像在主角每踩一格時各做一個動作。目標是一次都不被打到，用最少步數走到出口。
 
-續篇：[古廟地宮迴廊](../temple-depths/)，新增巡邏石僧、千里眼、影子與機關石柱，三層更大的地圖，還有可以自己出題的地圖工坊。
+續篇：[古廟地宮迴廊](../depths/)，新增巡邏石僧、千里眼、影子與機關石柱，三層更大的地圖，還有可以自己出題的地圖工坊。
 
-兩部合在一起的說明書（玩法與簡潔解法）：[古廟逃脫說明書](../temple-guide/)。
+兩部合在一起的說明書（玩法與簡潔解法）：[古廟逃脫說明書](../guide/)。
 
 ## 檔案
 
@@ -25,7 +23,7 @@ depends: []
 | [`export/古廟跳格子陷阱-說明書.docx`](export/古廟跳格子陷阱-說明書.docx) | 同一份說明書的 Word 版，可再編輯 |
 | [`export/manual.md`](export/manual.md) | 說明書原稿（Markdown），PDF 與 Word 都從這份產生 |
 | [`index.html`](index.html) | 試玩頁原始碼（發佈成 Artifact 用的版本） |
-| [`solver.py`](solver.py) | 窮舉驗證程式：算出每一關的最少步數，並確認最短路線只有一條 |
+| [`src/solver.py`](src/solver.py) | 窮舉驗證程式：算出每一關的最少步數，並確認最短路線只有一條 |
 
 ## 三種石像
 

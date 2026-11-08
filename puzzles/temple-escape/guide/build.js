@@ -1,12 +1,12 @@
 // 產生《古廟逃脫說明書》：把關卡地圖、名冊與難度表填進 src/guide.html。
-// 每一關的答案都會用 ../temple-depths/engine.js 重新窮舉，不一致就停止。
+// 每一關的答案都會用 ../depths/src/engine.js 重新窮舉，不一致就停止。
 //   index.html          發佈成 Artifact 用（沒有 <html>/<head>）
-//   古廟逃脫說明書.html   可直接用瀏覽器打開或列印的單一檔案
+//   export/古廟逃脫說明書.html   可直接用瀏覽器打開或列印的單一檔案
 // 用法：node build.js
 const fs = require("fs");
 const path = require("path");
-const E = require("../temple-depths/engine.js");
-const DEPTHS = require("../temple-depths/levels.js");
+const E = require("../depths/src/engine.js");
+const DEPTHS = require("../depths/src/levels.js");
 
 const c = (k) => "<span class='coord'>" + k + "</span>";
 const DIRNAME = { N: "北", E: "東", S: "南", W: "西" };
@@ -198,5 +198,6 @@ const cut = page.indexOf("</style>") + "</style>".length;
 const standalone = ["<!doctype html>", '<html lang="zh-Hant">', "<head>", '<meta charset="utf-8">',
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">', "<style>body { margin: 0; }</style>",
   page.slice(0, cut), "</head>", "<body>", page.slice(cut).trim(), "</body>", "</html>", ""].join("\n");
-fs.writeFileSync(here("古廟逃脫說明書.html"), standalone);
+fs.mkdirSync(here("export"), { recursive: true });
+fs.writeFileSync(here("export", "古廟逃脫說明書.html"), standalone);
 for (const { lv, facts } of all) console.log(lv.label.padEnd(5), lv.name, facts.best + " 步（直走 " + facts.bare + "）✓");

@@ -8,8 +8,8 @@ const here = (...p) => path.join(__dirname, ...p);
 const read = (p) => fs.readFileSync(here(p), "utf8");
 
 const page = read("src/page.html")
-  .replace("/*@ENGINE@*/", () => read("engine.js").trim())
-  .replace("/*@LEVELS@*/", () => read("levels.js").trim());
+  .replace("/*@ENGINE@*/", () => read("src/engine.js").trim())
+  .replace("/*@LEVELS@*/", () => read("src/levels.js").trim());
 fs.writeFileSync(here("index.html"), page);
 
 const head = page.slice(0, page.indexOf("</style>") + "</style>".length);
