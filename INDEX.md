@@ -35,9 +35,22 @@
 
 `index.html` 與 `export/` 內的 HTML 是 build 產物，不要手改（hopscotch 的 `index.html` 例外，它是手寫的）。
 
-## black-myth-wukong — 我想做 X → 去哪裡
+## black-myth-wukong — 內容
 
-單一成品，不分部分。
+單一成品，不分部分；入口是 [`black-myth-wukong/export/index.md`](black-myth-wukong/export/index.md)。簡中來源都有 `.zh-tw.md` 繁中版，下表優先列繁中檔。
+
+| 我想查 | 先看 | 補充 |
+| --- | --- | --- |
+| 真結局條件與流程 | [`true-ending/bahamut-true-ending-conditions.md`](black-myth-wukong/export/true-ending/bahamut-true-ending-conditions.md) | [`3dm-endings.zh-tw.md`](black-myth-wukong/export/true-ending/3dm-endings.zh-tw.md)（普通結局＋隱·真結局 9 頁）、[`gcores-true-ending.zh-tw.md`](black-myth-wukong/export/true-ending/gcores-true-ending.zh-tw.md)（省流版） |
+| 梅山／二郎神打法 | [`true-ending/bwiki-erlang-xiansheng.zh-tw.md`](black-myth-wukong/export/true-ending/bwiki-erlang-xiansheng.zh-tw.md) | [`maxroll-erlang-secret-ending.md`](black-myth-wukong/export/true-ending/maxroll-erlang-secret-ending.md)（英） |
+| 81 項成就官方清單＋達成率 | [`achievements/steam-achievements.md`](black-myth-wukong/export/achievements/steam-achievements.md) | 繁／簡／英對照 |
+| 每項成就怎麼解 | [`achievements/bwiki-achievement-unlock.zh-tw.md`](black-myth-wukong/export/achievements/bwiki-achievement-unlock.zh-tw.md) | [`gamersky-achievements-by-chapter.zh-tw.md`](black-myth-wukong/export/achievements/gamersky-achievements-by-chapter.zh-tw.md)（依章節）、[`powerpyx-trophy-roadmap.md`](black-myth-wukong/export/achievements/powerpyx-trophy-roadmap.md)（英） |
+| 易錯過要素／一周目必做 | [`achievements/bahamut-10-missables.md`](black-myth-wukong/export/achievements/bahamut-10-missables.md) | [`gamersky-achievement-speedrun.zh-tw.md`](black-myth-wukong/export/achievements/gamersky-achievement-speedrun.zh-tw.md)、[`dexerto-missables.md`](black-myth-wukong/export/achievements/dexerto-missables.md)（英） |
+| 全收集細節 | [`achievements/bilibili-100-percent-guide.zh-tw.md`](black-myth-wukong/export/achievements/bilibili-100-percent-guide.zh-tw.md) | [`bahamut-collection-codex.md`](black-myth-wukong/export/achievements/bahamut-collection-codex.md)、[`bahamut-five-aggregates-pill.md`](black-myth-wukong/export/achievements/bahamut-five-aggregates-pill.md)、[`233leyuan-seeds.zh-tw.md`](black-myth-wukong/export/achievements/233leyuan-seeds.zh-tw.md) |
+| 全部來源列表 | [`export/index.md`](black-myth-wukong/export/index.md) | — |
+| 簡繁轉換依據 | [`export/conversion-report.md`](black-myth-wukong/export/conversion-report.md) | — |
+
+## black-myth-wukong — 我想做 X → 去哪裡
 
 | 任務 | 檔案 | 之後要做 |
 | --- | --- | --- |
@@ -47,7 +60,7 @@
 | 改簡繁譯名／修正轉錯的字 | [`black-myth-wukong/src/glossary.tsv`](black-myth-wukong/src/glossary.tsv) | `python3 src/convert.py --strict` |
 | 確認「待人工確認」的轉換無誤 | [`black-myth-wukong/src/review-ok.txt`](black-myth-wukong/src/review-ok.txt)（報告：`export/conversion-report.md`） | `python3 src/convert.py --strict` |
 
-`export/` 全部由指令產生，不要手改。
+`export/` 全部由指令產生，不要手改。內部依賴：`convert.py` 讀 `crawl.py` 產生的 `export/.official-glossary.tsv`（Steam 官方簡繁對照），所以改來源或爬蟲後要依序跑 crawl → convert。
 
 ## 狀態值
 

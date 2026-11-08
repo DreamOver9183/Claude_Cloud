@@ -15,7 +15,7 @@
 ├── README.md           專案總覽（含 front matter：id、summary、tech、entry、status、depends）
 └── <部分>/              有多個子成品時才分部分；單一成品可直接放 src/ export/
     ├── README.md       檔案表 + 指令
-    ├── index.html      發佈版入口
+    ├── index.html      發佈版入口（純文件專案可用 export/index.md）
     ├── src/            手動編輯的原始碼／原稿
     └── export/         產出物（html、pdf、docx、圖片）
 ```
