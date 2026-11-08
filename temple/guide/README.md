@@ -1,5 +1,5 @@
 ---
-project: temple-escape
+project: temple
 part: guide
 summary: 古廟逃脫說明書：兩部合併的玩法與解法 HTML
 entry: [index.html, build.js]

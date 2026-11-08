@@ -1,6 +1,5 @@
 ---
-id: my-project            # 與資料夾名相同，kebab-case
-category: puzzles         # 所屬分類目錄
+id: my-project            # 與根目錄資料夾名相同，kebab-case
 summary: 一句話說明這個專案做什麼
 tech: [HTML, Node]
 entry: [index.html]       # 開啟／執行的入口

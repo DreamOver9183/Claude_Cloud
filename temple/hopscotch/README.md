@@ -1,5 +1,5 @@
 ---
-project: temple-escape
+project: temple
 part: hopscotch
 summary: 古廟跳格子陷阱：石像邏輯謎題（基礎篇，2 關）
 entry: [index.html, src/solver.py]

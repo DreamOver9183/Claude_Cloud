@@ -1,41 +1,34 @@
-# CLAUDE.md — Agent 路由規則
+# CLAUDE.md
 
-這個 repo 放許多彼此獨立的專案。**不要為了找東西而掃整個 repo。**
+這個 repo 放多個獨立專案，**不要為了找東西而掃整個 repo**。
 
-## 讀取順序（由粗到細，找到就停）
+## 讀取順序
 
-1. [`INDEX.md`](INDEX.md) — 專案路由表。依「關鍵字／一句話」定位專案路徑。
-2. `<分類>/<專案>/README.md` — 該專案的檔案地圖、指令與注意事項。
-3. 只打開任務需要的原始檔。
+1. [`INDEX.md`](INDEX.md)：專案表、部分表、「任務 → 檔案」對照
+2. `<專案>/README.md`（或 `<專案>/<部分>/README.md`）
+3. 只開任務需要的檔案
 
-跨專案任務：先看 INDEX 的「依賴」欄，只讀被依賴的專案 README。
-
-## 結構標準
+## 結構
 
 ```
-<分類>/<專案-slug>/
-├── README.md      必備：專案說明 + 檔案表 + 指令（用 _templates/project/README.md）
-│                  多部分專案：此為總覽，各部分再放自己的 README
-├── src/           原始碼／原稿（要手動編輯的東西）
-├── export/        產出物（html、pdf、docx、圖片…），可重新產生
-└── index.html 等   專案入口（依專案類型）
+<專案>/                 根目錄下直接放專案（kebab-case），沒有分類層
+├── README.md           專案總覽（含 front matter：id、summary、tech、entry、status、depends）
+└── <部分>/              有多個子成品時才分部分；單一成品可直接放 src/ export/
+    ├── README.md       檔案表 + 指令
+    ├── index.html      發佈版入口
+    ├── src/            手動編輯的原始碼／原稿
+    └── export/         產出物（html、pdf、docx、圖片）
 ```
 
-- 分類與專案名一律小寫英文 kebab-case（`temple-escape`），可含中文的只有檔案內容與產出檔名。
-- 一個主題一個專案；系列／多個子成品放在專案內的「部分」子資料夾（如 `temple-escape/{hopscotch,depths,guide}/`），每個部分各自有 README、`src/`、`export/`，專案根目錄 README 放總覽與部分表。
-- 專案只能放在某個分類目錄下；根目錄只放索引與設定，不放專案檔案。
-- 專案之間不要直接 import 對方的內部檔案；非用不可就在 INDEX「依賴」欄與雙方 README 註明。
-- 產出物放 `export/`，不要和原始碼混放。
+- 根目錄只放 `README.md`、`INDEX.md`、`CLAUDE.md`、`_templates/` 與各專案資料夾。
+- 產出物（`index.html`、`export/`）改 `src/` 後用 build 重新產生，不要手改。
+- 專案／部分之間的依賴要寫在 INDEX 的「依賴」欄與雙方 README。
 
-## 新增專案 checklist
+## 新增或搬移專案
 
-1. 選分類（沒有合適的就新增分類目錄，並建立 `<分類>/README.md`）。
-2. 複製 `_templates/project/README.md` 到 `<分類>/<slug>/README.md`，填完 front matter 與檔案表。
-3. 在 `INDEX.md` 加一列；若是新分類，也加到「分類」表。
-4. 在 `<分類>/README.md` 加一列。
-5. 搬移／改名專案時，grep 全 repo 修正相對連結，並更新 INDEX。
+1. 複製 `_templates/project/README.md` 到 `<專案>/README.md` 並填寫。
+2. 更新 INDEX.md：專案表、部分表、「任務 → 檔案」對照。
+3. 更新根 README.md 的專案表。
+4. 搬移或改名時，grep 全 repo 修正相對連結與文件內寫死的路徑。
 
-## 不要做
-
-- 不要讀或修改 `export/` 內的產出檔來改內容——改 `src/` 或 build 腳本後重新產生。
-- 不要未經要求建立 PR。
+不要未經要求建立 PR。

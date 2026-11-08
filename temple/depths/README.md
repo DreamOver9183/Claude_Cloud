@@ -1,5 +1,5 @@
 ---
-project: temple-escape
+project: temple
 part: depths
 summary: 古廟地宮迴廊：續篇，3 層 + 自訂地圖工坊
 entry: [index.html, build.js]

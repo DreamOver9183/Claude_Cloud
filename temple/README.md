@@ -1,6 +1,5 @@
 ---
-id: temple-escape
-category: puzzles
+id: temple
 summary: 古廟逃脫系列：石像邏輯謎題，基礎篇 + 進階篇 + 合併說明書
 tech: [HTML, Node, Python]
 entry: [hopscotch/index.html, depths/index.html, guide/index.html]
