@@ -1,0 +1,403 @@
+{
+ "_說明": "每筆：id＝輸出檔名；category＝true-ending｜achievements；lang＝zh-Hant｜zh-Hans｜en；type 決定正文擷取方式；urls 依序抓取並合併成一份 md。 selector（選填）＝正文 CSS 選擇器；未填或找不到時用段落密度最高的容器。",
+ "sources": [
+  {
+   "id": "bahamut-true-ending-conditions",
+   "category": "true-ending",
+   "lang": "zh-Hant",
+   "site": "巴哈姆特",
+   "type": "bahamut",
+   "urls": [
+    "https://forum.gamer.com.tw/C.php?bsn=39114&snA=695"
+   ]
+  },
+  {
+   "id": "bahamut-10-missables",
+   "category": "achievements",
+   "lang": "zh-Hant",
+   "site": "巴哈姆特",
+   "type": "bahamut",
+   "urls": [
+    "https://forum.gamer.com.tw/C.php?bsn=39114&snA=1753"
+   ]
+  },
+  {
+   "id": "bahamut-five-aggregates-pill",
+   "category": "achievements",
+   "lang": "zh-Hant",
+   "site": "巴哈姆特",
+   "type": "bahamut",
+   "urls": [
+    "https://forum.gamer.com.tw/Co.php?bsn=39114&sn=4261"
+   ]
+  },
+  {
+   "id": "bahamut-collection-codex",
+   "category": "achievements",
+   "lang": "zh-Hant",
+   "site": "巴哈姆特",
+   "type": "bahamut",
+   "urls": [
+    "https://forum.gamer.com.tw/Co.php?bsn=39114&sn=3135"
+   ]
+  },
+  {
+   "id": "steam-achievements",
+   "category": "achievements",
+   "lang": "zh-Hant",
+   "site": "Steam 社群（官方）",
+   "type": "steam",
+   "urls": [
+    "https://steamcommunity.com/stats/2358720/achievements/?l=tchinese"
+   ]
+  },
+  {
+   "id": "3dm-endings",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "3DM",
+   "type": "3dm",
+   "urls": [
+    "https://www.3dmgame.com/gl/3946554_225.html",
+    "https://www.3dmgame.com/gl/3946554_226.html",
+    "https://www.3dmgame.com/gl/3946554_227.html",
+    "https://www.3dmgame.com/gl/3946554_228.html",
+    "https://www.3dmgame.com/gl/3946554_229.html",
+    "https://www.3dmgame.com/gl/3946554_230.html",
+    "https://www.3dmgame.com/gl/3946554_231.html",
+    "https://www.3dmgame.com/gl/3946554_232.html",
+    "https://www.3dmgame.com/gl/3946554_233.html"
+   ]
+  },
+  {
+   "id": "3dm-ch3-pagoda",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "3DM",
+   "type": "3dm",
+   "urls": [
+    "https://www.3dmgame.com/gl/3946554_97.html"
+   ]
+  },
+  {
+   "id": "3dm-ch3-melon-field",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "3DM",
+   "type": "3dm",
+   "urls": [
+    "https://www.3dmgame.com/gl/3946554_115.html"
+   ]
+  },
+  {
+   "id": "3dm-ng-plus",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "3DM",
+   "type": "3dm",
+   "urls": [
+    "https://www.3dmgame.com/gl/3946554_238.html"
+   ]
+  },
+  {
+   "id": "3dm-side-true-ending",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "3DM",
+   "type": "3dm",
+   "urls": [
+    "https://www.3dmgame.com/gl/3947939_77.html"
+   ]
+  },
+  {
+   "id": "gcores-true-ending",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "機核 GCORES",
+   "type": "generic",
+   "urls": [
+    "https://www.gcores.com/articles/187230"
+   ],
+   "selector": ".story_content, .md-RichEditor-root"
+  },
+  {
+   "id": "bilibili-erlang-unlock",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "嗶哩嗶哩",
+   "type": "bilibili",
+   "urls": [
+    "https://www.bilibili.com/opus/972278560326680601"
+   ]
+  },
+  {
+   "id": "17173-erlang-conditions",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "17173",
+   "type": "generic",
+   "urls": [
+    "https://news.17173.com/content/09032024/103003926.shtml"
+   ],
+   "selector": "#mod_article, .gb-final-mod-article, article"
+  },
+  {
+   "id": "233leyuan-pagoda",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "233樂園",
+   "type": "generic",
+   "urls": [
+    "https://www.233leyuan.com/post-detail/1996372008916336391"
+   ],
+   "selector": ".meta-editor-content"
+  },
+  {
+   "id": "bwiki-erlang",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "BWIKI",
+   "type": "bwiki",
+   "urls": [
+    "https://wiki.biligame.com/wukong/?curid=6304"
+   ]
+  },
+  {
+   "id": "bwiki-erlang-xiansheng",
+   "category": "true-ending",
+   "lang": "zh-Hans",
+   "site": "BWIKI",
+   "type": "bwiki",
+   "urls": [
+    "https://wiki.biligame.com/wukong/%E4%BA%8C%E9%83%8E%E6%98%BE%E5%9C%A3%E7%9C%9F%E5%90%9B"
+   ]
+  },
+  {
+   "id": "bwiki-achievement-unlock",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "BWIKI",
+   "type": "bwiki",
+   "urls": [
+    "https://wiki.biligame.com/wukong/%E6%88%90%E5%B0%B1%E8%A7%A3%E9%94%81"
+   ]
+  },
+  {
+   "id": "gamersky-achievements-by-chapter",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "遊民星空",
+   "type": "gamersky",
+   "urls": [
+    "https://www.gamersky.com/handbook/202408/1808232.shtml"
+   ],
+   "paginate": true
+  },
+  {
+   "id": "gamersky-achievement-speedrun",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "遊民星空",
+   "type": "gamersky",
+   "urls": [
+    "https://www.gamersky.com/handbook/202608/2196252.shtml"
+   ],
+   "paginate": true
+  },
+  {
+   "id": "gamersky-78-brews",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "遊民星空",
+   "type": "gamersky",
+   "urls": [
+    "https://www.gamersky.com/handbook/202409/1817342.shtml"
+   ],
+   "paginate": true
+  },
+  {
+   "id": "9game-achievement-conditions",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "九遊",
+   "type": "generic",
+   "urls": [
+    "https://www.9game.cn/hshwk/10384753.html"
+   ],
+   "selector": ".text-con"
+  },
+  {
+   "id": "taptap-achievement-conditions",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "TapTap",
+   "type": "generic",
+   "urls": [
+    "https://www.taptap.cn/moment/576079384591469521"
+   ],
+   "selector": ".tap-rich-content__wrapper"
+  },
+  {
+   "id": "bilibili-ps5-platinum",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "嗶哩嗶哩",
+   "type": "bilibili",
+   "urls": [
+    "https://www.bilibili.com/opus/969223425516109856"
+   ]
+  },
+  {
+   "id": "bilibili-100-percent-guide",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "嗶哩嗶哩",
+   "type": "bilibili",
+   "urls": [
+    "https://www.bilibili.com/opus/970348092798795781"
+   ]
+  },
+  {
+   "id": "233leyuan-seeds",
+   "category": "achievements",
+   "lang": "zh-Hans",
+   "site": "233樂園",
+   "type": "generic",
+   "urls": [
+    "https://www.233leyuan.com/post-detail/1953271162590713767"
+   ],
+   "selector": ".meta-editor-content"
+  },
+  {
+   "id": "powerpyx-secret-ending",
+   "category": "true-ending",
+   "lang": "en",
+   "site": "PowerPyx",
+   "type": "generic",
+   "urls": [
+    "https://www.powerpyx.com/black-myth-wukong-how-to-unlock-secret-ending/"
+   ],
+   "selector": ".entry-content"
+  },
+  {
+   "id": "maxroll-erlang-secret-ending",
+   "category": "true-ending",
+   "lang": "en",
+   "site": "Maxroll",
+   "type": "generic",
+   "urls": [
+    "https://maxroll.gg/black-myth-wukong/guides/how-to-beat-erlang-shen-the-sacred-divinity-and-get-the-secret-ending"
+   ],
+   "selector": "#main-article"
+  },
+  {
+   "id": "game8-endings",
+   "category": "true-ending",
+   "lang": "en",
+   "site": "Game8",
+   "type": "generic",
+   "urls": [
+    "https://game8.co/games/Black-Myth-Wukong/archives/469070"
+   ],
+   "selector": ".archive-style-wrapper"
+  },
+  {
+   "id": "game8-mount-mei",
+   "category": "true-ending",
+   "lang": "en",
+   "site": "Game8",
+   "type": "generic",
+   "urls": [
+    "https://game8.co/games/Black-Myth-Wukong/archives/469072"
+   ],
+   "selector": ".archive-style-wrapper"
+  },
+  {
+   "id": "gamerguides-all-endings",
+   "category": "true-ending",
+   "lang": "en",
+   "site": "GamerGuides",
+   "type": "generic",
+   "urls": [
+    "https://www.gamerguides.com/black-myth-wukong/guide/walkthrough/overview/how-to-unlock-all-endings"
+   ],
+   "selector": ".guide-page-content-body"
+  },
+  {
+   "id": "gamerguides-mount-mei",
+   "category": "true-ending",
+   "lang": "en",
+   "site": "GamerGuides",
+   "type": "generic",
+   "urls": [
+    "https://www.gamerguides.com/black-myth-wukong/guide/walkthrough/chapter-6/unlocking-chapter-3-secret-area-mount-mei"
+   ],
+   "selector": ".guide-page-content-body"
+  },
+  {
+   "id": "gameranx-true-ending",
+   "category": "true-ending",
+   "lang": "en",
+   "site": "Gameranx",
+   "type": "generic",
+   "urls": [
+    "https://gameranx.com/features/id/506453/article/black-myth-wukong-how-to-get-the-true-ending/"
+   ],
+   "selector": ".entry-content"
+  },
+  {
+   "id": "sportskeeda-true-ending",
+   "category": "true-ending",
+   "lang": "en",
+   "site": "Sportskeeda",
+   "type": "generic",
+   "urls": [
+    "https://www.sportskeeda.com/esports/how-reach-true-ending-black-myth-wukong"
+   ],
+   "selector": "#article-content"
+  },
+  {
+   "id": "powerpyx-trophy-roadmap",
+   "category": "achievements",
+   "lang": "en",
+   "site": "PowerPyx",
+   "type": "generic",
+   "urls": [
+    "https://www.powerpyx.com/black-myth-wukong-trophy-guide-roadmap/"
+   ],
+   "selector": ".entry-content"
+  },
+  {
+   "id": "powerpyx-trophy-list",
+   "category": "achievements",
+   "lang": "en",
+   "site": "PowerPyx",
+   "type": "generic",
+   "urls": [
+    "https://www.powerpyx.com/black-myth-wukong-trophy-list-revealed/"
+   ],
+   "selector": ".entry-content"
+  },
+  {
+   "id": "dexerto-missables",
+   "category": "achievements",
+   "lang": "en",
+   "site": "Dexerto",
+   "type": "generic",
+   "urls": [
+    "https://dexerto.com/gaming/all-black-myth-wukong-missables-dont-miss-these-bosses-and-quests-2878184"
+   ],
+   "selector": "#article-content"
+  },
+  {
+   "id": "ggrecon-achievements-list",
+   "category": "achievements",
+   "lang": "en",
+   "site": "GGRecon",
+   "type": "generic",
+   "urls": [
+    "https://www.ggrecon.com/guides/black-myth-wukong-trophies-achievements-list/"
+   ]
+  }
+ ]
+}

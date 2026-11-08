@@ -8,6 +8,7 @@
 | ID | 路徑 | 一句話 | 技術 | 狀態 | 關鍵字 |
 | --- | --- | --- | --- | --- | --- |
 | `temple` | [`temple/`](temple/) | 古廟逃脫：石像邏輯謎題系列 | HTML、Node、Python | stable | 古廟 謎題 邏輯 石像 解題 說明書 簡報 地圖工坊 |
+| `black-myth-wukong` | [`black-myth-wukong/`](black-myth-wukong/) | 黑神話：悟空 真結局與 Steam 全成就攻略爬取（每個網頁一份 Markdown，簡中附繁中版） | Python | stable | 黑神話 悟空 攻略 真結局 二郎神 成就 Steam 爬蟲 Markdown 簡繁轉換 |
 
 ## temple — 部分
 
@@ -33,6 +34,20 @@
 | 取得成品（單檔 HTML／PDF／Word） | 各部分的 `export/` | — |
 
 `index.html` 與 `export/` 內的 HTML 是 build 產物，不要手改（hopscotch 的 `index.html` 例外，它是手寫的）。
+
+## black-myth-wukong — 我想做 X → 去哪裡
+
+單一成品，不分部分。
+
+| 任務 | 檔案 | 之後要做 |
+| --- | --- | --- |
+| 看爬下來的攻略 | [`black-myth-wukong/export/index.md`](black-myth-wukong/export/index.md) | — |
+| 新增／移除來源網址、調整正文選擇器 | [`black-myth-wukong/src/sources.json`](black-myth-wukong/src/sources.json) | `python3 src/crawl.py`，再 `python3 src/convert.py` |
+| 改爬蟲或 Markdown 轉換 | [`black-myth-wukong/src/crawl.py`](black-myth-wukong/src/crawl.py) | `python3 src/crawl.py` |
+| 改簡繁譯名／修正轉錯的字 | [`black-myth-wukong/src/glossary.tsv`](black-myth-wukong/src/glossary.tsv) | `python3 src/convert.py --strict` |
+| 確認「待人工確認」的轉換無誤 | [`black-myth-wukong/src/review-ok.txt`](black-myth-wukong/src/review-ok.txt)（報告：`export/conversion-report.md`） | `python3 src/convert.py --strict` |
+
+`export/` 全部由指令產生，不要手改。
 
 ## 狀態值
 
