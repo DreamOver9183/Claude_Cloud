@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 只負責啟動時的視窗底色；畫面由 Compose 的 AppTheme 繪製 -->
+    <style name="Theme.BtCh10" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
