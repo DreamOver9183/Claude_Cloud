@@ -9,6 +9,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `temple` | [`temple/`](temple/) | 古廟逃脫：石像邏輯謎題系列 | HTML、Node、Python | stable | 古廟 謎題 邏輯 石像 解題 說明書 簡報 地圖工坊 |
 | `black-myth-wukong` | [`black-myth-wukong/`](black-myth-wukong/) | 黑神話：悟空 真結局與 Steam 全成就攻略爬取（每個網頁一份 Markdown，簡中附繁中版） | Python | stable | 黑神話 悟空 攻略 真結局 二郎神 成就 Steam 爬蟲 Markdown 簡繁轉換 |
+| `Arduino_class` | [`Arduino_class/`](Arduino_class/) | 嵌入式系統課作業，依週次分資料夾 | Arduino C++、Kotlin、Node | active | Arduino ESP32-S3 BLE 藍牙 LED 語音 Android App 簡報 作業 繳交 week11 CH10 |
 
 ## temple — 部分
 
@@ -61,6 +62,31 @@
 | 確認「待人工確認」的轉換無誤 | [`black-myth-wukong/src/review-ok.txt`](black-myth-wukong/src/review-ok.txt)（報告：`export/conversion-report.md`） | `python3 src/convert.py --strict` |
 
 `export/` 全部由指令產生，不要手改。內部依賴：`convert.py` 讀 `crawl.py` 產生的 `export/.official-glossary.tsv`（Steam 官方簡繁對照），所以改來源或爬蟲後要依序跑 crawl → convert。
+
+## Arduino_class — 部分
+
+週次資料夾底下再分作業成品，細節見 [`Arduino_class/week11/README.md`](Arduino_class/week11/README.md)。
+
+| 部分 | 路徑 | 內容 | 入口 | 依賴 |
+| --- | --- | --- | --- | --- |
+| week11/BT | [`Arduino_class/week11/BT/`](Arduino_class/week11/BT/) | 課堂 BLE UART 起始範例 | `BT.ino` | — |
+| week11/BT_CH10 | [`Arduino_class/week11/BT_CH10/`](Arduino_class/week11/BT_CH10/) | 作業韌體：ESP32-S3 BLE 控制 LED、開關送編號 | `BT_CH10.ino` | BT（擴充自它） |
+| week11/BT_CH10_App | [`Arduino_class/week11/BT_CH10_App/`](Arduino_class/week11/BT_CH10_App/) | Android App：連線、按鈕、語音、學號播報 | `README.md` | BT_CH10（UUID、指令、學號表要一致） |
+| week11/BT_CH10_PPT | [`Arduino_class/week11/BT_CH10_PPT/`](Arduino_class/week11/BT_CH10_PPT/) | 第 3 組報告簡報 | `export/3.pptx` | BT_CH10、BT_CH10_App |
+| week11/繳交_第3組 | [`Arduino_class/week11/繳交_第3組/`](Arduino_class/week11/繳交_第3組/) | 繳交檔 `3.pptx`、`3.zip`（另有同名 `.rar`） | — | BT_CH10_PPT、BT_CH10、BT_CH10_App |
+
+## Arduino_class — 我想做 X → 去哪裡
+
+| 任務 | 檔案 | 之後要做 |
+| --- | --- | --- |
+| 看作業說明與原始計畫 | [`Arduino_class/week11/CH10_實作計畫.md`](Arduino_class/week11/CH10_實作計畫.md) | — |
+| 改韌體腳位、學號、BLE 名稱 | [`Arduino_class/week11/BT_CH10/BT_CH10.ino`](Arduino_class/week11/BT_CH10/BT_CH10.ino) | 燒錄；學號有改就同步改 App 的 `Protocol.kt` 和簡報 |
+| 改 App 學號表、語音判斷、UUID | [`Arduino_class/week11/BT_CH10_App/app/src/main/java/edu/arduino/btch10/Protocol.kt`](Arduino_class/week11/BT_CH10_App/app/src/main/java/edu/arduino/btch10/Protocol.kt) | `.\gradlew.bat testDebugUnitTest assembleRelease` |
+| 改 App 畫面 | [`Arduino_class/week11/BT_CH10_App/app/src/main/java/edu/arduino/btch10/LedScreen.kt`](Arduino_class/week11/BT_CH10_App/app/src/main/java/edu/arduino/btch10/LedScreen.kt) | 同上 |
+| 改簡報內容 | [`Arduino_class/week11/BT_CH10_PPT/src/build_deck.js`](Arduino_class/week11/BT_CH10_PPT/src/build_deck.js) | `npm run build`（在 `BT_CH10_PPT/`） |
+| 重做繳交檔 | [`Arduino_class/week11/繳交_第3組/`](Arduino_class/week11/繳交_第3組/) | 複製新的 `3.pptx`，重新打包 `3.zip`、`.rar` |
+
+`BT_CH10_PPT/export/` 和 `繳交_第3組/` 是產出物，不要手改。
 
 ## 狀態值
 
