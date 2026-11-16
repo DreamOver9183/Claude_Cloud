@@ -67,11 +67,11 @@ class ProtocolTest {
     fun studentIds_matchFirmware() {
         assertEquals(
             mapOf(
-                1 to "1411032067",
-                2 to "1411032068",
-                3 to "1411032074",
-                4 to "1411032075",
-                5 to "1411032088",
+                1 to "1311432054",
+                2 to "1311432026",
+                3 to "1311432021",
+                4 to "1311432062",
+                5 to "1311432000",
             ),
             Protocol.STUDENT_IDS,
         )
@@ -79,7 +79,7 @@ class ProtocolTest {
 
     @Test
     fun spaceDigits_separatesEachDigit() {
-        assertEquals("1 4 1 1 0 3 2 0 6 7", spaceDigits("1411032067"))
+        assertEquals("1 3 1 1 4 3 2 0 5 4", spaceDigits("1311432054"))
     }
 
     @Test
