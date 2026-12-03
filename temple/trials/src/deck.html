@@ -1,0 +1,404 @@
+<title>古廟逃脫・三階試煉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* 簡報：1280×720 的投影片，沿用說明書與試玩頁的石磚＋玉色配色。
+   60% 石紙底色、30% 墨色與石磚、10% 玉綠（路線、重點）與朱紅（危險、被迫多走）。 */
+:root {
+  --bg: #d9dcd5;
+  --paper: #eff1ec;
+  --panel: #e5e8e1;
+  --ink: #1b2321;
+  --muted: #56625e;
+  --line: #c3c9c2;
+  --tile-dark: #b4bcb3;
+  --tile-light: #d6dad2;
+  --void: #1d2321;
+  --statue: #33504a;
+  --statue-ink: #eef3ef;
+  --jade: #23725f;
+  --jade-soft: #cfe3db;
+  --danger: #b83a22;
+  --charge: #b97c0d;
+  --monk: #8a5a22;
+  --monk-ink: #fff6ea;
+  --eye: #6b47a8;
+  --eye-ink: #f6f1ff;
+  --pillar: #6d6658;
+  --pillar-ink: #f4f1ea;
+  --display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --scale: 1;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; }
+
+/* ---------- 舞台 ---------- */
+.deck { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; align-items: center; }
+.stage { width: calc(1280px * var(--scale)); height: calc(720px * var(--scale)); position: relative; }
+.slides { width: 1280px; height: 720px; transform: scale(var(--scale)); transform-origin: 0 0; position: absolute; top: 0; left: 0; }
+.slide { position: absolute; inset: 0; background: var(--paper); padding: 64px 56px 40px; display: none; flex-direction: column; gap: 22px; overflow: hidden; font-size: 19px; line-height: 1.6; box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(27, 35, 33, 0.12); }
+.slide.active { display: flex; }
+.slide > * { min-width: 0; }
+
+.tabs { position: absolute; top: 22px; left: 56px; display: flex; gap: 6px; font-size: 13px; letter-spacing: 0.12em; font-weight: 500; }
+.tabs span { padding: 2px 12px; border-radius: 999px; color: var(--muted); border: 1px solid var(--line); }
+.tabs span.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pno { position: absolute; top: 24px; right: 56px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.3; }
+h2 { font-size: 34px; font-weight: 900; letter-spacing: 0.02em; text-wrap: balance; }
+h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+a { color: var(--jade); }
+b, strong { font-weight: 700; }
+.s-head { display: grid; gap: 4px; }
+.kicker { font-size: 14px; font-weight: 700; letter-spacing: 0.2em; color: var(--jade); }
+.coord { font-family: var(--mono); font-weight: 600; font-size: 0.92em; letter-spacing: 0.02em; white-space: nowrap; }
+.cap { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.muted { color: var(--muted); }
+
+.glyph { display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; border-radius: 4px; font-family: var(--display); font-weight: 900; font-size: 0.85em; vertical-align: -0.28em; margin-right: 6px; background: var(--statue); color: var(--statue-ink); flex: none; }
+.glyph.monk { background: var(--monk); color: var(--monk-ink); border-radius: 50%; }
+.glyph.eye { background: var(--eye); color: var(--eye-ink); }
+.glyph.shade { background: transparent; color: var(--ink); border: 1.5px dashed var(--ink); border-radius: 50%; }
+.glyph.plate { background: transparent; color: var(--charge); border: 2px solid var(--charge); border-radius: 50%; }
+
+/* ---------- 封面 ---------- */
+.cover { justify-content: center; gap: 30px; background: var(--paper); }
+.cover .eyebrow { font-size: 16px; letter-spacing: 0.3em; color: var(--muted); font-weight: 500; }
+.cover h1 { font-size: 96px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.05; }
+.cover h1 small { display: block; font-size: 30px; letter-spacing: 0.2em; color: var(--muted); margin-bottom: 10px; }
+.cover .lede { font-size: 24px; max-width: 30em; }
+.cover .lede b { color: var(--jade); }
+.tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 6px; }
+.tier { border-top: 4px solid var(--ink); padding-top: 12px; display: grid; gap: 4px; }
+.tier .t { font-family: var(--display); font-weight: 900; font-size: 28px; }
+.tier .t small { font-family: var(--body); font-weight: 500; font-size: 15px; color: var(--muted); margin-left: 8px; letter-spacing: 0.1em; }
+.tier p { font-size: 16px; color: var(--muted); }
+.tier.epic { border-color: var(--danger); }
+.tier.epic .t { color: var(--danger); }
+
+/* ---------- 說明：SCQA ---------- */
+.scqa { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; flex: 1; margin: 10px 0 18px; }
+.scqa > div { background: var(--panel); border-radius: 8px; padding: 24px 22px 26px; display: grid; grid-template-rows: auto auto 1fr; gap: 14px; }
+.scqa > div p:last-child { font-size: 20px; line-height: 1.7; align-self: end; }
+.scqa .k { font-family: var(--mono); font-size: 14px; color: var(--muted); letter-spacing: 0.1em; }
+.scqa .big { font-family: var(--display); font-weight: 900; font-size: 40px; line-height: 1.2; }
+.scqa .q { background: var(--ink); color: var(--paper); }
+.scqa .q .k { color: var(--tile-dark); }
+.scqa .a .big { color: var(--jade); }
+.rule-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; border-top: 2px solid var(--ink); padding-top: 16px; }
+.rule-bar .k { font-family: var(--display); font-weight: 900; font-size: 22px; }
+.rule-bar ul { display: flex; gap: 28px; list-style: none; padding: 0; font-size: 18px; }
+.rule-bar li::before { content: "◆"; color: var(--jade); margin-right: 8px; font-size: 12px; vertical-align: 2px; }
+
+/* ---------- 玩法 ---------- */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; flex: 1; }
+.block { display: grid; gap: 10px; align-content: start; }
+.block > p { font-size: 18px; }
+.flow { list-style: none; padding: 0; counter-reset: s; display: grid; gap: 10px; }
+.flow li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--panel); border-radius: 8px; padding: 10px 14px; }
+.flow li::before { counter-increment: s; content: counter(s); font-family: var(--display); font-weight: 900; font-size: 26px; color: var(--jade); text-align: center; }
+.flow li.hit::before { color: var(--danger); }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; padding: 0 7px; border-radius: 3px; margin-left: 6px; vertical-align: 2px; background: color-mix(in srgb, var(--monk) 18%, transparent); color: var(--monk); }
+.tag.epic { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.rules { list-style: none; padding: 0; gap: 12px; }
+.rules li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.rules li > b { font-family: var(--display); font-size: 20px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 17px; line-height: 1.45; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 13px; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+.matrix td:first-child { white-space: nowrap; font-size: 19px; }
+.matrix .cnt { text-align: center; width: 112px; white-space: nowrap; }
+.matrix th.cnt { font-family: var(--display); font-size: 18px; color: var(--ink); letter-spacing: 0.06em; }
+.matrix .dots { color: var(--jade); letter-spacing: 2px; font-size: 14px; }
+.matrix .num { font-family: var(--mono); font-weight: 600; margin-left: 6px; }
+.matrix .none { color: var(--line); font-weight: 700; }
+.matrix tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 500; color: var(--muted); font-size: 15px; }
+.matrix tr.total td b { color: var(--ink); font-family: var(--display); font-size: 18px; }
+.matrix th:nth-child(6), .matrix td:nth-child(6) { background: color-mix(in srgb, var(--danger) 7%, transparent); }
+
+.tools-block { align-content: stretch; }
+.tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 1fr; gap: 14px; height: 100%; }
+.tool { background: var(--panel); border-radius: 8px; padding: 22px 22px; display: grid; gap: 10px; align-content: start; }
+.tool h3 { margin: 0; font-size: 25px; }
+.tool p { font-size: 18px; line-height: 1.65; }
+.special { display: grid; gap: 18px; align-content: space-between; }
+.special .item { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.special .item .glyph { width: 50px; height: 50px; font-size: 24px; margin: 0; }
+.special h3 { margin: 0 0 4px; font-size: 24px; }
+.special p { font-size: 18px; line-height: 1.7; }
+
+/* ---------- 關卡 ---------- */
+.level-slide { padding-top: 60px; gap: 16px; }
+.level-slide h2 { font-size: 31px; }
+.lv-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: start; flex: 1; min-height: 0; }
+.lv-side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.map-col { display: grid; gap: 6px; justify-items: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.question { font-family: var(--display); font-weight: 900; font-size: 27px; line-height: 1.4; border-left: 5px solid var(--jade); padding-left: 16px; }
+.roster { list-style: none; padding: 0; gap: 5px; font-size: 16px; }
+.roster li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
+.roster .glyph { font-size: 13px; }
+.roster.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 20px; font-size: 14.5px; }
+.play-row { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.play { font-weight: 700; font-size: 16px; text-decoration: none; }
+.code { font-size: 12px; color: var(--muted); }
+.code span { font-family: var(--mono); overflow-wrap: anywhere; color: var(--ink); }
+
+.answer { padding: 12px 16px; border-radius: 8px; background: var(--panel); border-left: 5px solid var(--jade); display: grid; gap: 4px; }
+.answer .k { font-size: 12px; letter-spacing: 0.16em; color: var(--muted); font-weight: 700; }
+.answer strong { font-family: var(--display); font-size: 24px; font-weight: 900; }
+.answer .route { font-family: var(--mono); font-size: 13.5px; line-height: 1.6; color: var(--ink); word-spacing: 2px; }
+.answer .alt { font-size: 14px; color: var(--muted); }
+.points { gap: 10px; font-size: 17px; line-height: 1.55; padding-left: 1.4em; }
+.points li::marker { font-family: var(--display); font-weight: 900; color: var(--jade); }
+.points b { color: var(--ink); background: linear-gradient(transparent 62%, var(--jade-soft) 62%); }
+.skills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--muted); }
+.skills span { padding: 1px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); }
+
+.map { margin: 0; display: grid; gap: 3px; justify-items: start; width: max-content; }
+.map .board-wrap { display: grid; grid-template-columns: 18px auto; gap: 4px; }
+.map .rows { display: grid; grid-auto-rows: calc(var(--cell) + 2px); padding-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--muted); align-items: center; text-align: right; }
+.map .board { display: grid; gap: 2px; padding: 3px; background: var(--void); border-radius: 5px; }
+.map .doors, .map .cols { display: grid; gap: 2px; padding: 0 3px; margin-left: 22px; }
+.map .cols span { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; }
+.map .doors span { font-size: 12px; font-weight: 700; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 3px; line-height: 1.5; white-space: nowrap; }
+.map .doors:first-child span { color: var(--jade); border-color: var(--jade); }
+.c { width: var(--cell); height: var(--cell); position: relative; border-radius: 2px; background: var(--tile-light); }
+.c.d { background: var(--tile-dark); }
+.c.hole { background: var(--void); background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(127,127,127,0.16) 6px 7px); }
+.c.sight { background-image: radial-gradient(circle, color-mix(in srgb, var(--eye) 70%, transparent) 1.6px, transparent 2px); background-size: 9px 9px; background-position: center; }
+.c.on { box-shadow: inset 0 0 0 2.5px var(--jade); }
+.c .rail { position: absolute; background: color-mix(in srgb, var(--monk) 60%, transparent); }
+.c .rail.v { left: calc(50% - 2px); width: 4px; top: 0; bottom: 0; }
+.c .rail.h { top: calc(50% - 2px); height: 4px; left: 0; right: 0; }
+.c .plate { position: absolute; inset: 14%; border-radius: 50%; border: 2px solid var(--charge); color: var(--charge); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: calc(var(--cell) * 0.3); }
+.c .pillar { position: absolute; inset: 12%; border-radius: 2px; border: 2px dashed var(--pillar); }
+.c .pillar.up { border: 0; background: var(--pillar); color: var(--pillar-ink); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: calc(var(--cell) * 0.34); }
+.c .mark { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: calc(var(--cell) * 0.32); color: var(--jade); }
+.c .tok { position: absolute; inset: 7%; border-radius: 3px; background: var(--statue); color: var(--statue-ink); display: grid; place-items: center; z-index: 1; }
+.c .tok.monk { background: var(--monk); color: var(--monk-ink); border-radius: 50%; }
+.c .tok.eye { background: var(--eye); color: var(--eye-ink); }
+.c .tok b { font-family: var(--display); font-weight: 900; font-size: calc(var(--cell) * 0.4); line-height: 1; }
+.c .tok em { position: absolute; top: 1px; right: 3px; font-style: normal; font-size: calc(var(--cell) * 0.2); color: #f0b43c; line-height: 1.2; }
+.c .tok i { position: absolute; bottom: 1px; right: 3px; font-style: normal; font-size: calc(var(--cell) * 0.2); line-height: 1.2; opacity: 0.85; }
+.c .n { position: absolute; left: 2px; right: 2px; bottom: 2px; z-index: 2; font-family: var(--mono); font-size: calc(var(--cell) * 0.27); font-weight: 600; color: var(--jade); line-height: 1.05; overflow-wrap: anywhere; }
+.c .tok ~ .n, .c .pillar.up ~ .n { color: var(--statue-ink); }
+.c .tok.monk ~ .n { color: var(--monk-ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; }
+.legend .sight-i { background-image: radial-gradient(circle, var(--eye) 1.6px, transparent 2px); background-size: 7px 7px; background-color: var(--tile-light); }
+.legend .rail-i { height: 4px; background: var(--monk); }
+.legend .hole-i { background: var(--void); }
+
+/* ---------- 總結 ---------- */
+.sum-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 44px; flex: 1; align-content: center; }
+.bars { display: grid; gap: 26px; margin: 14px 0 14px; }
+.bar-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 6.4em; gap: 12px; align-items: center; }
+.bar-row .lbl { display: grid; line-height: 1.25; font-size: 15px; color: var(--muted); }
+.bar-row .lbl b { font-family: var(--display); font-size: 21px; color: var(--ink); }
+.bar { display: flex; height: 28px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--line) 45%, transparent); }
+.bar .bare { background: var(--muted); opacity: 0.5; }
+.bar .forced { background: var(--danger); }
+.bar-row .val { font-size: 15px; white-space: nowrap; }
+.bar-row .val b { font-family: var(--display); font-size: 26px; }
+.bar-row .val em { font-style: normal; color: var(--danger); font-weight: 700; margin-left: 4px; }
+.role-row { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.role-row .lbl { font-size: 14px; color: var(--muted); }
+.role-row .lbl b { font-family: var(--display); font-size: 19px; color: var(--ink); }
+.role-row p { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 14px; padding: 1px 9px; border-radius: 999px; background: var(--panel); }
+.chip b { font-family: var(--mono); color: var(--danger); }
+.closing { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: baseline; }
+.closing .k { font-family: var(--display); font-weight: 900; font-size: 22px; }
+.closing p { font-size: 17px; }
+
+/* ---------- 講稿與控制列 ---------- */
+.notes { display: none; }
+.note-panel { width: min(1280px, 96vw); max-height: 28vh; overflow: auto; background: var(--paper); border-top: 3px solid var(--jade); padding: 10px 18px; font-size: 15px; line-height: 1.7; display: none; }
+.note-panel .keys { font-weight: 700; color: var(--jade); }
+.show-notes .note-panel { display: block; }
+.controls { display: flex; gap: 8px; align-items: center; padding: 8px 0 10px; font-size: 14px; color: var(--muted); }
+.controls button { font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 4px 14px; cursor: pointer; }
+.controls button:hover { border-color: var(--jade); }
+.controls button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.controls .count { font-family: var(--mono); min-width: 5em; text-align: center; }
+.controls .hint { margin-left: 10px; font-size: 12px; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  .deck { position: static; display: block; }
+  .stage { width: 1280px; height: auto; }
+  .slides { position: static; transform: none; height: auto; }
+  .slide { position: relative; display: flex; width: 1280px; height: 720px; box-shadow: none; break-after: page; }
+  .controls, .note-panel { display: none !important; }
+  a { text-decoration: none; }
+}
+</style>
+
+<div class="deck" id="deck">
+<div class="stage"><div class="slides" id="slides">
+
+  <!-- ===== P1 封面 ===== -->
+  <section class="slide cover" data-sec="說明">
+    <p class="eyebrow">古廟逃脫 · 第三部</p>
+    <h1><small>古廟逃脫</small>三階試煉</h1>
+    <p class="lede">普通、進階、史詩各一關。五種守衛隨難度逐關加入，三關只有一個目標：<b>用最少的步數逃出古廟</b>。</p>
+    <div class="tiers">
+      <div class="tier"><span class="t">普通<small>三岔石廳</small></span><p>5×7 · 4 座石像 · 3 種守衛</p></div>
+      <div class="tier"><span class="t">進階<small>僧影迴廊</small></span><p>7×8 · 5 座石像 · 4 種守衛 · 影子</p></div>
+      <div class="tier epic"><span class="t">史詩<small>千機殿</small></span><p>9×9 · 9 座石像 · 5 種守衛 · 影子 · 機關</p></div>
+    </div>
+    <aside class="notes"><p class="keys">📌 第三部 ➔ 三關 ➔ 最少步數</p><p>🎙️ 這是古廟逃脫的第三部，叫三階試煉。前兩部每一關都只有一個標準答案，這一次換個玩法：普通、進階、史詩各一關，路線可以不只一條，比的是誰的步數最少。接下來先講規則，再一關一關解。</p></aside>
+  </section>
+
+  <!-- ===== P2 說明 ===== -->
+  <section class="slide" data-sec="說明">
+    <header class="s-head"><p class="kicker">說明</p><h2>三關都只問一題：最少幾步，能毫髮無傷地逃出古廟？</h2></header>
+    <div class="scqa">
+      <div><span class="k">S · 處境</span><p class="big">困在古廟</p><p>你從入口踏上石磚地，身後的門關上了。出口在最上排。</p></div>
+      <div><span class="k">C · 麻煩</span><p class="big">石像會動</p><p>你每踩一格，所有石像同時做下一個動作。被打到一次就失敗。</p></div>
+      <div class="q"><span class="k">Q · 問題</span><p class="big">最少幾步？</p><p>不被打到、走出出口，最少要走幾步？</p></div>
+      <div class="a"><span class="k">A · 作答</span><p class="big">步數＋路線</p><p>寫出步數和一條完整路線。最短路線不只一條，步數最少就算對。</p></div>
+    </div>
+    <div class="rule-bar"><span class="k">計分方式</span>
+      <ul><li>走出出口那一步也算</li><li>每關最短路線各有 2 條</li><li>步數相同的路線都對</li></ul>
+    </div>
+    <aside class="notes"><p class="keys">📌 處境 ➔ 石像會動 ➔ 最少幾步 ➔ 不只一條</p><p>🎙️ 三關都在問同一件事：最少幾步能逃出去。和前兩部不一樣的地方是，這次每一關的最短路線都有兩條，只要步數最少就算對。所以重點不是背路線，而是找出「為什麼一定要繞」。</p></aside>
+  </section>
+
+  <!-- ===== P3 玩法：規則 ===== -->
+  <section class="slide" data-sec="玩法">
+    <header class="s-head"><p class="kicker">玩法</p><h2>每走一格，全場石像同時動一次</h2></header>
+    <div class="two">
+      <div class="block">
+        <h3>移動</h3>
+        <ul class="rules">
+          <li><b>座標</b><span>欄 A、B、C…由左到右；排 1、2、3…由下到上。入口在最下排、出口在最上排。</span></li>
+          <li><b>一步</b><span>每一步走到上下左右相鄰的一格。<strong>不能斜走，也不能原地不動。</strong></span></li>
+          <li><b>不能踩</b><span>深淵、石像、升起的石柱、石僧站著的格子、影子。</span></li>
+          <li><b>出口</b><span>從終點往上一步就是出口，這一步也算一步。</span></li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>每一步的結算順序</h3>
+        <ol class="flow">
+          <li><span>你踩上新的格子。踩到機關石板，全場石柱立刻翻轉。</span></li>
+          <li><span>所有石像同時做下一個動作，石僧沿軌道走一格。</span></li>
+          <li class="hit"><span>你的格子被打到，或石僧走進你的格子，就失敗。</span></li>
+          <li><span>千里眼看到你站在視線上，下一步就射穿整條視線。</span></li>
+        </ol>
+        <p class="cap">箭和視線會飛過深淵，但會被石像和升起的石柱擋住。</p>
+      </div>
+    </div>
+    <aside class="notes"><p class="keys">📌 一步一格 ➔ 不能停 ➔ 四步結算</p><p>🎙️ 規則只有兩件事。第一，你每一步一定要移動，不能站著等。第二，你動完之後石像才動，所以要判斷的是「我踩上去的那一刻，這一格會不會被打」。右邊這四個步驟，第三步是失敗條件，其他三步決定地圖怎麼變。</p></aside>
+  </section>
+
+  <!-- ===== P4 玩法：守衛 ===== -->
+  <section class="slide" data-sec="玩法">
+    <header class="s-head"><p class="kicker">玩法</p><h2>五種守衛，難度越高登場越多</h2></header>
+<!--@MATRIX@-->
+    <p class="cap">每座石像照固定的循環行動。題目頁會列出每座石像的開場狀態，從那裡開始推算。普通關用 3 種、進階關 4 種、史詩關 5 種全上。</p>
+    <aside class="notes"><p class="keys">📌 三種基本 ➔ 石僧 ➔ 千里眼 ➔ 逐關加入</p><p>🎙️ 守衛最多就這五種。刀衛、石獅、弓手是基本款，週期分別是 8、3、4 步。進階關加入會走動的石僧，史詩關再加入千里眼。右邊三欄是每一關放了幾座：普通 4 座、進階 5 座、史詩 9 座。數量沒有上限，難度主要來自它們的節奏互相卡住。</p></aside>
+  </section>
+
+  <!-- ===== P5 玩法：特殊規則與工具 ===== -->
+  <section class="slide" data-sec="玩法">
+    <header class="s-head"><p class="kicker">玩法</p><h2>兩條特殊規則，配上四個解題工具</h2></header>
+    <div class="two">
+      <div class="block special">
+        <div class="item"><span class="glyph shade">影</span><div><h3>影子<span class="tag">進階</span><span class="tag epic">史詩</span></h3><p>影子永遠站在你上一步的格子，所以<strong>不能立刻折返</strong>。想拖時間只能繞圈：2×2 小圈一次 4 步。</p></div></div>
+        <div class="item"><span class="glyph plate">機</span><div><h3>機關與石柱<span class="tag epic">史詩</span></h3><p>踩上機關石板，全場石柱同時翻轉。升起的石柱是牆，也擋得住箭和千里眼的視線。</p></div></div>
+        <div class="item"><span class="glyph monk">僧</span><div><h3>石僧的顏色<span class="tag">進階</span><span class="tag epic">史詩</span></h3><p>你和石僧每步都換磚色。和你<strong>同色</strong>的石僧會撞你；<strong>異色</strong>的只會擋路。</p></div></div>
+      </div>
+      <div class="block tools-block">
+        <div class="tools">
+          <div class="tool"><h3>棋盤奇偶</h3><p>地板深淺交錯，每走一步換一次顏色。某一格只能在奇數步或偶數步踩。</p></div>
+          <div class="tool"><h3>危險時刻表</h3><p>把關鍵格會被打的步數列出來，例如「第 3、6、9 步被掃」，踩的時候避開。</p></div>
+          <div class="tool"><h3>拖延的價格</h3><p>拖延一定是偶數步：踱步 +2；有影子只能繞圈。圈長 4 步不會改變節奏。</p></div>
+          <div class="tool"><h3>從出口倒推</h3><p>先問最後幾步一定要怎麼走，再往回推出中途必須做的事。</p></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes"><p class="keys">📌 影子不能回頭 ➔ 機關翻柱 ➔ 奇偶 ➔ 時刻表 ➔ 倒推</p><p>🎙️ 左邊三條是這次會用到的特殊規則，影子最重要：它讓你不能原地踱步，只能繞圈。右邊四個工具是解題順序。先用奇偶判斷每一格只能在奇數步還是偶數步踩，再列危險時刻表，然後算拖延的代價。史詩關要從出口倒推，這個我們留到最後講。</p></aside>
+  </section>
+
+<!--@NORMAL@-->
+<!--@ADV@-->
+<!--@EPIC@-->
+
+  <!-- ===== 總結 ===== -->
+  <section class="slide" data-sec="總結">
+    <header class="s-head"><p class="kicker">總結</p><h2>難度來自「被迫多走」：普通 +6、進階 +18、史詩 +44 步</h2></header>
+<!--@SUMMARY@-->
+    <div class="closing"><span class="k">自己試試</span><p>打開進階篇試玩頁 <span class="coord">temple/depths/export/古廟地宮迴廊.html</span>，在工坊貼上題目頁的地圖代碼，就能試玩、看提示和重播。</p></div>
+    <aside class="notes"><p class="keys">📌 灰色是直走 ➔ 紅色是被迫多走 ➔ 每座都有用</p><p>🎙️ 最後看難度怎麼來的。灰色是沒有任何守衛時的直走距離，紅色是守衛逼你多繞的步數，從普通的 6 步一路長到史詩的 44 步。右邊是驗證：每一座守衛拿掉之後，最少步數都會變少，代表沒有一座是裝飾。史詩關拿掉機關就無解。題目頁都有地圖代碼，回去可以自己玩玩看。</p></aside>
+  </section>
+
+</div></div>
+<div class="note-panel" id="notePanel" aria-live="polite"></div>
+<div class="controls">
+  <button type="button" id="prev" aria-label="上一頁">‹ 上一頁</button>
+  <span class="count" id="count">1 / 1</span>
+  <button type="button" id="next" aria-label="下一頁">下一頁 ›</button>
+  <button type="button" id="notesBtn" aria-pressed="false">講稿</button>
+  <span class="hint">← → 翻頁 · N 講稿 · F 全螢幕</span>
+</div>
+</div>
+
+<script>
+(() => {
+  const deck = document.getElementById("deck");
+  const slides = [...document.querySelectorAll(".slide")];
+  const panel = document.getElementById("notePanel");
+  const btn = document.getElementById("notesBtn");
+  let cur = 0;
+  function fit() {
+    const ctr = deck.querySelector(".controls").offsetHeight + (deck.classList.contains("show-notes") ? panel.offsetHeight : 0);
+    const s = Math.min(window.innerWidth / 1280, (window.innerHeight - ctr - 8) / 720);
+    document.documentElement.style.setProperty("--scale", Math.max(0.2, s).toFixed(4));
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, j) => s.classList.toggle("active", j === cur));
+    document.getElementById("count").textContent = (cur + 1) + " / " + slides.length;
+    const n = slides[cur].querySelector(".notes");
+    panel.innerHTML = n ? n.innerHTML : "<p>這一頁沒有講稿。</p>";
+    if (history.replaceState) history.replaceState(null, "", "#p" + (cur + 1));
+    fit();
+  }
+  function toggleNotes() {
+    const on = deck.classList.toggle("show-notes");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  document.getElementById("prev").addEventListener("click", () => show(cur - 1));
+  document.getElementById("next").addEventListener("click", () => show(cur + 1));
+  btn.addEventListener("click", toggleNotes);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea")) return;
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "n" || e.key === "N") toggleNotes();
+    else if ((e.key === "f" || e.key === "F") && document.documentElement.requestFullscreen) {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+  window.addEventListener("resize", fit);
+  const m = /^#p(\d+)$/.exec(location.hash);
+  show(m ? +m[1] - 1 : 0);
+})();
+</script>
