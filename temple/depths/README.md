@@ -12,7 +12,7 @@ depends: []
 
 兩部合在一起的說明書（玩法與簡潔解法）：[古廟逃脫說明書](../guide/)。
 
-第三部 [三階試煉](../trials/) 的 `build.js` 也載入 `src/engine.js` 驗證關卡，題目頁的試玩連結會用 `#map-…` 開啟這裡的試玩頁。改了規則引擎之後要一起重跑 `guide/` 和 `trials/` 的 `build.js`。
+[三階試煉](../trials/) 和 [三階速解](../quick/) 的簡報產生器也載入 `src/engine.js` 驗證關卡，題目頁的試玩連結會用 `#map-…` 開啟這裡的試玩頁。改了規則引擎之後要一起重跑 `guide/`、`trials/`、`quick/` 的 `build.js`。
 
 ## 檔案
 

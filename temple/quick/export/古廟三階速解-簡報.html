@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>古廟逃脫・三階速解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* 簡報：1280×720 的投影片，沿用說明書與試玩頁的石磚＋玉色配色。
+   60% 石紙底色、30% 墨色與石磚、10% 玉綠（路線、重點）與朱紅（危險、被迫多走）。 */
+:root {
+  --bg: #d9dcd5;
+  --paper: #eff1ec;
+  --panel: #e5e8e1;
+  --ink: #1b2321;
+  --muted: #56625e;
+  --line: #c3c9c2;
+  --tile-dark: #b4bcb3;
+  --tile-light: #d6dad2;
+  --void: #1d2321;
+  --statue: #33504a;
+  --statue-ink: #eef3ef;
+  --jade: #23725f;
+  --jade-soft: #cfe3db;
+  --danger: #b83a22;
+  --charge: #b97c0d;
+  --monk: #8a5a22;
+  --monk-ink: #fff6ea;
+  --eye: #6b47a8;
+  --eye-ink: #f6f1ff;
+  --pillar: #6d6658;
+  --pillar-ink: #f4f1ea;
+  --display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --scale: 1;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; }
+
+/* ---------- 舞台 ---------- */
+.deck { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; align-items: center; }
+.stage { width: calc(1280px * var(--scale)); height: calc(720px * var(--scale)); position: relative; }
+.slides { width: 1280px; height: 720px; transform: scale(var(--scale)); transform-origin: 0 0; position: absolute; top: 0; left: 0; }
+.slide { position: absolute; inset: 0; background: var(--paper); padding: 64px 56px 40px; display: none; flex-direction: column; gap: 22px; overflow: hidden; font-size: 19px; line-height: 1.6; box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(27, 35, 33, 0.12); }
+.slide.active { display: flex; }
+.slide > * { min-width: 0; }
+
+.tabs { position: absolute; top: 22px; left: 56px; display: flex; gap: 6px; font-size: 13px; letter-spacing: 0.12em; font-weight: 500; }
+.tabs span { padding: 2px 12px; border-radius: 999px; color: var(--muted); border: 1px solid var(--line); }
+.tabs span.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pno { position: absolute; top: 24px; right: 56px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.3; }
+h2 { font-size: 34px; font-weight: 900; letter-spacing: 0.02em; text-wrap: balance; }
+h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+a { color: var(--jade); }
+b, strong { font-weight: 700; }
+.s-head { display: grid; gap: 4px; }
+.kicker { font-size: 14px; font-weight: 700; letter-spacing: 0.2em; color: var(--jade); }
+.coord { font-family: var(--mono); font-weight: 600; font-size: 0.92em; letter-spacing: 0.02em; white-space: nowrap; }
+.cap { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.muted { color: var(--muted); }
+
+.glyph { display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; border-radius: 4px; font-family: var(--display); font-weight: 900; font-size: 0.85em; vertical-align: -0.28em; margin-right: 6px; background: var(--statue); color: var(--statue-ink); flex: none; }
+.glyph.monk { background: var(--monk); color: var(--monk-ink); border-radius: 50%; }
+.glyph.eye { background: var(--eye); color: var(--eye-ink); }
+.glyph.shade { background: transparent; color: var(--ink); border: 1.5px dashed var(--ink); border-radius: 50%; }
+.glyph.plate { background: transparent; color: var(--charge); border: 2px solid var(--charge); border-radius: 50%; }
+
+/* ---------- 封面 ---------- */
+.cover { justify-content: center; gap: 30px; background: var(--paper); }
+.cover .eyebrow { font-size: 16px; letter-spacing: 0.3em; color: var(--muted); font-weight: 500; }
+.cover h1 { font-size: 96px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.05; }
+.cover h1 small { display: block; font-size: 30px; letter-spacing: 0.2em; color: var(--muted); margin-bottom: 10px; }
+.cover .lede { font-size: 24px; max-width: 30em; }
+.cover .lede b { color: var(--jade); }
+.tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 6px; }
+.tier { border-top: 4px solid var(--ink); padding-top: 12px; display: grid; gap: 4px; }
+.tier .t { font-family: var(--display); font-weight: 900; font-size: 28px; }
+.tier .t small { font-family: var(--body); font-weight: 500; font-size: 15px; color: var(--muted); margin-left: 8px; letter-spacing: 0.1em; }
+.tier p { font-size: 16px; color: var(--muted); }
+.tier.epic { border-color: var(--danger); }
+.tier.epic .t { color: var(--danger); }
+
+/* ---------- 說明：SCQA ---------- */
+.scqa { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; flex: 1; margin: 10px 0 18px; }
+.scqa > div { background: var(--panel); border-radius: 8px; padding: 24px 22px 26px; display: grid; grid-template-rows: auto auto 1fr; gap: 14px; }
+.scqa > div p:last-child { font-size: 20px; line-height: 1.7; align-self: end; }
+.scqa .k { font-family: var(--mono); font-size: 14px; color: var(--muted); letter-spacing: 0.1em; }
+.scqa .big { font-family: var(--display); font-weight: 900; font-size: 40px; line-height: 1.2; }
+.scqa .q { background: var(--ink); color: var(--paper); }
+.scqa .q .k { color: var(--tile-dark); }
+.scqa .a .big { color: var(--jade); }
+.rule-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; border-top: 2px solid var(--ink); padding-top: 16px; }
+.rule-bar .k { font-family: var(--display); font-weight: 900; font-size: 22px; }
+.rule-bar ul { display: flex; gap: 28px; list-style: none; padding: 0; font-size: 18px; }
+.rule-bar li::before { content: "◆"; color: var(--jade); margin-right: 8px; font-size: 12px; vertical-align: 2px; }
+
+/* ---------- 玩法 ---------- */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; flex: 1; }
+.block { display: grid; gap: 10px; align-content: start; }
+.block > p { font-size: 18px; }
+.flow { list-style: none; padding: 0; counter-reset: s; display: grid; gap: 10px; }
+.flow li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--panel); border-radius: 8px; padding: 10px 14px; }
+.flow li::before { counter-increment: s; content: counter(s); font-family: var(--display); font-weight: 900; font-size: 26px; color: var(--jade); text-align: center; }
+.flow li.hit::before { color: var(--danger); }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; padding: 0 7px; border-radius: 3px; margin-left: 6px; vertical-align: 2px; background: color-mix(in srgb, var(--monk) 18%, transparent); color: var(--monk); }
+.tag.epic { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.rules { list-style: none; padding: 0; gap: 12px; }
+.rules li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.rules li > b { font-family: var(--display); font-size: 20px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 17px; line-height: 1.45; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 13px; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+.matrix td:first-child { white-space: nowrap; font-size: 19px; }
+.matrix .cnt { text-align: center; width: 112px; white-space: nowrap; }
+.matrix th.cnt { font-family: var(--display); font-size: 18px; color: var(--ink); letter-spacing: 0.06em; }
+.matrix .dots { color: var(--jade); letter-spacing: 2px; font-size: 14px; }
+.matrix .num { font-family: var(--mono); font-weight: 600; margin-left: 6px; }
+.matrix .none { color: var(--line); font-weight: 700; }
+.matrix tr.total td { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 500; color: var(--muted); font-size: 15px; }
+.matrix tr.total td b { color: var(--ink); font-family: var(--display); font-size: 18px; }
+.matrix th:nth-child(6), .matrix td:nth-child(6) { background: color-mix(in srgb, var(--danger) 7%, transparent); }
+
+.tools-block { align-content: stretch; }
+.tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 1fr; gap: 14px; height: 100%; }
+.tool { background: var(--panel); border-radius: 8px; padding: 22px 22px; display: grid; gap: 10px; align-content: start; }
+.tool h3 { margin: 0; font-size: 25px; }
+.tool p { font-size: 18px; line-height: 1.65; }
+.special { display: grid; gap: 18px; align-content: space-between; }
+.special .item { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.special .item .glyph { width: 50px; height: 50px; font-size: 24px; margin: 0; }
+.special h3 { margin: 0 0 4px; font-size: 24px; }
+.special p { font-size: 18px; line-height: 1.7; }
+
+/* ---------- 關卡 ---------- */
+.level-slide { padding-top: 60px; gap: 16px; }
+.level-slide h2 { font-size: 31px; }
+.lv-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: start; flex: 1; min-height: 0; }
+.lv-side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.map-col { display: grid; gap: 6px; justify-items: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.question { font-family: var(--display); font-weight: 900; font-size: 27px; line-height: 1.4; border-left: 5px solid var(--jade); padding-left: 16px; }
+.roster { list-style: none; padding: 0; gap: 5px; font-size: 16px; }
+.roster li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
+.roster .glyph { font-size: 13px; }
+.roster.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 20px; font-size: 14.5px; }
+.play-row { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.play { font-weight: 700; font-size: 16px; text-decoration: none; }
+.code { font-size: 12px; color: var(--muted); }
+.code span { font-family: var(--mono); overflow-wrap: anywhere; color: var(--ink); }
+
+.answer { padding: 12px 16px; border-radius: 8px; background: var(--panel); border-left: 5px solid var(--jade); display: grid; gap: 4px; }
+.answer .k { font-size: 12px; letter-spacing: 0.16em; color: var(--muted); font-weight: 700; }
+.answer strong { font-family: var(--display); font-size: 24px; font-weight: 900; }
+.answer .route { font-family: var(--mono); font-size: 13.5px; line-height: 1.6; color: var(--ink); word-spacing: 2px; }
+.answer .alt { font-size: 14px; color: var(--muted); }
+.points { gap: 10px; font-size: 17px; line-height: 1.55; padding-left: 1.4em; }
+.points li::marker { font-family: var(--display); font-weight: 900; color: var(--jade); }
+.points b { color: var(--ink); background: linear-gradient(transparent 62%, var(--jade-soft) 62%); }
+.skills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--muted); }
+.skills span { padding: 1px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); }
+
+.map { margin: 0; display: grid; gap: 3px; justify-items: start; width: max-content; }
+.map .board-wrap { display: grid; grid-template-columns: 18px auto; gap: 4px; }
+.map .rows { display: grid; grid-auto-rows: calc(var(--cell) + 2px); padding-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--muted); align-items: center; text-align: right; }
+.map .board { display: grid; gap: 2px; padding: 3px; background: var(--void); border-radius: 5px; }
+.map .doors, .map .cols { display: grid; gap: 2px; padding: 0 3px; margin-left: 22px; }
+.map .cols span { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; }
+.map .doors span { font-size: 12px; font-weight: 700; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 3px; line-height: 1.5; white-space: nowrap; }
+.map .doors:first-child span { color: var(--jade); border-color: var(--jade); }
+.c { width: var(--cell); height: var(--cell); position: relative; border-radius: 2px; background: var(--tile-light); }
+.c.d { background: var(--tile-dark); }
+.c.hole { background: var(--void); background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(127,127,127,0.16) 6px 7px); }
+.c.sight { background-image: radial-gradient(circle, color-mix(in srgb, var(--eye) 70%, transparent) 1.6px, transparent 2px); background-size: 9px 9px; background-position: center; }
+.c.on { box-shadow: inset 0 0 0 2.5px var(--jade); }
+.c .rail { position: absolute; background: color-mix(in srgb, var(--monk) 60%, transparent); }
+.c .rail.v { left: calc(50% - 2px); width: 4px; top: 0; bottom: 0; }
+.c .rail.h { top: calc(50% - 2px); height: 4px; left: 0; right: 0; }
+.c .plate { position: absolute; inset: 14%; border-radius: 50%; border: 2px solid var(--charge); color: var(--charge); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: calc(var(--cell) * 0.3); }
+.c .pillar { position: absolute; inset: 12%; border-radius: 2px; border: 2px dashed var(--pillar); }
+.c .pillar.up { border: 0; background: var(--pillar); color: var(--pillar-ink); display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: calc(var(--cell) * 0.34); }
+.c .mark { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: calc(var(--cell) * 0.32); color: var(--jade); }
+.c .tok { position: absolute; inset: 7%; border-radius: 3px; background: var(--statue); color: var(--statue-ink); display: grid; place-items: center; z-index: 1; }
+.c .tok.monk { background: var(--monk); color: var(--monk-ink); border-radius: 50%; }
+.c .tok.eye { background: var(--eye); color: var(--eye-ink); }
+.c .tok b { font-family: var(--display); font-weight: 900; font-size: calc(var(--cell) * 0.4); line-height: 1; }
+.c .tok em { position: absolute; top: 1px; right: 3px; font-style: normal; font-size: calc(var(--cell) * 0.2); color: #f0b43c; line-height: 1.2; }
+.c .tok i { position: absolute; bottom: 1px; right: 3px; font-style: normal; font-size: calc(var(--cell) * 0.2); line-height: 1.2; opacity: 0.85; }
+.c .n { position: absolute; left: 2px; right: 2px; bottom: 2px; z-index: 2; font-family: var(--mono); font-size: calc(var(--cell) * 0.27); font-weight: 600; color: var(--jade); line-height: 1.05; overflow-wrap: anywhere; }
+.c .tok ~ .n, .c .pillar.up ~ .n { color: var(--statue-ink); }
+.c .tok.monk ~ .n { color: var(--monk-ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; }
+.legend .sight-i { background-image: radial-gradient(circle, var(--eye) 1.6px, transparent 2px); background-size: 7px 7px; background-color: var(--tile-light); }
+.legend .rail-i { height: 4px; background: var(--monk); }
+.legend .hole-i { background: var(--void); }
+
+/* ---------- 總結 ---------- */
+.sum-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 44px; flex: 1; align-content: center; }
+.bars { display: grid; gap: 26px; margin: 14px 0 14px; }
+.bar-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 6.4em; gap: 12px; align-items: center; }
+.bar-row .lbl { display: grid; line-height: 1.25; font-size: 15px; color: var(--muted); }
+.bar-row .lbl b { font-family: var(--display); font-size: 21px; color: var(--ink); }
+.bar { display: flex; height: 28px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--line) 45%, transparent); }
+.bar .bare { background: var(--muted); opacity: 0.5; }
+.bar .forced { background: var(--danger); }
+.bar-row .val { font-size: 15px; white-space: nowrap; }
+.bar-row .val b { font-family: var(--display); font-size: 26px; }
+.bar-row .val em { font-style: normal; color: var(--danger); font-weight: 700; margin-left: 4px; }
+.role-row { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.role-row .lbl { font-size: 14px; color: var(--muted); }
+.role-row .lbl b { font-family: var(--display); font-size: 19px; color: var(--ink); }
+.role-row p { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 14px; padding: 1px 9px; border-radius: 999px; background: var(--panel); }
+.chip b { font-family: var(--mono); color: var(--danger); }
+.closing { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: baseline; }
+.closing .k { font-family: var(--display); font-weight: 900; font-size: 22px; }
+.closing p { font-size: 17px; }
+
+/* ---------- 速解版：題目頁與玩法頁 ---------- */
+.cover h1.ask { font-size: 76px; letter-spacing: 0.04em; line-height: 1.15; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 40px; flex: 1; align-items: start; }
+.play-grid .rules { gap: 22px; font-size: 21px; }
+.guards td { font-size: 19px; padding: 12px 10px; }
+.guards th { font-size: 14px; }
+/* 只有 8 頁，解答與題目的文字放大，方便現場投影 */
+.level-slide .points { font-size: 20px; gap: 16px; line-height: 1.6; }
+.level-slide .answer strong { font-size: 27px; }
+.level-slide .answer .route { font-size: 15px; }
+.level-slide .roster { font-size: 18px; gap: 8px; }
+.level-slide .roster.two { font-size: 15.5px; }
+.guards td:first-child { white-space: nowrap; font-weight: 700; }
+.guards tr.sp td { color: var(--muted); }
+.guards tr.sp td:first-child { color: var(--ink); }
+
+/* ---------- 講稿與控制列 ---------- */
+.notes { display: none; }
+.note-panel { width: min(1280px, 96vw); max-height: 28vh; overflow: auto; background: var(--paper); border-top: 3px solid var(--jade); padding: 10px 18px; font-size: 15px; line-height: 1.7; display: none; }
+.note-panel .keys { font-weight: 700; color: var(--jade); }
+.show-notes .note-panel { display: block; }
+.controls { display: flex; gap: 8px; align-items: center; padding: 8px 0 10px; font-size: 14px; color: var(--muted); }
+.controls button { font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 4px 14px; cursor: pointer; }
+.controls button:hover { border-color: var(--jade); }
+.controls button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.controls .count { font-family: var(--mono); min-width: 5em; text-align: center; }
+.controls .hint { margin-left: 10px; font-size: 12px; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  .deck { position: static; display: block; }
+  .stage { width: 1280px; height: auto; }
+  .slides { position: static; transform: none; height: auto; }
+  .slide { position: relative; display: flex; width: 1280px; height: 720px; box-shadow: none; break-after: page; }
+  .controls, .note-panel { display: none !important; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<div class="stage"><div class="slides" id="slides">
+
+  <!-- ===== 1 題目 ===== -->
+  <section class="slide cover" data-sec="題目"><nav class='tabs' aria-hidden='true'><span class='on'>題目</span><span>玩法</span><span>普通</span><span>進階</span><span>史詩</span></nav><span class='pno'>1 / 8</span>
+    <p class="eyebrow">古廟逃脫 · 三階速解</p>
+    <h1 class="ask">三關，最少幾步<br>逃出古廟？</h1>
+    <p class="lede">每踩一格，所有石像同時動一次。被打到一次就失敗。走出出口那一步也算，最短路線不只一條，步數最少就對。</p>
+    <div class="tiers">
+      <div class="tier"><span class="t">普通<small>輪守石室</small></span><p>5×4 · 3 座守衛</p></div>
+      <div class="tier"><span class="t">進階<small>僧追迴廊</small></span><p>6×7 · 5 座守衛 · 影子</p></div>
+      <div class="tier epic"><span class="t">史詩<small>回頭殿</small></span><p>7×7 · 7 座守衛 · 影子 · 機關</p></div>
+    </div>
+    <aside class="notes"><p class="keys">📌 三關 ➔ 最少幾步 ➔ 不只一條</p><p>🎙️ 今天三道題，從小到大，每一題都只問一件事：最少幾步能逃出古廟。路線不只一條，步數最少就算對。先花一分鐘講規則，接著一題一題來。</p></aside>
+  </section>
+
+  <!-- ===== 2 玩法說明 ===== -->
+  <section class="slide" data-sec="玩法"><nav class='tabs' aria-hidden='true'><span>題目</span><span class='on'>玩法</span><span>普通</span><span>進階</span><span>史詩</span></nav><span class='pno'>2 / 8</span>
+    <header class="s-head"><p class="kicker">玩法說明</p><h2>你先走一格，石像再一起動</h2></header>
+    <div class="play-grid">
+      <ul class="rules">
+        <li><b>走</b><span>每一步走到上下左右相鄰的一格，<strong>不能停在原地</strong>。從最上排再往上一步就是出口。</span></li>
+        <li><b>不能踩</b><span>深淵、石像、升起的石柱、石僧站著的格子、影子。</span></li>
+        <li><b>失敗</b><span>你踩上去之後，石像才動；那一格被打到，或石僧走進你的格子，就失敗。</span></li>
+      </ul>
+      <table class="guards">
+        <thead><tr><th>守衛</th><th>怎麼動</th><th>打哪裡</th></tr></thead>
+        <tbody>
+          <tr><td><span class="glyph guard">衛</span>刀衛</td><td>攻擊、右轉，8 步轉一圈</td><td>面前 1 格</td></tr>
+          <tr><td><span class="glyph lion">獅</span>石獅</td><td>蓄力 2 步，第 3 步橫掃</td><td>前方 3 格</td></tr>
+          <tr><td><span class="glyph archer">弓</span>弓手</td><td>拉弓 3 步，第 4 步放箭</td><td>面向的整條直線</td></tr>
+          <tr><td><span class="glyph monk">僧</span>石僧</td><td>沿軌道來回，一步一格</td><td>走進的那一格</td></tr>
+          <tr><td><span class="glyph eye">眼</span>千里眼</td><td>你停在視線上，下一步就射</td><td>整條視線</td></tr>
+          <tr class="sp"><td><span class="glyph shade">影</span>影子</td><td colspan="2">站在你上一步的格子，所以不能立刻折返</td></tr>
+          <tr class="sp"><td><span class="glyph plate">機</span>機關</td><td colspan="2">踩上去，所有石柱升降互換；升起的石柱是牆，也擋箭</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cap">箭和視線會飛過深淵，被石像和升起的石柱擋住。題目頁會寫出每座石像的開場狀態。</p>
+    <aside class="notes"><p class="keys">📌 一步一格 ➔ 你先動 ➔ 五種守衛 ➔ 影子、機關</p><p>🎙️ 規則只有一句：你先走一格，所有石像再一起動。所以要判斷的是，你踩上去的那一刻，那一格會不會被打。右邊是五種守衛，重點是週期：刀衛 8 步、石獅 3 步、弓手 4 步。影子讓你不能回頭，機關會讓石柱升降互換。</p></aside>
+  </section>
+
+<section class='slide level-slide' data-sec='普通'><nav class='tabs' aria-hidden='true'><span>題目</span><span>玩法</span><span class='on'>普通</span><span>進階</span><span>史詩</span></nav><span class='pno'>3 / 8</span><header class='s-head'><p class='kicker'>普通・題目</p><h2>輪守石室：最少幾步逃出？</h2></header><div class='lv-grid'><figure class='map' style='--cell:84px' aria-label='普通關地圖'><div class='doors' style='grid-template-columns:repeat(5, var(--cell))'><span style='grid-column:3'>出口</span></div><div class='board-wrap'><div class='rows'><span>4</span><span>3</span><span>2</span><span>1</span></div><div class='board' style='grid-template-columns:repeat(5, var(--cell))'><div class='c l' title='A4'></div><div class='c d' title='B4'></div><div class='c l' title='C4'></div><div class='c d hole' title='D4'></div><div class='c l' title='E4'></div><div class='c d' title='A3'></div><div class='c l' title='B3'><span class='tok lion'><b>獅</b><em>▼</em></span></div><div class='c d' title='C3'></div><div class='c l' title='D3'></div><div class='c d' title='E3'></div><div class='c l' title='A2'></div><div class='c d' title='B2'></div><div class='c l' title='C2'></div><div class='c d' title='D2'><span class='tok archer'><b>弓</b><em>◀</em></span></div><div class='c l' title='E2'></div><div class='c d' title='A1'></div><div class='c l' title='B1'></div><div class='c d' title='C1'><span class='mark'>起</span></div><div class='c l' title='D1'><span class='tok guard'><b>衛</b><em>▼</em></span></div><div class='c d hole' title='E1'></div></div></div><div class='doors' style='grid-template-columns:repeat(5, var(--cell))'><span style='grid-column:3'>入口</span></div><div class='cols' style='grid-template-columns:repeat(5, var(--cell))'><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div></figure><div class='lv-side'><p class='chips'><span>5×4</span><span>3 座石像 · 3 種</span></p><p class='question'>出口就在入口正上方，直走只要 5 步。三座守衛，最少幾步？</p><div><h3>開場狀態</h3><ul class='roster'><li><span class='glyph guard'>衛</span><b>刀衛</b> <span class='coord'>D1</span>：面南，下一動攻擊</li><li><span class='glyph lion'>獅</span><b>石獅</b> <span class='coord'>B3</span>：面南，第 2 步橫掃</li><li><span class='glyph archer'>弓</span><b>弓手</b> <span class='coord'>D2</span>：面西，第 3 步放箭</li></ul></div><p class='legend'><span><i class='hole-i'></i>深淵</span><span>右上角箭頭＝面向</span></p><div class='play-row'><a class='play' href='../../depths/export/古廟地宮迴廊.html#map-54CC0-xE1D4-gD1S0-lB3S1-aD2W1' target='_blank' rel='noopener'>在進階篇試玩頁打開這張地圖 ↗</a><p class='code'>地圖代碼 <span>54CC0-xE1D4-gD1S0-lB3S1-aD2W1</span></p></div></div></div><aside class='notes'><p class='keys'>📌 直走 5 步 ➔ 第 2 排 ➔ 兩座守衛輪流</p><p>🎙️ 第一題很小，出口就在正上方，直走 5 步。問題出在第 2 排：石獅和弓手都打得到這一排。先算算看，哪幾步踩第 2 排是安全的。</p></aside></section>
+<section class='slide level-slide' data-sec='普通'><nav class='tabs' aria-hidden='true'><span>題目</span><span>玩法</span><span class='on'>普通</span><span>進階</span><span>史詩</span></nav><span class='pno'>4 / 8</span><header class='s-head'><p class='kicker'>普通・解法</p><h2>第 2 排只在第 4、6 步沒人出手：繞路或原地拖，都是 9 步</h2></header><div class='lv-grid'><div class='map-col'><figure class='map' style='--cell:84px' aria-label='普通關地圖'><div class='doors' style='grid-template-columns:repeat(5, var(--cell))'><span style='grid-column:3'>出口</span></div><div class='board-wrap'><div class='rows'><span>4</span><span>3</span><span>2</span><span>1</span></div><div class='board' style='grid-template-columns:repeat(5, var(--cell))'><div class='c l on' title='A4'><span class='n'>6</span></div><div class='c d on' title='B4'><span class='n'>7</span></div><div class='c l on' title='C4'><span class='n'>8</span></div><div class='c d hole' title='D4'></div><div class='c l' title='E4'></div><div class='c d on' title='A3'><span class='n'>5</span></div><div class='c l' title='B3'><span class='tok lion'><b>獅</b><em>▼</em></span></div><div class='c d' title='C3'></div><div class='c l' title='D3'></div><div class='c d' title='E3'></div><div class='c l on' title='A2'><span class='n'>4</span></div><div class='c d' title='B2'></div><div class='c l' title='C2'></div><div class='c d' title='D2'><span class='tok archer'><b>弓</b><em>◀</em></span></div><div class='c l' title='E2'></div><div class='c d on' title='A1'><span class='n'>3</span></div><div class='c l on' title='B1'><span class='n'>2</span></div><div class='c d on' title='C1'><span class='n'>1</span></div><div class='c l' title='D1'><span class='tok guard'><b>衛</b><em>▼</em></span></div><div class='c d hole' title='E1'></div></div></div><div class='doors' style='grid-template-columns:repeat(5, var(--cell))'><span style='grid-column:3'>入口</span></div><div class='cols' style='grid-template-columns:repeat(5, var(--cell))'><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div></figure><p class='cap'>格子數字＝第幾步踩到。</p></div><div class='lv-side'><div class='answer'><span class='k'>答案</span><strong>最少 9 步 · 最短路線 2 條</strong><p class='route'>C1 B1 A1 A2 A3 A4 B4 C4 出口</p><p class='alt'>另一條從 <span class='coord'>A1</span> 走回 <span class='coord'>B1 → C1</span>，第 6 步從 <span class='coord'>C2</span> 直上。</p></div><ol class='points'><li>石獅第 2、5、8 步掃第 2 排，弓手第 3、7 步射第 2 排。兩個一輪流，第 2 排只剩 <b>第 4 步和第 6 步</b> 能踩。</li><li>第 3 步也只有一格：<span class='coord'>C1</span> 會被刀衛砍、<span class='coord'>B2</span> 會被弓手射，只能退到 <span class='coord'>A1</span>。</li><li>接下來兩種走法一樣快：第 4 步從 <span class='coord'>A2</span> 過、沿 A 欄繞上去；或走回 <span class='coord'>C1</span>，第 6 步從 <span class='coord'>C2</span> 直上。</li></ol></div></div><aside class='notes'><p class='keys'>📌 第 4、6 步 ➔ 第 3 步退 A1 ➔ 繞路或拖延</p><p>🎙️ 把兩座守衛的出手時間排在一起，第 2 排只有第 4 步和第 6 步沒人出手。第 3 步又只能站 A1，所以要嘛第 4 步從 A2 過、走左邊；要嘛在下面來回走兩步，第 6 步從中間直上。兩種都是 9 步。</p></aside></section>
+<section class='slide level-slide' data-sec='進階'><nav class='tabs' aria-hidden='true'><span>題目</span><span>玩法</span><span>普通</span><span class='on'>進階</span><span>史詩</span></nav><span class='pno'>5 / 8</span><header class='s-head'><p class='kicker'>進階・題目</p><h2>僧追迴廊：最少幾步逃出？</h2></header><div class='lv-grid'><figure class='map' style='--cell:62px' aria-label='進階關地圖'><div class='doors' style='grid-template-columns:repeat(6, var(--cell))'><span style='grid-column:4'>出口</span></div><div class='board-wrap'><div class='rows'><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div class='board' style='grid-template-columns:repeat(6, var(--cell))'><div class='c d hole' title='A7'></div><div class='c l' title='B7'></div><div class='c d' title='C7'></div><div class='c l' title='D7'></div><div class='c d' title='E7'></div><div class='c l' title='F7'></div><div class='c l' title='A6'></div><div class='c d' title='B6'></div><div class='c l' title='C6'><span class='tok lion'><b>獅</b><em>▶</em></span></div><div class='c d' title='D6'></div><div class='c l hole' title='E6'></div><div class='c d' title='F6'></div><div class='c d' title='A5'></div><div class='c l' title='B5'><span class='rail h'></span></div><div class='c d' title='C5'><span class='rail h'></span></div><div class='c l' title='D5'><span class='rail h'></span></div><div class='c d' title='E5'><span class='rail h'></span><span class='tok monk'><b>僧</b><em>▶</em></span></div><div class='c l' title='F5'><span class='rail h'></span></div><div class='c l hole' title='A4'></div><div class='c d' title='B4'></div><div class='c l hole' title='C4'></div><div class='c d' title='D4'></div><div class='c l' title='E4'></div><div class='c d' title='F4'><span class='tok archer'><b>弓</b><em>◀</em><i>乙</i></span></div><div class='c d' title='A3'><span class='tok guard'><b>衛</b><em>▲</em></span></div><div class='c l' title='B3'></div><div class='c d' title='C3'><span class='tok archer'><b>弓</b><em>▶</em><i>甲</i></span></div><div class='c l' title='D3'></div><div class='c d' title='E3'></div><div class='c l hole' title='F3'></div><div class='c l' title='A2'></div><div class='c d' title='B2'></div><div class='c l hole' title='C2'></div><div class='c d' title='D2'></div><div class='c l' title='E2'></div><div class='c d' title='F2'></div><div class='c d' title='A1'></div><div class='c l' title='B1'></div><div class='c d' title='C1'><span class='mark'>起</span></div><div class='c l' title='D1'></div><div class='c d' title='E1'></div><div class='c l' title='F1'></div></div></div><div class='doors' style='grid-template-columns:repeat(6, var(--cell))'><span style='grid-column:3'>入口</span></div><div class='cols' style='grid-template-columns:repeat(6, var(--cell))'><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div></figure><div class='lv-side'><p class='chips'><span>6×7</span><span>5 座石像 · 4 種</span><span>影子</span></p><p class='question'>第 3、4 排各有一道箭，第 5 排有石僧巡邏，影子跟著你。最少幾步？</p><div><h3>開場狀態</h3><ul class='roster'><li><span class='glyph monk'>僧</span><b>石僧</b>：軌道 <span class='coord'>B5–F5</span>，從 <span class='coord'>E5</span> 往東</li><li><span class='glyph lion'>獅</span><b>石獅</b> <span class='coord'>C6</span>：面東，第 2 步橫掃</li><li><span class='glyph archer'>弓</span><b>弓手甲</b> <span class='coord'>C3</span>：面東，第 4 步放箭</li><li><span class='glyph archer'>弓</span><b>弓手乙</b> <span class='coord'>F4</span>：面西，第 2 步放箭</li><li><span class='glyph guard'>衛</span><b>刀衛</b> <span class='coord'>A3</span>：面北，下一動右轉</li><li><span class='glyph shade'>影</span><b>影子</b>：跟著你，站在你上一步的格子</li></ul></div><p class='legend'><span><i class='hole-i'></i>深淵</span><span>右上角箭頭＝面向</span><span><i class='rail-i'></i>石僧軌道</span></p><div class='play-row'><a class='play' href='../../depths/export/古廟地宮迴廊.html#map-67CD1-xE6C2F3C4A7A4-mB5F5E5E-lC6E1-aC3E0-aF4W2-gA3N1' target='_blank' rel='noopener'>在進階篇試玩頁打開這張地圖 ↗</a><p class='code'>地圖代碼 <span>67CD1-xE6C2F3C4A7A4-mB5F5E5E-lC6E1-aC3E0-aF4W2-gA3N1</span></p></div></div></div><aside class='notes'><p class='keys'>📌 兩排箭 ➔ 石僧 ➔ 影子</p><p>🎙️ 第二題加了影子和石僧。影子站在你上一步的位置，所以不能原地來回走。往上要先過第 3、4 排兩道箭，再過第 5 排的石僧軌道。</p></aside></section>
+<section class='slide level-slide' data-sec='進階'><nav class='tabs' aria-hidden='true'><span>題目</span><span>玩法</span><span>普通</span><span class='on'>進階</span><span>史詩</span></nav><span class='pno'>6 / 8</span><header class='s-head'><p class='kicker'>進階・解法</p><h2>Z 字穿過兩排箭，再領著石僧往西走：17 步</h2></header><div class='lv-grid'><div class='map-col'><figure class='map' style='--cell:62px' aria-label='進階關地圖'><div class='doors' style='grid-template-columns:repeat(6, var(--cell))'><span style='grid-column:4'>出口</span></div><div class='board-wrap'><div class='rows'><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div class='board' style='grid-template-columns:repeat(6, var(--cell))'><div class='c d hole' title='A7'></div><div class='c l on' title='B7'><span class='n'>14</span></div><div class='c d on' title='C7'><span class='n'>15</span></div><div class='c l on' title='D7'><span class='n'>16</span></div><div class='c d' title='E7'></div><div class='c l' title='F7'></div><div class='c l' title='A6'></div><div class='c d on' title='B6'><span class='n'>13</span></div><div class='c l' title='C6'><span class='tok lion'><b>獅</b><em>▶</em></span></div><div class='c d' title='D6'></div><div class='c l hole' title='E6'></div><div class='c d' title='F6'></div><div class='c d' title='A5'></div><div class='c l on' title='B5'><span class='rail h'></span><span class='n'>12</span></div><div class='c d on' title='C5'><span class='rail h'></span><span class='n'>11</span></div><div class='c l on' title='D5'><span class='rail h'></span><span class='n'>10</span></div><div class='c d' title='E5'><span class='rail h'></span><span class='tok monk'><b>僧</b><em>▶</em></span></div><div class='c l' title='F5'><span class='rail h'></span></div><div class='c l hole' title='A4'></div><div class='c d' title='B4'></div><div class='c l hole' title='C4'></div><div class='c d on' title='D4'><span class='n'>9</span></div><div class='c l on' title='E4'><span class='n'>8</span></div><div class='c d' title='F4'><span class='tok archer'><b>弓</b><em>◀</em><i>乙</i></span></div><div class='c d' title='A3'><span class='tok guard'><b>衛</b><em>▲</em></span></div><div class='c l' title='B3'></div><div class='c d' title='C3'><span class='tok archer'><b>弓</b><em>▶</em><i>甲</i></span></div><div class='c l on' title='D3'><span class='n'>6</span></div><div class='c d on' title='E3'><span class='n'>7</span></div><div class='c l hole' title='F3'></div><div class='c l' title='A2'></div><div class='c d' title='B2'></div><div class='c l hole' title='C2'></div><div class='c d on' title='D2'><span class='n'>5</span></div><div class='c l on' title='E2'><span class='n'>4</span></div><div class='c d' title='F2'></div><div class='c d' title='A1'></div><div class='c l' title='B1'></div><div class='c d on' title='C1'><span class='n'>1</span></div><div class='c l on' title='D1'><span class='n'>2</span></div><div class='c d on' title='E1'><span class='n'>3</span></div><div class='c l' title='F1'></div></div></div><div class='doors' style='grid-template-columns:repeat(6, var(--cell))'><span style='grid-column:3'>入口</span></div><div class='cols' style='grid-template-columns:repeat(6, var(--cell))'><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div></figure><p class='cap'>格子數字＝第幾步踩到。</p></div><div class='lv-side'><div class='answer'><span class='k'>答案</span><strong>最少 17 步 · 最短路線 2 條</strong><p class='route'>C1 D1 E1 E2 D2 D3 E3 E4 D4 D5 C5 B5 B6 B7 C7 D7 出口</p><p class='alt'>另一條開場改繞 <span class='coord'>E1 → F1 → F2 → E2</span>，之後相同。</p></div><ol class='points'><li><b>兩排箭錯開</b>：弓手甲第 4、8、12 步射第 3 排，弓手乙第 2、6、10 步射第 4 排。開場繞一小圈，第 7 步過 <span class='coord'>E3</span>、第 8 步過 <span class='coord'>E4</span>，兩排都剛好沒箭。</li><li>第 10 步踩上石僧軌道的 <span class='coord'>D5</span>。正上方的 <span class='coord'>D6</span> 第 11 步會被石獅掃，所以往西走。石僧從後面跟過來，但牠走進的永遠是你剛離開的那一格。</li><li>最後從 <span class='coord'>B6 → B7 → C7</span> 繞回來，第 16 步踩 <span class='coord'>D7</span>，避開石獅每 3 步一次的橫掃。</li></ol></div></div><aside class='notes'><p class='keys'>📌 Z 字過箭 ➔ D5 第 10 步 ➔ 石僧跟在後面 ➔ D7 第 16 步</p><p>🎙️ 兩把弓錯開兩步射，所以要先繞一小圈，讓自己第 7 步在第 3 排、第 8 步在第 4 排。第 10 步上到石僧的軌道，這時候往上會被石獅掃，只能往西。有趣的是石僧會一路跟在你後面，但牠每一步走進的都是你剛離開的格子，撞不到你。最後繞到 D7，第 17 步出口。</p></aside></section>
+<section class='slide level-slide' data-sec='史詩'><nav class='tabs' aria-hidden='true'><span>題目</span><span>玩法</span><span>普通</span><span>進階</span><span class='on'>史詩</span></nav><span class='pno'>7 / 8</span><header class='s-head'><p class='kicker'>史詩・題目</p><h2>回頭殿：最少幾步逃出？</h2></header><div class='lv-grid'><figure class='map' style='--cell:60px' aria-label='史詩關地圖'><div class='doors' style='grid-template-columns:repeat(7, var(--cell))'><span style='grid-column:6'>出口</span></div><div class='board-wrap'><div class='rows'><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div class='board' style='grid-template-columns:repeat(7, var(--cell))'><div class='c d hole' title='A7'></div><div class='c l' title='B7'></div><div class='c d' title='C7'></div><div class='c l' title='D7'><span class='tok guard'><b>衛</b><em>▼</em><i>甲</i></span></div><div class='c d' title='E7'></div><div class='c l' title='F7'></div><div class='c d' title='G7'></div><div class='c l hole' title='A6'></div><div class='c d' title='B6'></div><div class='c l' title='C6'><span class='rail h'></span></div><div class='c d' title='D6'><span class='rail h'></span></div><div class='c l' title='E6'><span class='rail h'></span></div><div class='c d' title='F6'><span class='rail h'></span></div><div class='c l' title='G6'><span class='rail h'></span><span class='tok monk'><b>僧</b><em>◀</em></span></div><div class='c d' title='A5'></div><div class='c l' title='B5'></div><div class='c d' title='C5'></div><div class='c l' title='D5'></div><div class='c d hole' title='E5'></div><div class='c l hole' title='F5'></div><div class='c d' title='G5'></div><div class='c l hole' title='A4'></div><div class='c d' title='B4'></div><div class='c l' title='C4'></div><div class='c d' title='D4'><span class='plate'>機</span></div><div class='c l' title='E4'><span class='tok archer'><b>弓</b><em>▼</em><i>乙</i></span></div><div class='c d' title='F4'><span class='tok lion'><b>獅</b><em>▲</em></span></div><div class='c l' title='G4'></div><div class='c d' title='A3'></div><div class='c l' title='B3'></div><div class='c d' title='C3'><span class='tok archer'><b>弓</b><em>▲</em><i>甲</i></span></div><div class='c l' title='D3'></div><div class='c d' title='E3'><span class='pillar up'>柱</span></div><div class='c l hole' title='F3'></div><div class='c d' title='G3'></div><div class='c l' title='A2'></div><div class='c d' title='B2'></div><div class='c l' title='C2'></div><div class='c d hole' title='D2'></div><div class='c l' title='E2'><span class='pillar up'>柱</span></div><div class='c d' title='F2'></div><div class='c l' title='G2'></div><div class='c d' title='A1'><span class='tok guard'><b>衛</b><em>◀</em><i>乙</i></span></div><div class='c l sight' title='B1'><span class='mark'>起</span></div><div class='c d sight' title='C1'></div><div class='c l sight' title='D1'></div><div class='c d' title='E1'><span class='tok eye'><b>眼</b><em>◀</em></span></div><div class='c l' title='F1'></div><div class='c d' title='G1'></div></div></div><div class='doors' style='grid-template-columns:repeat(7, var(--cell))'><span style='grid-column:2'>入口</span></div><div class='cols' style='grid-template-columns:repeat(7, var(--cell))'><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div></figure><div class='lv-side'><p class='chips'><span>7×7</span><span>7 座石像 · 5 種</span><span>影子</span><span>機關</span></p><p class='question'>出口在東北角，東半邊被兩根石柱封住，中央有一塊機關。最少幾步？</p><div><h3>開場狀態</h3><ul class='roster two'><li><span class='glyph monk'>僧</span><b>石僧</b>：軌道 <span class='coord'>C6–G6</span>，從 <span class='coord'>G6</span> 往西</li><li><span class='glyph eye'>眼</span><b>千里眼</b> <span class='coord'>E1</span>：面西，盯著 <span class='coord'>D1–B1</span></li><li><span class='glyph lion'>獅</span><b>石獅</b> <span class='coord'>F4</span>：面北，第 2 步橫掃</li><li><span class='glyph archer'>弓</span><b>弓手甲</b> <span class='coord'>C3</span>：面北，第 2 步放箭</li><li><span class='glyph archer'>弓</span><b>弓手乙</b> <span class='coord'>E4</span>：面南，第 4 步放箭</li><li><span class='glyph guard'>衛</span><b>刀衛甲</b> <span class='coord'>D7</span>：面南，下一動右轉</li><li><span class='glyph guard'>衛</span><b>刀衛乙</b> <span class='coord'>A1</span>：面西，下一動攻擊</li><li><span class='glyph shade'>影</span><b>影子</b>：跟著你，站在你上一步的格子</li><li><span class='glyph plate'>機</span><b>機關</b> <span class='coord'>D4</span>：石柱 <span class='coord'>E3</span>升、<span class='coord'>E2</span>升</li></ul></div><p class='legend'><span><i class='hole-i'></i>深淵</span><span>右上角箭頭＝面向</span><span><i class='rail-i'></i>石僧軌道</span><span><i class='sight-i'></i>千里眼視線</span><span>虛線框＝降下的石柱</span></p><div class='play-row'><a class='play' href='../../depths/export/古廟地宮迴廊.html#map-77BF1-xA4D2F3E5A6A7F5-pD4-uE3E2-mC6G6G6W-eE1W-lF4N1-aC3N2-aE4S0-gD7S1-gA1W0' target='_blank' rel='noopener'>在進階篇試玩頁打開這張地圖 ↗</a><p class='code'>地圖代碼 <span>77BF1-xA4D2F3E5A6A7F5-pD4-uE3E2-mC6G6G6W-eE1W-lF4N1-aC3N2-aE4S0-gD7S1-gA1W0</span></p></div></div></div><aside class='notes'><p class='keys'>📌 出口在東北 ➔ 兩根石柱 ➔ 中央機關</p><p>🎙️ 最後一題五種守衛都在。出口在右上角，可是東半邊被兩根石柱封住，只有中央的機關能把它們降下來。問題是：什麼時候去踩？</p></aside></section>
+<section class='slide level-slide' data-sec='史詩'><nav class='tabs' aria-hidden='true'><span>題目</span><span>玩法</span><span>普通</span><span>進階</span><span class='on'>史詩</span></nav><span class='pno'>8 / 8</span><header class='s-head'><p class='kicker'>史詩・解法</p><h2>機關第 6 步就踩得到，卻要拖到第 12 步：26 步出口</h2></header><div class='lv-grid'><div class='map-col'><figure class='map' style='--cell:60px' aria-label='史詩關地圖'><div class='doors' style='grid-template-columns:repeat(7, var(--cell))'><span style='grid-column:6'>出口</span></div><div class='board-wrap'><div class='rows'><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div class='board' style='grid-template-columns:repeat(7, var(--cell))'><div class='c d hole' title='A7'></div><div class='c l on' title='B7'><span class='n'>7</span></div><div class='c d on' title='C7'><span class='n'>8</span></div><div class='c l' title='D7'><span class='tok guard'><b>衛</b><em>▼</em><i>甲</i></span></div><div class='c d' title='E7'></div><div class='c l on' title='F7'><span class='n'>25</span></div><div class='c d on' title='G7'><span class='n'>24</span></div><div class='c l hole' title='A6'></div><div class='c d on' title='B6'><span class='n'>6</span></div><div class='c l on' title='C6'><span class='rail h'></span><span class='n'>9</span></div><div class='c d on' title='D6'><span class='rail h'></span><span class='n'>10</span></div><div class='c l' title='E6'><span class='rail h'></span></div><div class='c d' title='F6'><span class='rail h'></span></div><div class='c l on' title='G6'><span class='rail h'></span><span class='tok monk'><b>僧</b><em>◀</em></span><span class='n'>23</span></div><div class='c d' title='A5'></div><div class='c l on' title='B5'><span class='n'>5</span></div><div class='c d' title='C5'></div><div class='c l on' title='D5'><span class='n'>11</span></div><div class='c d hole' title='E5'></div><div class='c l hole' title='F5'></div><div class='c d on' title='G5'><span class='n'>22</span></div><div class='c l hole' title='A4'></div><div class='c d on' title='B4'><span class='n'>4</span></div><div class='c l' title='C4'></div><div class='c d on' title='D4'><span class='plate'>機</span><span class='n'>12</span></div><div class='c l' title='E4'><span class='tok archer'><b>弓</b><em>▼</em><i>乙</i></span></div><div class='c d' title='F4'><span class='tok lion'><b>獅</b><em>▲</em></span></div><div class='c l on' title='G4'><span class='n'>21</span></div><div class='c d' title='A3'></div><div class='c l on' title='B3'><span class='n'>3</span></div><div class='c d' title='C3'><span class='tok archer'><b>弓</b><em>▲</em><i>甲</i></span></div><div class='c l on' title='D3'><span class='n'>13</span></div><div class='c d on' title='E3'><span class='pillar'></span><span class='n'>14</span></div><div class='c l hole' title='F3'></div><div class='c d on' title='G3'><span class='n'>20</span></div><div class='c l' title='A2'></div><div class='c d on' title='B2'><span class='n'>2</span></div><div class='c l' title='C2'></div><div class='c d hole' title='D2'></div><div class='c l on' title='E2'><span class='pillar'></span><span class='n'>15</span></div><div class='c d on' title='F2'><span class='n'>16</span></div><div class='c l on' title='G2'><span class='n'>19</span></div><div class='c d' title='A1'><span class='tok guard'><b>衛</b><em>◀</em><i>乙</i></span></div><div class='c l sight on' title='B1'><span class='n'>1</span></div><div class='c d sight' title='C1'></div><div class='c l sight' title='D1'></div><div class='c d' title='E1'><span class='tok eye'><b>眼</b><em>◀</em></span></div><div class='c l on' title='F1'><span class='n'>17</span></div><div class='c d on' title='G1'><span class='n'>18</span></div></div></div><div class='doors' style='grid-template-columns:repeat(7, var(--cell))'><span style='grid-column:2'>入口</span></div><div class='cols' style='grid-template-columns:repeat(7, var(--cell))'><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div></figure><p class='cap'>格子數字＝第幾步踩到。第 12 步踩下 D4 的機關後，E2、E3 的石柱降下（虛線框）。</p></div><div class='lv-side'><div class='answer'><span class='k'>答案</span><strong>最少 26 步 · 最短路線 2 條</strong><p class='route'>B1 B2 B3 B4 B5 B6 B7 C7 C6 D6 D5 D4 D3 E3 E2 F2 F1 G1 G2 G3 G4 G5 G6 G7 F7 出口</p><p class='alt'>另一條在 <span class='coord'>B6</span> 改繞 <span class='coord'>C6 → C5 → B5 → B4 → C4</span>，一樣第 12 步踩機關。</p></div><ol class='points'><li>東半邊被 <span class='coord'>E2、E3</span> 兩根石柱擋住，要踩中央 <span class='coord'>D4</span> 的機關才會降下。窮舉確認：不踩機關無解。</li><li><b>太早踩反而慢</b>：第 6 步就能踩到機關，但那樣最快要 32 步。降下的 <span class='coord'>E2、E3</span> 正好在弓手乙的射線上，東側還有石獅掃 <span class='coord'>G5</span>、石僧守 <span class='coord'>G6</span>，時間對不上。</li><li>所以先往北拖：沿 B 欄走到 <span class='coord'>C7</span>，離出口只剩三格，中間卻隔著刀衛甲，只好回頭從 <span class='coord'>C6、D6</span> 下來，第 12 步踩機關。過了石柱再繞 <span class='coord'>F1、G1</span> 兩步，第 22 步過 <span class='coord'>G5</span>，第 26 步出口。</li></ol></div></div><aside class='notes'><p class='keys'>📌 不踩無解 ➔ 第 6 步踩要 32 步 ➔ 先往北拖到第 12 步 ➔ 第 26 步出口</p><p>🎙️ 機關一定要踩，而且第 6 步就踩得到。但太早踩，降下的石柱剛好在弓手的射線上，後面東側的石獅和石僧也都對不上時間，最快要 32 步。正解是先往北走，一路走到離出口只剩三格的地方，被刀衛甲擋住，然後回頭，第 12 步才踩機關。之後再繞兩步對準石獅，第 26 步出口。</p></aside></section>
+
+</div></div>
+<div class="note-panel" id="notePanel" aria-live="polite"></div>
+<div class="controls">
+  <button type="button" id="prev" aria-label="上一頁">‹ 上一頁</button>
+  <span class="count" id="count">1 / 1</span>
+  <button type="button" id="next" aria-label="下一頁">下一頁 ›</button>
+  <button type="button" id="notesBtn" aria-pressed="false">講稿</button>
+  <span class="hint">← → 翻頁 · N 講稿 · F 全螢幕</span>
+</div>
+</div>
+
+<script>
+(() => {
+  const deck = document.getElementById("deck");
+  const slides = [...document.querySelectorAll(".slide")];
+  const panel = document.getElementById("notePanel");
+  const btn = document.getElementById("notesBtn");
+  let cur = 0;
+  function fit() {
+    const ctr = deck.querySelector(".controls").offsetHeight + (deck.classList.contains("show-notes") ? panel.offsetHeight : 0);
+    const s = Math.min(window.innerWidth / 1280, (window.innerHeight - ctr - 8) / 720);
+    document.documentElement.style.setProperty("--scale", Math.max(0.2, s).toFixed(4));
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, j) => s.classList.toggle("active", j === cur));
+    document.getElementById("count").textContent = (cur + 1) + " / " + slides.length;
+    const n = slides[cur].querySelector(".notes");
+    panel.innerHTML = n ? n.innerHTML : "<p>這一頁沒有講稿。</p>";
+    if (history.replaceState) history.replaceState(null, "", "#p" + (cur + 1));
+    fit();
+  }
+  function toggleNotes() {
+    const on = deck.classList.toggle("show-notes");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    fit();
+  }
+  document.getElementById("prev").addEventListener("click", () => show(cur - 1));
+  document.getElementById("next").addEventListener("click", () => show(cur + 1));
+  btn.addEventListener("click", toggleNotes);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea")) return;
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "n" || e.key === "N") toggleNotes();
+    else if ((e.key === "f" || e.key === "F") && document.documentElement.requestFullscreen) {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+  window.addEventListener("resize", fit);
+  const m = /^#p(\d+)$/.exec(location.hash);
+  show(m ? +m[1] - 1 : 0);
+})();
+</script>
+</body>
+</html>

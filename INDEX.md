@@ -7,7 +7,7 @@
 
 | ID | 路徑 | 一句話 | 技術 | 狀態 | 關鍵字 |
 | --- | --- | --- | --- | --- | --- |
-| `temple` | [`temple/`](temple/) | 古廟逃脫：石像邏輯謎題系列 | HTML、Node、Python | stable | 古廟 謎題 邏輯 石像 解題 說明書 簡報 地圖工坊 三階試煉 普通 進階 史詩 |
+| `temple` | [`temple/`](temple/) | 古廟逃脫：石像邏輯謎題系列 | HTML、Node、Python | stable | 古廟 謎題 邏輯 石像 解題 說明書 簡報 地圖工坊 三階試煉 三階速解 普通 進階 史詩 |
 | `black-myth-wukong` | [`black-myth-wukong/`](black-myth-wukong/) | 黑神話：悟空 真結局與 Steam 全成就攻略爬取（每個網頁一份 Markdown，簡中附繁中版） | Python | stable | 黑神話 悟空 攻略 真結局 二郎神 成就 Steam 爬蟲 Markdown 簡繁轉換 |
 | `Arduino_class` | [`Arduino_class/`](Arduino_class/) | 嵌入式系統課作業，依週次分資料夾 | Arduino C++、Kotlin、Node | active | Arduino ESP32-S3 BLE 藍牙 LED 語音 Android App 簡報 作業 繳交 week11 CH10 |
 
@@ -18,7 +18,8 @@
 | hopscotch | [`temple/hopscotch/`](temple/hopscotch/) | 基礎篇：古廟跳格子陷阱（2 關；刀衛、石獅、弓手） | `index.html` | — |
 | depths | [`temple/depths/`](temple/depths/) | 進階篇：古廟地宮迴廊（3 層；石僧、千里眼、影子、機關）+ 地圖工坊 | `index.html` | — |
 | guide | [`temple/guide/`](temple/guide/) | 兩部合併的玩法與解法說明書（14 頁簡報分段） | `index.html` | depths（`build.js` 載入其 `engine.js`、`levels.js` 驗證答案） |
-| trials | [`temple/trials/`](temple/trials/) | 三階試煉：普通、進階、史詩各一關（最短路線不只一條）＋ 13 頁 HTML 簡報 | `export/古廟三階試煉-簡報.html` | depths（`build.js` 載入其 `engine.js` 驗證；試玩連結開其試玩頁） |
+| trials | [`temple/trials/`](temple/trials/) | 三階試煉：普通、進階、史詩各一關（16／31／60 步，最短路線不只一條）＋ 13 頁 HTML 簡報；簡報產生器 `src/deckgen.js` 與 quick 共用 | `export/古廟三階試煉-簡報.html` | depths（`deckgen.js` 載入其 `engine.js` 驗證；試玩連結開其試玩頁） |
+| quick | [`temple/quick/`](temple/quick/) | 三階速解：另一組普通、進階、史詩（9／17／26 步，給人現場推）＋ 8 頁精簡 HTML 簡報 | `export/古廟三階速解-簡報.html` | depths（規則引擎、試玩頁）、trials（`src/deckgen.js`） |
 
 ## temple — 我想做 X → 去哪裡
 
@@ -27,7 +28,7 @@
 | 改基礎篇規則／驗證關卡 | [`temple/hopscotch/src/solver.py`](temple/hopscotch/src/solver.py) | `python3 src/solver.py` |
 | 改基礎篇試玩頁 | [`temple/hopscotch/index.html`](temple/hopscotch/index.html)（手寫，無 build） | — |
 | 改基礎篇說明書文字 | [`temple/hopscotch/export/manual.md`](temple/hopscotch/export/manual.md)（圖在 `export/img/`） | 重產 PDF／Word |
-| 改進階篇規則引擎／求解器 | [`temple/depths/src/engine.js`](temple/depths/src/engine.js) | `node build.js`、`node src/solver.js`，再重跑 guide 與 trials 的 build |
+| 改進階篇規則引擎／求解器 | [`temple/depths/src/engine.js`](temple/depths/src/engine.js) | `node build.js`、`node src/solver.js`，再重跑 guide、trials、quick 的 build |
 | 改進階篇關卡地圖／提示／答案 | [`temple/depths/src/levels.js`](temple/depths/src/levels.js) | `node build.js`、`node src/solver.js`，再重跑 guide build |
 | 改進階篇頁面排版／工坊 UI | [`temple/depths/src/page.html`](temple/depths/src/page.html) | `node build.js` |
 | 驗證進階篇／解自訂地圖 | [`temple/depths/src/solver.js`](temple/depths/src/solver.js) | `node src/solver.js [-v｜地圖碼]` |
@@ -35,6 +36,9 @@
 | 改說明書的關卡資料／難度表 | [`temple/guide/build.js`](temple/guide/build.js) | `node build.js` |
 | 改三階試煉的關卡地圖／步數／解法要點 | [`temple/trials/src/levels.js`](temple/trials/src/levels.js) | `node build.js`（在 `trials/`） |
 | 改三階試煉簡報的版型或說明、玩法頁 | [`temple/trials/src/deck.html`](temple/trials/src/deck.html) | `node build.js` |
+| 改兩份簡報共用的產生器（地圖、驗證、總結圖） | [`temple/trials/src/deckgen.js`](temple/trials/src/deckgen.js) | trials 與 quick 各跑一次 `node build.js` |
+| 改三階速解的關卡地圖／步數上限／解法要點 | [`temple/quick/src/levels.js`](temple/quick/src/levels.js) | `node build.js`（在 `quick/`） |
+| 改三階速解簡報的版型或說明、玩法頁 | [`temple/quick/src/deck.html`](temple/quick/src/deck.html) | `node build.js`（在 `quick/`） |
 | 取得成品（單檔 HTML／PDF／Word） | 各部分的 `export/` | — |
 
 `index.html` 與 `export/` 內的 HTML 是 build 產物，不要手改（hopscotch 的 `index.html` 例外，它是手寫的）。

@@ -26,7 +26,8 @@ depends: [depths]
 | [`index.html`](index.html) | 同一份簡報的 Artifact 發佈版（沒有 `<html>`/`<head>`） |
 | [`src/levels.js`](src/levels.js) | 三關的地圖代碼、最少步數、畫在簡報上的路線、解法要點與講稿 |
 | [`src/deck.html`](src/deck.html) | 簡報版型、說明與玩法頁的文字、翻頁程式 |
-| [`build.js`](build.js) | 用 `../depths/src/engine.js` 重新窮舉每一關，再把地圖、開場狀態、守衛矩陣與難度圖填進 `src/deck.html` |
+| [`build.js`](build.js) | 呼叫 `src/deckgen.js`，指定本部分的關卡、版型與輸出檔名 |
+| [`src/deckgen.js`](src/deckgen.js) | 簡報產生器（和 [三階速解](../quick/) 共用）：用 `../depths/src/engine.js` 重新窮舉每一關，再把地圖、開場狀態、守衛矩陣與難度圖填進簡報版型 |
 
 ## 指令
 
@@ -43,5 +44,6 @@ node build.js   # 驗證三關並重新產生 index.html 與 export/
 ## 注意事項
 
 - 依賴 [depths](../depths/)：規則引擎和試玩頁都在那裡。改了 `depths/src/engine.js` 之後要重跑本部分的 `build.js`。
+- [三階速解](../quick/) 是另一組步數較少（10／20／30 步內）的關卡，共用本部分的 `src/deckgen.js`；改了它要兩邊都重跑 `build.js`。
 - 解法要點（`points`）裡的步數都是窮舉或模擬算出來的；改了地圖就要一起改文字。
 - 關卡是用隨機產生加爬山搜尋找出來的（條件：步數落在各難度的目標區間、每座守衛都有作用、最短路線不超過幾條），搜尋程式沒有放進 repo。
