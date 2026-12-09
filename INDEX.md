@@ -10,6 +10,7 @@
 | `temple` | [`temple/`](temple/) | 古廟逃脫：石像邏輯謎題系列 | HTML、Node、Python | stable | 古廟 謎題 邏輯 石像 解題 說明書 簡報 地圖工坊 三階試煉 三階速解 普通 進階 史詩 |
 | `black-myth-wukong` | [`black-myth-wukong/`](black-myth-wukong/) | 黑神話：悟空 真結局與 Steam 全成就攻略爬取（每個網頁一份 Markdown，簡中附繁中版） | Python | stable | 黑神話 悟空 攻略 真結局 二郎神 成就 Steam 爬蟲 Markdown 簡繁轉換 |
 | `Arduino_class` | [`Arduino_class/`](Arduino_class/) | 嵌入式系統課作業，依週次分資料夾 | Arduino C++、Kotlin、Node | active | Arduino ESP32-S3 BLE 藍牙 LED 語音 Android App 簡報 作業 繳交 week11 CH10 |
+| `DataMining` | [`DataMining/`](DataMining/) | 資料探勘課作業；期末專題用 FP-Tree、Suffix Tree 查詢交易資料 | Python | active | 資料探勘 期末專題 FP-Tree FP-Growth 頻繁項目集 關聯規則 min_supp min_conf Suffix Tree 後綴樹 McCreight t2.txt 逐行說明 |
 
 ## temple — 部分
 
@@ -94,6 +95,29 @@
 | 重做繳交檔 | [`Arduino_class/week11/繳交_第3組/`](Arduino_class/week11/繳交_第3組/) | 複製新的 `3.pptx`，重新打包 `3.zip`、`.rar` |
 
 `BT_CH10_PPT/export/` 和 `繳交_第3組/` 是產出物，不要手改。
+
+## DataMining — 部分
+
+細節見 [`DataMining/期末專題/README.md`](DataMining/期末專題/README.md)。兩題二選一，都讀 `期末專題/t2.txt`。
+
+| 部分 | 路徑 | 內容 | 入口 | 依賴 |
+| --- | --- | --- | --- | --- |
+| 期末專題/fp-tree | [`DataMining/期末專題/fp-tree/`](DataMining/期末專題/fp-tree/) | A 題：輸入 min_supp／min_conf，找頻繁項目集與關聯規則（核心改寫自 pyfpgrowth 並修正 4 個問題） | `src/main.py` | `期末專題/t2.txt` |
+| 期末專題/pure-logic | [`DataMining/期末專題/pure-logic/`](DataMining/期末專題/pure-logic/) | 兩題的純邏輯版：只留演算法與最簡註解（獨立重寫，不含介面、防呆、聲明） | `fp_growth.py`、`suffix_tree.py` | — |
+| 期末專題/suffix-tree | [`DataMining/期末專題/suffix-tree/`](DataMining/期末專題/suffix-tree/) | B 題：輸入商品序列，找出現的交易編號與區段（核心節錄自 suffix-trees） | `src/main.py` | `期末專題/t2.txt` |
+
+## DataMining — 我想做 X → 去哪裡
+
+| 任務 | 檔案 | 之後要做 |
+| --- | --- | --- |
+| 看題目要求、資料特徵 | [`DataMining/期末專題/README.md`](DataMining/期末專題/README.md) | — |
+| 改 FP-Growth 演算法 | [`DataMining/期末專題/fp-tree/src/fp_growth.py`](DataMining/期末專題/fp-tree/src/fp_growth.py) | `python verify.py`（在 `fp-tree/src/`），再同步改 `fp-tree/逐行說明.md` 的行號 |
+| 改 A 題的輸入、輸出格式 | [`DataMining/期末專題/fp-tree/src/main.py`](DataMining/期末專題/fp-tree/src/main.py) | 同上 |
+| 改後綴樹演算法 | [`DataMining/期末專題/suffix-tree/src/stree.py`](DataMining/期末專題/suffix-tree/src/stree.py) | `python verify.py`（在 `suffix-tree/src/`），再同步改 `suffix-tree/逐行說明.md` 的行號 |
+| 改 B 題的輸入、輸出格式 | [`DataMining/期末專題/suffix-tree/src/main.py`](DataMining/期末專題/suffix-tree/src/main.py) | 同上 |
+| 看參考來源、原版改了哪裡 | [`fp-tree/參考來源與修改說明.md`](DataMining/期末專題/fp-tree/參考來源與修改說明.md)、[`suffix-tree/參考來源與修改說明.md`](DataMining/期末專題/suffix-tree/參考來源與修改說明.md) | 改了核心程式就要同步更新 |
+| 只看演算法本身（精簡程式） | [`DataMining/期末專題/pure-logic/`](DataMining/期末專題/pure-logic/) | 改了要和正式版重新比對結果 |
+| 看程式逐行解釋 | [`fp-tree/逐行說明.md`](DataMining/期末專題/fp-tree/逐行說明.md)、[`suffix-tree/逐行說明.md`](DataMining/期末專題/suffix-tree/逐行說明.md) | — |
 
 ## 狀態值
 
