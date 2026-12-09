@@ -7,7 +7,7 @@
 | [`BT/`](BT/) | 課堂的 BLE UART 起始範例 | `BT.ino` | — |
 | [`BT_CH10/`](BT_CH10/) | 作業韌體：LED 接 GPIO 13，指撥開關接 GPIO 4/5/6/7/15 | `BT_CH10.ino` | 以 `BT/BT.ino` 為基礎擴充 |
 | [`BT_CH10_App/`](BT_CH10_App/) | Android App（Kotlin + Compose）：掃描連線、按鈕、語音、學號播報 | [`README.md`](BT_CH10_App/README.md) | BT_CH10（UUID、`a`/`b` 指令、`1`～`5` 編號和學號表要一致） |
-| [`BT_CH10_PPT/`](BT_CH10_PPT/) | 第 3 組報告簡報（9 頁，pptxgenjs 產生） | [`README.md`](BT_CH10_PPT/README.md)、`export/3.pptx` | BT_CH10、BT_CH10_App（內容、截圖、學號） |
+| [`BT_CH10_PPT/`](BT_CH10_PPT/) | 第 3 組報告簡報（7 頁，pptxgenjs 產生） | [`README.md`](BT_CH10_PPT/README.md)、`export/3.pptx` | BT_CH10、BT_CH10_App（內容、截圖、學號） |
 | [`繳交_第3組/`](繳交_第3組/) | 要上傳的檔案：`3.pptx`（簡報）、`3.zip`（韌體、App 原始碼、APK、說明） | — | BT_CH10_PPT、BT_CH10、BT_CH10_App 的複本 |
 | `繳交_第3組.rar` | 上面資料夾的壓縮包 | — | 繳交_第3組 |
 | [`CH10_實作計畫.md`](CH10_實作計畫.md) | 把教材的 HC-06 方案改成 BLE 的原始計畫 | — | — |

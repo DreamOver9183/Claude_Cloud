@@ -1,12 +1,12 @@
 # BT_CH10_PPT：第 3 組藍牙作業簡報
 
-作業「手機透過語音與開關控制 LED 開與關」的報告簡報，共 9 頁，16:9。內容依 `presentation-skills` 的方法整理：每頁標題直接寫結論，每頁都附講者備忘稿。
+作業「手機透過語音與開關控制 LED 開與關」的報告簡報，共 7 頁，16:9，每頁都附講者備忘稿。
 
 | 檔案 | 說明 |
 | :-- | :-- |
 | `export/3.pptx` | 繳交用簡報，檔名是組別數字。由 build 產生，不要手動修改 |
 | `src/build_deck.js` | 產生簡報的程式（pptxgenjs），內容、配色、學號都在這裡改 |
-| `src/assets/` | YouTube 縮圖、App 截圖 |
+| `src/assets/` | YouTube 縮圖、App 截圖、實物照片 `hardware.jpg`、手繪電路圖 `circuit_hand.png` |
 
 相關成品：韌體 [`../BT_CH10/BT_CH10.ino`](../BT_CH10/BT_CH10.ino)、App [`../BT_CH10_App/`](../BT_CH10_App/)。
 
@@ -22,14 +22,12 @@ npm run build
 ## 頁面
 
 1. 封面：組別和 5 個學號，姓名欄留空，請自行填寫
-2. 為什麼自己寫 App：課堂範例用 HC-06，ESP32-S3 只支援 BLE
-3. 系統架構：兩條 BLE 通道（RX 收 a/b，TX 送 1～5）
-4. 通訊協定：a/b 與編號、學號對照表
-5. 硬體接線：LED 接 GPIO 13，指撥開關接 GPIO 4/5/6/7/15，BOOT 鍵可替代開關
+2. 裝置溝通：兩條 BLE 通道（RX 收 a/b，TX 送 1～5）
+3. 指令：a/b 與編號、學號對照表
+4. 線路圖：手繪版，GPIO 13 → 1 kΩ → LED；GPIO 4/5/6/7/15 接指撥開關
+5. 實作：實物照片，標示開發板、指撥開關、電阻、LED
 6. App 畫面
-7. 實作影片：嵌入 YouTube 線上影片，另附連結和 QR code
-8. 遇到的三個問題與解法
-9. 驗收結果與心得
+7. Demo：嵌入 YouTube 線上影片，另附連結和 QR code
 
 ## 影片注意事項
 

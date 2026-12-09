@@ -80,6 +80,13 @@ async function main() {
     objects: [...footer(C.muted), titlePh(C.deep)],
     slideNumber: { x: 12.2, y: 7.0, w: 0.5, h: 0.3, fontSize: 10, color: C.muted, fontFace: FONT, align: "right" },
   });
+  // 同 CONTENT，但沒有標題版面配置區（「裝置溝通」頁用自訂位置的文字方塊當標題）
+  pres.defineSlideMaster({
+    title: "CONTENT_PLAIN",
+    background: { color: C.white },
+    objects: footer(C.muted),
+    slideNumber: { x: 12.2, y: 7.0, w: 0.5, h: 0.3, fontSize: 10, color: C.muted, fontFace: FONT, align: "right" },
+  });
   pres.defineSlideMaster({
     title: "DARK",
     background: { color: C.deep },
@@ -88,21 +95,13 @@ async function main() {
   });
 
   const ic = {
-    link: await icon(Md.MdBluetoothConnected, C.ink),
-    touch: await icon(Md.MdTouchApp, C.ink),
-    voiceOut: await icon(Md.MdRecordVoiceOver, C.ink),
-    mic: await icon(Md.MdMic, C.ink),
     phone: await icon(Md.MdSmartphone, C.white),
     chip: await icon(Md.MdMemory, C.white),
     bt: await icon(Md.MdBluetooth, C.teal),
     bulb: await icon(Md.MdLightbulb, C.ink),
     toggle: await icon(Md.MdToggleOn, C.ink),
     boot: await icon(Md.MdRadioButtonChecked, C.ink),
-    btOff: await icon(Md.MdBluetoothDisabled, C.white),
-    sync: await icon(Md.MdSyncProblem, C.white),
-    hearing: await icon(Md.MdHearing, C.white),
     check: await icon(Md.MdCheckCircle, C.amber),
-    arrowDown: await icon(Md.MdArrowDownward, C.amber),
   };
   // 琥珀圓底＋深色圖示（全份簡報的視覺母題：LED 光點）
   const dot = (s, x, y, d, data, altText = "") => {
@@ -118,14 +117,12 @@ async function main() {
   pres.addSection({ title: "開場" });
   {
     const s = pres.addSlide({ masterName: "COVER", sectionTitle: "開場" });
-    s.addText("嵌入式系統 Week 11｜CH10 藍牙", t({ x: 0.8, y: 0.9, w: 7, h: 0.4, fontSize: 16, color: C.amber, bold: true, margin: 0 }));
-    s.addText("手機用語音與按鈕\n控制 LED", t({ x: 0.8, y: 1.55, w: 7.2, h: 2.3, fontSize: 48, bold: true, color: C.onDark, margin: 0, valign: "top", lineSpacingMultiple: 1.1 }));
-    s.addText("ESP32-S3 BLE × 自製 Android App", t({ x: 0.8, y: 4.0, w: 7.2, h: 0.5, fontSize: 22, color: C.onDarkMuted, margin: 0 }));
-    s.addShape(pres.shapes.OVAL, { x: 0.8, y: 4.95, w: 0.32, h: 0.32, fill: { color: C.amber }, line: { color: C.amber } });
-    s.addText(`第 ${GROUP} 組`, t({ x: 1.3, y: 4.8, w: 3, h: 0.6, fontSize: 28, bold: true, color: C.amber, margin: 0, valign: "middle" }));
+    s.addText("嵌入式系統 Week 11｜CH10 藍牙", t({ x: 0.95, y: 2.088, w: 7, h: 0.4, fontSize: 16, color: C.amber, bold: true, margin: 0 }));
+    s.addText("手機用語音與按鈕\n控制 LED", t({ x: 0.95, y: 3.2, w: 7.2, h: 2.3, fontSize: 54, bold: true, color: C.onDark, margin: 0, valign: "top", lineSpacingMultiple: 1.1 }));
 
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 8.5, y: 1.2, w: 4.1, h: 5.0, rectRadius: 0.15, fill: { color: C.deepCard }, line: { color: C.deepCard } });
     s.addText("組員", t({ x: 8.9, y: 1.5, w: 3.3, h: 0.45, fontSize: 18, bold: true, color: C.amber, margin: 0 }));
+    s.addText(`第 ${GROUP} 組`, t({ x: 11.1, y: 1.473, w: 3, h: 0.6, fontSize: 28, bold: true, color: C.amber, margin: 0, valign: "middle" }));
     MEMBERS.forEach((id, i) => {
       const y = 2.2 + i * 0.75;
       s.addText(id, t({ x: 8.9, y, w: 1.8, h: 0.5, fontSize: 18, bold: true, color: C.onDark, margin: 0, valign: "middle" }));
@@ -140,67 +137,11 @@ async function main() {
     );
   }
 
-  // ───────── 2. SCQA：為什麼自己寫 App ─────────
-  {
-    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "開場" });
-    s.addText("ESP32-S3 只有 BLE，所以我們自己寫 App", { placeholder: "title" });
-
-    s.addText("作業要求：手機控制 LED", t({ x: 0.6, y: 1.5, w: 5.8, h: 0.45, fontSize: 18, bold: true, color: C.teal, margin: 0 }));
-    const reqs = [
-      [ic.link, "連線", "從清單挑裝置，連上板子"],
-      [ic.touch, "按鈕", "點一下，LED 開／關"],
-      [ic.voiceOut, "學號", "撥開關，手機唸出學號"],
-      [ic.mic, "語音", "說「開」「關」控制 LED"],
-    ];
-    reqs.forEach(([data, k, v], i) => {
-      const y = 2.15 + i * 1.1;
-      dot(s, 0.6, y, 0.75, data, k);
-      s.addText(
-        [
-          { text: k, options: { bold: true, fontSize: 20, color: C.ink, breakLine: true } },
-          { text: v, options: { fontSize: 15, color: C.muted } },
-        ],
-        t({ x: 1.6, y: y - 0.08, w: 4.8, h: 0.92, margin: 0, valign: "middle" })
-      );
-    });
-
-    // 右：範例 vs 本組
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.0, y: 1.5, w: 5.7, h: 1.85, rectRadius: 0.12, fill: { color: C.card }, line: { color: C.line } });
-    s.addText(
-      [
-        { text: "課堂範例", options: { bold: true, fontSize: 16, color: C.muted, breakLine: true } },
-        { text: "Arduino Uno ＋ HC-06", options: { bold: true, fontSize: 22, color: C.ink, breakLine: true } },
-        { text: "傳統藍牙 SPP ＋ App Inventor", options: { fontSize: 15, color: C.muted } },
-      ],
-      t({ x: 7.35, y: 1.6, w: 5.1, h: 1.65, margin: 0, valign: "middle" })
-    );
-    s.addImage({ data: ic.arrowDown, x: 7.35, y: 3.5, w: 0.55, h: 0.55, altText: "向下箭頭" });
-    s.addText(
-      [{ text: "ESP32-S3 不支援傳統藍牙", options: { bold: true, color: C.red } }],
-      t({ x: 8.0, y: 3.5, w: 4.6, h: 0.55, fontSize: 16, margin: 0, valign: "middle" })
-    );
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.0, y: 4.2, w: 5.7, h: 2.0, rectRadius: 0.12, fill: { color: C.deep }, line: { color: C.deep } });
-    s.addText(
-      [
-        { text: "本組做法", options: { bold: true, fontSize: 16, color: C.amber, breakLine: true } },
-        { text: "ESP32-S3 內建 BLE", options: { bold: true, fontSize: 22, color: C.onDark, breakLine: true } },
-        { text: "Nordic UART Service ＋ 自寫 Kotlin App", options: { fontSize: 15, color: C.onDarkMuted } },
-      ],
-      t({ x: 7.35, y: 4.3, w: 5.1, h: 1.8, margin: 0, valign: "middle" })
-    );
-    s.addNotes(
-      "📌 關鍵字便利貼：四個要求 ➔ 範例是 HC-06 ➔ ESP32-S3 只有 BLE ➔ 自己寫 App\n\n" +
-        "🎙️ 講稿：\n先講作業要做什麼：連線、按鈕開關燈、撥開關唸學號、語音開關燈，一共四件事。（手指左邊）\n" +
-        "課堂範例用的是 Uno 加 HC-06，走傳統藍牙，手機端用 App Inventor。可是我們手上的 ESP32-S3 只支援 BLE，HC-06 那套直接用不了——這是我們一開始卡住的地方。\n" +
-        "所以我們改走 BLE 的 Nordic UART Service，手機端乾脆自己寫一支 Kotlin App。後面幾頁就是這個做法的細節。"
-    );
-  }
-
-  // ───────── 3. 系統架構 ─────────
+  // ───────── 2. 系統架構 ─────────
   pres.addSection({ title: "系統設計" });
   {
-    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "系統設計" });
-    s.addText("手機和板子只靠兩條 BLE 通道溝通", { placeholder: "title" });
+    const s = pres.addSlide({ masterName: "CONTENT_PLAIN", sectionTitle: "系統設計" });
+    s.addText("裝置溝通", t({ x: 0.6, y: 0.466, w: 1.885, h: 0.606, fontSize: 30, bold: true, color: C.deep }));
 
     const node = (x, iconData, name, sub, chips) => {
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.7, w: 3.4, h: 4.3, rectRadius: 0.15, fill: { color: C.deep }, line: { color: C.deep } });
@@ -224,12 +165,10 @@ async function main() {
     const x1 = 4.2, x2 = 9.13;
     s.addText("手機寫入 RX：a ／ b", t({ x: x1, y: 2.05, w: x2 - x1, h: 0.45, fontSize: 18, bold: true, color: C.ink, align: "center", margin: 0 }));
     s.addShape(pres.shapes.LINE, { x: x1 + 0.15, y: 2.6, w: x2 - x1 - 0.3, h: 0, line: { color: C.teal, width: 3, endArrowType: "triangle" } });
-    s.addImage({ data: ic.bt, x: (x1 + x2) / 2 - 0.3, y: 3.15, w: 0.6, h: 0.6, altText: "藍牙圖示" });
-    s.addText("Nordic UART Service", t({ x: x1, y: 3.75, w: x2 - x1, h: 0.4, fontSize: 14, color: C.teal, align: "center", margin: 0 }));
+    s.addImage({ data: ic.bt, x: (x1 + x2) / 2 - 0.3, y: 3.25, w: 0.6, h: 0.6, altText: "藍牙圖示" });
     s.addShape(pres.shapes.LINE, { x: x1 + 0.15, y: 4.75, w: x2 - x1 - 0.3, h: 0, line: { color: C.amber, width: 3, beginArrowType: "triangle" } });
     s.addText("板子 Notify TX：1～5", t({ x: x1, y: 4.9, w: x2 - x1, h: 0.45, fontSize: 18, bold: true, color: C.ink, align: "center", margin: 0 }));
 
-    s.addText("裝置名稱 ESP32-S3-BLE-54｜Service UUID 6E400001-B5A3-F393-E0A9-E50E24DCCA9E", t({ x: 0.6, y: 6.3, w: 12.1, h: 0.35, fontSize: 12, color: C.muted, align: "center", margin: 0 }));
     s.addNotes(
       "📌 關鍵字便利貼：App ➔ 兩條通道（下行 a/b、上行 1～5）➔ ESP32-S3\n\n" +
         "🎙️ 講稿：\n整個系統只有兩個角色：左邊手機 App、右邊 ESP32-S3，中間只靠兩條 BLE 通道。\n" +
@@ -238,10 +177,10 @@ async function main() {
     );
   }
 
-  // ───────── 4. 通訊協定 ─────────
+  // ───────── 3. 通訊協定 ─────────
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "系統設計" });
-    s.addText("1 個字元就是 1 個指令", { placeholder: "title" });
+    s.addText("指令", { placeholder: "title" });
 
     s.addText("手機 → 板子", t({ x: 0.6, y: 1.5, w: 4.6, h: 0.45, fontSize: 18, bold: true, color: C.teal, margin: 0 }));
     [["a", "LED 開", C.green], ["b", "LED 關", C.red]].forEach(([k, v, col], i) => {
@@ -272,36 +211,78 @@ async function main() {
     );
   }
 
-  // ───────── 5. 硬體接線 ─────────
+  // ───────── 4. 硬體電路圖 ─────────
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "系統設計" });
-    s.addText("1 顆 LED、5 個指撥開關，全部接在 ESP32-S3", { placeholder: "title" });
+    s.addText("線路圖", { placeholder: "title" });
 
-    const photo = await sharp(path.join(ASSETS, "yt_thumb.jpg")).extract({ left: 360, top: 300, width: 720, height: 420 }).jpeg({ quality: 90 }).toBuffer();
-    s.addImage({ data: imgData(photo, "image/jpeg"), x: 0.6, y: 1.6, w: 6.4, h: 3.733, altText: "ESP32-S3 麵包板接線照片：指撥開關、LED 與手機 App" });
-    s.addText("實際接線（影片截圖）：左下紅色為指撥開關，右下為 LED", t({ x: 0.6, y: 5.45, w: 6.4, h: 0.35, fontSize: 12, color: C.muted, margin: 0 }));
+    // 手繪電路圖，依原圖長寬比置中放在左側
+    const drawing = path.join(ASSETS, "circuit_hand.png");
+    const meta = await sharp(drawing).metadata();
+    const cW = 8.3, cH = cW * (meta.height / meta.width);
+    s.addImage({ path: drawing, x: 0.6, y: 1.55 + (4.9 - cH) / 2, w: cW, h: cH, altText: "手繪電路圖：GPIO 13 經 1 kΩ 電阻接 LED 到 GND；GPIO 4、5、6、7、15 各經一路開關 SW1～5 接到 GND" });
 
     const items = [
-      [ic.bulb, "輸出｜LED", "GPIO 13 → 220 Ω → LED → GND"],
-      [ic.toggle, "輸入｜指撥開關", "GPIO 4、5、6、7、15 → 開關 → GND\n內部上拉，50 ms 去彈跳"],
-      [ic.boot, "備援｜BOOT 鍵", "沒接開關也能測：每按一次依序送 1→5"],
+      [ic.bulb, "輸出｜LED", "GPIO 13 送高電位\n就點亮"],
+      [ic.toggle, "輸入｜指撥開關", "內部上拉，撥 ON＝LOW\n50 ms 去彈跳"],
+      [ic.boot, "BOOT 鍵", "板載按鍵（GPIO 0）\n每按一次依序送 1→5"],
     ];
     items.forEach(([data, k, v], i) => {
-      const y = 1.7 + i * 1.6;
-      dot(s, 7.5, y, 0.75, data, k);
+      const y = 1.75 + i * 1.6;
+      dot(s, 9.15, y, 0.6, data, k);
       s.addText(
         [
-          { text: k, options: { bold: true, fontSize: 19, color: C.ink, breakLine: true } },
-          { text: v, options: { fontSize: 15, color: C.muted } },
+          { text: k, options: { bold: true, fontSize: 17, color: C.ink, breakLine: true } },
+          { text: v, options: { fontSize: 13, color: C.muted } },
         ],
-        t({ x: 8.45, y: y - 0.1, w: 4.3, h: 1.3, margin: 0, valign: "top", paraSpaceAfter: 2 })
+        t({ x: 9.9, y: y - 0.1, w: 2.95, h: 1.25, margin: 0, valign: "top", paraSpaceAfter: 2 })
       );
     });
     s.addNotes(
-      "📌 關鍵字便利貼：LED 一顆 ➔ 開關五個共地 ➔ BOOT 鍵備援\n\n" +
-        "🎙️ 講稿：\n硬體很簡單，分成輸出、輸入兩組。輸出是一顆 LED，接 GPIO 13，串一顆限流電阻到地。\n" +
-        "輸入是五個指撥開關，一端接 GPIO 4、5、6、7、15，另一端全部接地，程式開內部上拉，所以撥到 ON 就是 LOW，再加 50 毫秒去彈跳。\n" +
-        "（補充）腳位有刻意避開 ESP32-S3 的開機腳跟 USB 腳。另外沒接開關的時候，按板子上的 BOOT 鍵也能輪流送 1 到 5，方便測試。"
+      "📌 關鍵字便利貼：LED 一路輸出 ➔ 開關五路輸入 ➔ 全部共地 ➔ BOOT 鍵備援\n\n" +
+        "🎙️ 講稿：\n先看電路圖，分成輸出和輸入。（指右下那一路）輸出是 GPIO 13，串一顆 1 kΩ 限流電阻接 LED，再回到地。\n" +
+        "（指左邊五路）輸入是五個指撥開關，一端接 GPIO 4、5、6、7、15，另一端全部接到同一個地。程式開內部上拉，所以不用外接電阻，撥到 ON 就讀到 LOW，再加 50 毫秒去彈跳。\n" +
+        "（補充）腳位有刻意避開 ESP32-S3 的開機腳跟 USB 腳。沒接開關的時候，按板子上的 BOOT 鍵也能輪流送 1 到 5。"
+    );
+  }
+
+  // ───────── 5. 實物照片 ─────────
+  {
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "系統設計" });
+    s.addText("實作", { placeholder: "title" });
+
+    // 裁掉鍵盤、滑鼠等背景；sharp 重新編碼時不保留照片的 EXIF 資訊
+    const CROP = { left: 758, top: 614, width: 2765, height: 2048 };
+    const photo = await sharp(path.join(ASSETS, "hardware.jpg")).extract(CROP).resize({ width: 1800 }).jpeg({ quality: 88 }).toBuffer();
+    const pX = 0.6, pY = 1.45, pH = 5.3, pW = pH * (CROP.width / CROP.height);
+    s.addImage({ data: imgData(photo, "image/jpeg"), x: pX, y: pY, w: pW, h: pH, altText: "實物照片：ESP32-S3 插在端子擴充板上，左下是紅色指撥開關，右側是電阻和綠色 LED" });
+
+    // 標號位置：照片內的相對座標（0～1）
+    const marks = [
+      [0.5, 0.57, "ESP32-S3 開發板"],
+      [0.055, 0.73, "指撥開關"],
+      [0.69, 0.33, "限流電阻", "1 kΩ"],
+      [0.775, 0.555, "綠色 LED"],
+    ];
+    const lx = pX + pW + 0.45;
+    marks.forEach(([fx, fy, k, v], i) => {
+      const d = 0.46;
+      s.addShape(pres.shapes.OVAL, { x: pX + fx * pW - d / 2, y: pY + fy * pH - d / 2, w: d, h: d, fill: { color: C.amber }, line: { color: C.ink, width: 1.5 } });
+      s.addText(String(i + 1), t({ x: pX + fx * pW - d / 2, y: pY + fy * pH - d / 2, w: d, h: d, fontSize: 16, bold: true, color: C.ink, align: "center", valign: "middle", margin: 0 }));
+      const y = 1.75 + i * 1.25;
+      numDot(s, lx, y + 0.14, 0.54, i + 1);
+      s.addText(
+        [
+          { text: k, options: { bold: true, fontSize: 19, color: C.ink, breakLine: Boolean(v) } },
+          ...(v ? [{ text: v, options: { fontSize: 14, color: C.muted } }] : []),
+        ],
+        t({ x: lx + 0.75, y, w: W - 0.5 - (lx + 0.75), h: 0.82, margin: 0, valign: "middle" })
+      );
+    });
+    s.addNotes(
+      "📌 關鍵字便利貼：開發板 ➔ 指撥開關 ➔ 電阻 ➔ LED\n\n" +
+        "🎙️ 講稿：\n這是我們實際接好的板子，照編號看。一號是 ESP32-S3，插在端子擴充板上。二號是左下紅色的指撥開關，一共八位，我們用其中五位。\n" +
+        "（指右邊）三號跟四號就是剛剛電路圖右下那一路：一顆 1 kΩ 的電阻，加上綠色 LED。"
     );
   }
 
@@ -309,7 +290,7 @@ async function main() {
   pres.addSection({ title: "成果展示" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "成果展示" });
-    s.addText("一個畫面完成連線、開關燈、聽學號", { placeholder: "title" });
+    s.addText("APP畫面", { placeholder: "title" });
 
     const ph = await roundPhone(path.join(ASSETS, "app_dark_led_on.png"));
     const pH = 5.25, pW = pH * (ph.w / ph.h), pX = 1.4, pY = 1.45;
@@ -335,14 +316,6 @@ async function main() {
         t({ x: 5.35, y: cy - 0.45, w: 7.35, h: 0.9, margin: 0, valign: "middle" })
       );
     });
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 4.6, y: 5.35, w: 8.1, h: 0.9, rectRadius: 0.12, fill: { color: C.card }, line: { color: C.line } });
-    s.addText(
-      [
-        { text: "輕量：", options: { bold: true, color: C.teal } },
-        { text: "單一畫面、無第三方套件；支援深色／淺色模式，Android 12 以上可用", options: { color: C.ink } },
-      ],
-      t({ x: 4.85, y: 5.35, w: 7.7, h: 0.9, fontSize: 15, margin: 0, valign: "middle" })
-    );
     s.addNotes(
       "📌 關鍵字便利貼：一個畫面 ➔ 狀態 ➔ 大圓鈕 ➔ 語音 ➔ 學號\n\n" +
         "🎙️ 講稿：\nApp 只有一個畫面，由上往下就是操作順序。最上面的膠囊顯示連線狀態，綠色代表連上了。\n" +
@@ -359,7 +332,6 @@ async function main() {
     const cover = await sharp(path.join(ASSETS, "yt_thumb.jpg")).png().toBuffer();
     const vX = 0.6, vY = 1.45, vW = 8.4, vH = 4.725;
     s.addMedia({ type: "online", link: VIDEO_EMBED, x: vX, y: vY, w: vW, h: vH, cover: "data:" + imgData(cover) });
-    s.addText("點影片播放（需網路，PowerPoint 2016 以上）；無法播放時請掃右側 QR code", t({ x: vX, y: vY + vH + 0.12, w: vW, h: 0.35, fontSize: 12, color: C.onDarkMuted, margin: 0 }));
 
     const qr = await QRCode.toBuffer(VIDEO_SHORT, { margin: 1, width: 600, color: { dark: "#1F2A30", light: "#FFFFFF" } });
     const qX = 9.6, qS = 2.4;
@@ -377,81 +349,6 @@ async function main() {
         "🎙️ 講稿：\n接下來直接看影片，順序跟作業要求一樣。（點影片播放）\n" +
         "先從清單選 ESP32-S3 連線；接著點圓鈕開燈關燈；再撥指撥開關，手機會唸出學號；最後對手機說「開」「關」控制 LED。\n" +
         "（若現場沒有網路：改掃右邊 QR code，或直接點連結開 YouTube）"
-    );
-  }
-
-  // ───────── 8. 問題與解法 ─────────
-  pres.addSection({ title: "結語" });
-  {
-    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "結語" });
-    s.addText("卡關的三件事，都已找到解法", { placeholder: "title" });
-    const cards = [
-      [ic.btOff, "傳統藍牙用不了", "ESP32-S3 不支援 HC-06 用的 SPP", "改走 BLE Nordic UART，自寫 Kotlin App"],
-      [ic.sync, "nRF 搶走連線", "板子一次只接一支手機，nRF Connect 會自動重連", "測試前先在 nRF 斷開；掃不到時 App 會提示"],
-      [ic.hearing, "「開關」聽不懂", "一句話同時有「開」和「關」", "只看第一個辨識結果；兩字都有就不送指令"],
-    ];
-    const cw = 3.85, gap = 0.3;
-    cards.forEach(([data, head, prob, fix], i) => {
-      const x = 0.6 + i * (cw + gap);
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.6, w: cw, h: 4.9, rectRadius: 0.15, fill: { color: C.card }, line: { color: C.line } });
-      s.addShape(pres.shapes.OVAL, { x: x + 0.35, y: 1.9, w: 0.8, h: 0.8, fill: { color: C.deep }, line: { color: C.deep } });
-      s.addImage({ data, x: x + 0.53, y: 2.08, w: 0.44, h: 0.44, altText: head });
-      s.addText(head, t({ x: x + 0.35, y: 2.85, w: cw - 0.7, h: 0.55, fontSize: 21, bold: true, color: C.ink, margin: 0, valign: "middle" }));
-      s.addText(
-        [
-          { text: "問題", options: { bold: true, color: C.muted, fontSize: 14, breakLine: true } },
-          { text: prob, options: { color: C.ink, fontSize: 15 } },
-        ],
-        t({ x: x + 0.35, y: 3.5, w: cw - 0.7, h: 1.2, margin: 0, valign: "top" })
-      );
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.2, y: 4.8, w: cw - 0.4, h: 1.5, rectRadius: 0.1, fill: { color: C.white }, line: { color: C.teal, width: 1 } });
-      s.addText(
-        [
-          { text: "解法", options: { bold: true, color: C.teal, fontSize: 14, breakLine: true } },
-          { text: fix, options: { color: C.ink, fontSize: 15, bold: true } },
-        ],
-        t({ x: x + 0.4, y: 4.85, w: cw - 0.8, h: 1.4, margin: 0, valign: "middle" })
-      );
-    });
-    s.addNotes(
-      "📌 關鍵字便利貼：藍牙規格 ➔ 連線被搶 ➔ 語意歧義\n\n" +
-        "🎙️ 講稿：\n做的過程中卡過三個地方，第一個就是開場講的，傳統藍牙用不了，所以改 BLE。\n" +
-        "（重點，多講）第二個最常遇到：我們先用 nRF Connect 測韌體，結果 nRF 會自動重連，把板子佔住，App 就掃不到。後來規定測 App 前一定先在 nRF 斷開，App 掃不到時也會提醒這件事。\n" +
-        "第三個是語音：「開關」這個詞同時有開跟關，我們的規則是只看辨識的第一個結果，兩個字都有就不動作，寧可不動也不要誤動。"
-    );
-  }
-
-  // ───────── 9. 結果與心得 ─────────
-  {
-    const s = pres.addSlide({ masterName: "DARK", sectionTitle: "結語" });
-    s.addText("15 項實機驗收全部通過", { placeholder: "title" });
-    s.addText("15 / 15", t({ x: 0.6, y: 1.7, w: 5.4, h: 1.7, fontSize: 88, bold: true, color: C.amber, margin: 0, valign: "middle" }));
-    s.addText("實機驗收項目通過（Zenfone 10）", t({ x: 0.6, y: 3.45, w: 5.6, h: 0.45, fontSize: 18, color: C.onDark, margin: 0 }));
-    s.addText("建置・權限・掃描・連線・開關燈\n學號播報・語音・斷線重連・板子重開", t({ x: 0.6, y: 4.05, w: 5.6, h: 0.9, fontSize: 14, color: C.onDarkMuted, margin: 0, valign: "top", lineSpacingMultiple: 1.3 }));
-
-    s.addText("心得", t({ x: 6.8, y: 1.7, w: 5.9, h: 0.45, fontSize: 18, bold: true, color: C.amber, margin: 0 }));
-    const lessons = [
-      ["先定協定", "a／b、1～5 先定好，App 和韌體可以分開測"],
-      ["一次一個連線", "BLE 板子只接一支手機，測試工具要記得斷開"],
-      ["寧可不動", "語音遇到模稜兩可的句子，不送指令比誤開好"],
-    ];
-    lessons.forEach(([k, v], i) => {
-      const y = 2.35 + i * 1.2;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 6.8, y, w: 5.9, h: 1.0, rectRadius: 0.1, fill: { color: C.deepCard }, line: { color: C.deepCard } });
-      s.addText(
-        [
-          { text: k, options: { bold: true, fontSize: 18, color: C.onDark, breakLine: true } },
-          { text: v, options: { fontSize: 14, color: C.onDarkMuted } },
-        ],
-        t({ x: 7.1, y, w: 5.4, h: 1.0, margin: 0, valign: "middle" })
-      );
-    });
-    s.addText("謝謝聆聽｜Q & A", t({ x: 0.6, y: 5.85, w: 5.4, h: 0.5, fontSize: 20, bold: true, color: C.onDark, margin: 0 }));
-    s.addNotes(
-      "📌 關鍵字便利貼：15 項全過 ➔ 先定協定 ➔ 一次一個連線 ➔ 寧可不動\n\n" +
-        "🎙️ 講稿：\n最後，我們在 Zenfone 10 上跑了 15 項驗收，從建置、權限、連線、開關燈、學號播報到斷線重連、板子重開，全部通過。\n" +
-        "三個心得：第一，先把協定定好，兩邊可以分開做；第二，BLE 一次只能一個連線，這個坑大家一定會遇到；第三，語音控制要想清楚聽不懂時怎麼辦。\n" +
-        "以上是第 3 組的報告，謝謝大家，有問題歡迎提問。"
     );
   }
 
