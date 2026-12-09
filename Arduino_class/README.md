@@ -14,6 +14,7 @@ depends: []
 | 週次 | 路徑 | 內容 |
 | --- | --- | --- |
 | Week 11 | [`week11/`](week11/) | CH10 藍牙：手機用語音與按鈕控制 ESP32-S3 的 LED（BLE 韌體、Android App、報告簡報、第 3 組繳交檔） |
+| Week 12 | [`week12/`](week12/) | ESP32 Wi-Fi 配網：開 AP 提供設定網頁，Wi-Fi 帳密存在 Preferences，不寫死在程式裡（`f01.ino`、簡報、示範影片、`作業說明.txt`） |
 
 ## 注意事項
 
