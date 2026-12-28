@@ -5,7 +5,7 @@
 // pptxgenjs 不支援群組與動畫，所以寫檔後再用 JSZip 補上：群組（地圖、提示卡、每段路線）、按一下出現的淡入動畫、主題色。
 // 用法：npm install（第一次），然後
 //   node build_pptx.js           完整版：三關，12 頁
-//   node build_pptx.js --talk    上台版：新手教學、正式關卡、感謝頁、隱藏關卡，每關一頁題目、一頁解答，共 9 頁（關卡讀 src/talk.js）
+//   node build_pptx.js --talk    上台版：新手教學、正式關卡、感謝頁、隱藏關卡，每關一頁題目、一頁解答，共 10 頁（關卡讀 src/talk.js）
 const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
@@ -15,7 +15,7 @@ const { verify, rosterRows, GLYPH } = require("../trials/src/deckgen.js");
 const TALK = process.argv.includes("--talk");
 const R = require("../depths/src/rules.js"); // 上台版的說明文字和網頁遊戲共用
 const QRCode = require("qrcode");
-let thanks = null;
+const qr = []; // 要放 QR code 的位置，圖片在 finish() 補上
 const LEVELS = require(TALK ? "./src/talk.js" : "./src/levels.js");
 const OUT = path.join(__dirname, "export", TALK ? "古廟逃脫-上台簡報.pptx" : "古廟三階速解-簡報.pptx");
 const FONT = "Microsoft JhengHei"; // Windows 內建，教室電腦也有
@@ -48,7 +48,15 @@ pres.defineSlideMaster({ title: "封面", background: { color: C.background1 }, 
   ph("lede", "body", { x: 0.5, y: 3.5, w: 6.5, h: 0.6, fontSize: 22, color: C.text1 }),
 ] });
 pres.defineSlideMaster({ title: "標題與內容", background: { color: C.background1 }, slideNumber: Object.assign({}, pageNo), objects: [kicker, title] });
-if (TALK) pres.defineSlideMaster({ title: "解答", background: { color: C.background1 }, slideNumber: Object.assign({}, pageNo), objects: [title] }); // 只有關名，沒有小標
+// 上台版的版面照使用者手動排的版本（2026-12-29）；標題用思源宋體，電腦要有裝這個字型
+const SERIF = "Noto Serif HK Black";
+if (TALK) {
+  const bg = { color: C.background1 }, num = () => Object.assign({}, pageNo), big = (x, y, w, h) => ph("title", "title", { x, y, w, h, fontSize: 88, bold: true, fontFace: SERIF, color: C.text1 });
+  pres.defineSlideMaster({ title: "上台封面", background: bg, objects: [big(0.932, 1.97, 5.101, 1.78)] });
+  pres.defineSlideMaster({ title: "只有圖", background: bg, objects: [] });
+  pres.defineSlideMaster({ title: "宋體標題", background: bg, slideNumber: num(), objects: [ph("title", "title", { x: 0.5, y: 0.66, w: 12.33, h: 0.6, fontSize: 28, bold: true, fontFace: SERIF, color: C.text1, valign: "middle" })] });
+  pres.defineSlideMaster({ title: "感謝", background: bg, objects: [big(1.533, 2.25, 6.8, 2.0), ph("lede", "body", { x: 1.533, y: 3.807, w: 6.5, h: 0.6, fontSize: 22, color: C.text1 })] });
+}
 
 /* ---------- 文字處理 ---------- */
 const plain = (h) => h.replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "").replace(/[ \t]*\n[ \t]*/g, "\n").trim();
@@ -309,12 +317,19 @@ function legend(s, x, y) {
   s.addShape(SH.ellipse, { x: x + 1.32, y: y + 0.12, w: 0.12, h: 0.12, fill: { color: ARROW }, objectName: g + "圓點" });
   txt(s, "開始前已做完的動作", x + 1.61, y, 2.6, 0.36, { fontSize: 16, objectName: g + "說明 2" });
 }
+// 三種守衛的題目頁：地圖和圖例畫好後，整組放大到這個位置（吋：x, y, w, h）
+const PLACE = {
+  formal: { 地圖: [0.668, 1.308, 5.16, 4.955], 圖例: [0.894, 6.408, 4.21, 0.36] },
+  hidden: { 地圖: [0.48, 1.5, 5.161, 4.957], 圖例: [0.746, 6.48, 4.21, 0.36] },
+};
+const place = {}; // 頁碼 → PLACE 的一項
 // 題目頁：左邊地圖，右邊每種守衛一句話加一張圖
 function puzzlePage(s, lv, L, F) {
   const kinds = kindsOf(L), one = kinds.length === 1, z = one ? 1.0 : 0.66;
-  const box = { x: 0.76, y: TOP + 0.3, s: z, w: L.W * z, h: L.H * z }, x = box.x + Math.max(box.w, 3.96) + 0.55, w = RIGHT - x;
+  const box = { x: 0.76, y: TOP + 0.3, s: z, w: L.W * z, h: L.H * z }, x = one ? 6.31 : 6.504, w = RIGHT - x;
   drawMap(s, lv, F, box, { badges: false, dots: true });
   legend(s, box.x, box.y + box.h + 0.62);
+  if (PLACE[lv.id]) place[page] = PLACE[lv.id];
   const top = TOP - 0.05, gap = 0.12, h = one ? 3.0 : (5.3 - gap * (kinds.length - 1)) / kinds.length;
   kinds.forEach((k, i) => {
     const g = CARDS[k].name + "|", y = top + i * (h + gap);
@@ -324,27 +339,28 @@ function puzzlePage(s, lv, L, F) {
       txt(s, MOVES[k].say, x + 1.6, y + 0.25, w - 1.8, 0.5, { fontSize: 24, objectName: g + "說明" });
       guardPics(s, g, k, x, y + 0.85, w, h - 0.95, 0.95);
     } else {
-      txt(s, CARDS[k].name, x + 0.3, y + 0.24, 2.6, 0.42, { fontSize: 22, bold: true, objectName: g + "名稱" });
-      txt(s, MOVES[k].say.replace("，", "\n"), x + 0.3, y + 0.72, 2.7, 0.8, { fontSize: 20, valign: "top", objectName: g + "說明" });
-      guardPics(s, g, k, x + 2.9, y, w - 3.0, h, k === "guard" ? 0.6 : 0.68);
+      txt(s, CARDS[k].name, x + 0.16, y + 0.2, 2.6, 0.42, { fontSize: 22, bold: true, objectName: g + "名稱" });
+      txt(s, MOVES[k].say.replace("，", "\n"), x + 0.16, y + 0.71, 2.7, 0.8, { fontSize: 20, valign: "top", objectName: g + "說明" });
+      guardPics(s, g, k, 8.17, y, 4.56, h, k === "guard" ? 0.6 : 0.68);
     }
   });
 }
-// 解答頁：左上關名和「最少 N 步」，其餘空間放大路線圖；過程和讀圖方式都在講稿。回傳要寫進講稿的讀圖說明
+// 解答頁：只放官方解的路線圖和「最少 N 步」，過程在講稿。
+// 一條路線：左上綠卡、右側大地圖；多條：並排，下方橫條加讀圖說明
 function solutionPage(s, lv, L, F, paths) {
-  const many = paths.length > 1, col = [C.accent1, C.accent4, C.accent3];
-  s.addText("最少 " + lv.best + " 步", { shape: SH.roundRect, rectRadius: 0.017, x: 0.5, y: 1.45, w: 3.7, h: 1.1, margin: 10, align: "center", valign: "middle", fontSize: 48, bold: true, color: C.background1, fill: { color: C.accent1 }, lang: "zh-TW", objectName: "答案" });
-  const gap = 0.4, z = many ? (RIGHT - 0.6 - (paths.length - 1) * gap) / (paths.length * L.W) : Math.min(1.369, 5.476 / L.H), w = L.W * z, h = L.H * z, grow = many ? 1.1 : z > 1 ? 1.44 : 1.2;
-  paths.forEach((p, i) => { // 一條：放在右側、上下撐滿；多條：在綠卡下方並排，用顏色區分
-    const g = "官方解" + (many ? " " + (i + 1) : ""), b = many ? { x: 0.55 + i * (w + gap), y: 3.2, s: z, w, h } : { x: 8.734 - w / 2, y: 1.243, s: z, w, h };
+  const row = paths.length > 1, col = [C.accent1, C.accent4, C.accent3];
+  const z = row ? 0.6 : Math.min(1.369, 5.476 / L.H), w = L.W * z, h = L.H * z, grow = row ? 1 : z > 1 ? 1.44 : 1.2;
+  paths.forEach((p, i) => {
+    const g = "官方解" + (row ? " " + (i + 1) : ""), b = { x: row ? 0.67 + i * (w + 0.6) : 8.734 - w / 2, y: row ? TOP + 0.45 : 1.243, s: z, w, h };
     drawMap(s, lv, F, b, { badges: false, bare: true, group: g, pad: 0.05 * grow });
     drawRoute(s, g + "|", L, b, p.split(" "), col[i], grow);
+    if (row) txt(s, "解 " + (i + 1), b.x, b.y + b.h + 0.08, b.w, 0.34, { align: "center", fontSize: 16, bold: true, color: col[i], objectName: g + "|名稱" });
   });
-  for (const p of paths) {
-    const a = p.split(" "), k = a.find((c, i) => a.indexOf(c) !== i);
-    if (k) { const [m, n] = [a.indexOf(k) + 1, a.lastIndexOf(k) + 1]; return "\n讀圖：圓圈裡有兩個數字，例如 " + m + "·" + n + "，表示第 " + m + " 步和第 " + n + " 步都在這一格。"; }
-  }
-  return "";
+  const c = row ? { x: 0.62, y: 5.53, w: 12.21, h: 0.85 } : { x: 0.5, y: 1.45, w: 3.7, h: 1.1 };
+  s.addText("最少 " + lv.best + " 步", Object.assign({ shape: SH.roundRect, rectRadius: row ? 0.05 : 0.017, margin: 10, align: "center", valign: "middle", fontSize: row ? 30 : 48, bold: true, color: C.background1, fill: { color: C.accent1 }, lang: "zh-TW", objectName: "答案" }, c));
+  if (!row) return;
+  const a = paths.map((p) => p.split(" ")).find((q) => q.some((k, i) => q.indexOf(k) !== i)), k = a && a.find((q, i) => a.indexOf(q) !== i), ab = a && [a.indexOf(k) + 1, a.lastIndexOf(k) + 1];
+  txt(s, "圓圈裡的數字＝第幾步" + (a ? "；" + ab.join("·") + "＝第 " + ab.join("、") + " 步都在這格" : ""), c.x, c.y + c.h + 0.06, c.w, 0.36, { align: "center", fontSize: 14, objectName: "讀圖" });
 }
 // 備忘稿的開場狀態，同樣不寫第幾步出手
 const FACE = { N: "北（上）", E: "東（右）", S: "南（下）", W: "西（左）" };
@@ -368,14 +384,15 @@ function slide(masterName, sec, kick, ttl) {
   page += 1;
   const s = pres.addSlide({ masterName, sectionTitle: sec });
   if (kick) s.addText(kick, { placeholder: "kicker", lang: "zh-TW" });
-  s.addText(ttl, { placeholder: "title", lang: "zh-TW" });
+  if (ttl) s.addText(ttl, { placeholder: "title", lang: "zh-TW" });
   return s;
 }
 
 pres.addSection({ title: "題目與玩法" });
 if (TALK) { // 1 封面：放正式關卡的地圖
-  const s = slide("封面", "題目與玩法", "古廟逃脫 · 現場解題", "最少幾步\n逃出古廟？");
-  s.addText("你走一步，守衛就動一次。", { placeholder: "lede", lang: "zh-TW" });
+  const s = slide("上台封面", "題目與玩法", null, "古廟逃脫");
+  s.addShape(SH.rect, { x: 1.1, y: 3.31, w: 4.778, h: 0.05, fill: { color: C.text2 }, objectName: "分隔線" });
+  ["姓名", "學號"].forEach((t, i) => txt(s, t, 1.1 + i * 2.4, 3.416, 2.388, 0.572, { align: "center", fontSize: 28, bold: true, color: "000000", objectName: t })); // 只留欄位名稱：repo 是公開的，不要填真實資料
   const z = 0.9, { lv, F } = all[1];
   drawMap(s, lv, F, { x: RIGHT - F.L.W * z - 0.05, y: 1.3, s: z, w: F.L.W * z, h: F.L.H * z }, { badges: false });
   s.addNotes("📌 先暖身 ➔ 再正式解題 ➔ 沒人解開再說明\n\n🎙️ 今天請大家幫我逃出古廟：從入口走到出口，最少要幾步？我先用一題簡單的帶大家暖身，再換正式關卡讓大家解。真的沒人解開，就由我來說明怎麼想。\n\n📝 感謝頁之後還有一個隱藏關卡，時間夠再往下按。");
@@ -394,8 +411,13 @@ if (TALK) { // 1 封面：放正式關卡的地圖
   s.addNotes(htmlNotes(h) + "\n\n📝 " + pick(h, /<p class="lede">(.*?)<\/p>/, "lede"));
 }
 const ruleHtml = section("玩法");
-if (TALK) { // 2 玩法：四張圖，文字和網頁遊戲共用 rules.js
-  const s = slide("標題與內容", "題目與玩法", "玩法", "每一步都一樣：你先走，守衛再動");
+if (TALK && R.PLAY_URL) { // 2 QR code：開場就讓同學掃
+  const s = slide("只有圖", "題目與玩法"), b = { x: 3.748, y: 0.878, w: 5.449, h: 5.745 };
+  s.addShape(SH.rect, Object.assign({ fill: { color: "FFFFFF" }, objectName: "QR code 底" }, b));
+  qr.push([s, b]);
+}
+if (TALK) { // 3 規則：四張圖；文字比網頁遊戲短的寫在 SAY，其餘讀 rules.js
+  const s = slide("宋體標題", "題目與玩法", null, "規則"), SAY = { move: "每步一格\n不能停在原地", act: "紅格=攻擊位置" };
   const gap = 0.24, w = (RIGHT - 0.5 - 3 * gap) / 4, h = 5.2, z = 0.8, by = TOP + 0.62;
   const P = {
     move: { n: "1", col: YOU, pic: [["", "", ""], ["", "you", ""], ["", "", ""]] },
@@ -416,7 +438,7 @@ if (TALK) { // 2 玩法：四張圖，文字和網頁遊戲共用 rules.js
       txt(s, "入口", bx + z, by + 3 * z + 0.02, z, 0.28, { align: "center", fontSize: 14, bold: true, color: MUTED, objectName: g + "入口" });
     }
     s.addText(p.n, { shape: SH.ellipse, x: x + w / 2 - 0.24, y: TOP + 3.34, w: 0.48, h: 0.48, margin: 0, align: "center", valign: "middle", fontSize: 18, bold: true, color: "FFFFFF", fill: { color: p.col }, objectName: g + "順序" });
-    txt(s, r.say.replace("，", "\n").replace("各算", "\n各算"), x + 0.1, TOP + 3.88, w - 0.2, 0.76, { align: "center", valign: "top", fontSize: 21, bold: true, objectName: g + "說明" });
+    txt(s, SAY[r.id] || r.say.replace("各算", "\n各算"), x + 0.1, TOP + 3.88, w - 0.2, 0.76, { align: "center", valign: "top", fontSize: 21, bold: true, objectName: g + "說明" });
     if (r.more) txt(s, r.more, x + 0.05, TOP + 4.72, w - 0.1, 0.34, { align: "center", fontSize: 14, color: MUTED, objectName: g + "補充" });
   });
   s.addNotes("📌 你先走 ➔ 守衛再動 ➔ 紅格就失敗 ➔ 步數怎麼算\n\n🎙️ 每一步的順序都一樣。第一，你先走一格，上下左右都可以，但不能停在原地，已經走過的格子還能再回去。第二，守衛跟著做一個動作。做完之後，如果你站的格子被打到，就失敗。黑色的深淵和守衛站的格子不能踩。最後是步數：踏進起點算第 1 步，走出出口也算 1 步。\n\n📝 圖上畫的是弓手射箭那一刻。箭會飛過深淵，碰到別的守衛才會停。走出出口那一步不會被打。");
@@ -477,7 +499,7 @@ for (const { lv, F } of all.filter((x) => x.lv.route)) {
   const kick = (t) => lv.tier + "・" + t;
 
   { // 題目：開場狀態直接標在地圖上，右邊只放登場守衛的小圖
-    const s = slide("標題與內容", sec, kick("題目"), lv.name + "：最少幾步逃出？");
+    const s = TALK ? slide("宋體標題", sec, null, { tutorial: "練習題", formal: "基礎題" }[lv.id] + ": " + lv.name) : slide("標題與內容", sec, kick("題目"), lv.name + "：最少幾步逃出？");
     if (TALK) puzzlePage(s, lv, L, F);
     else {
       drawMap(s, lv, F, box);
@@ -532,13 +554,13 @@ for (const { lv, F } of all.filter((x) => x.lv.route)) {
     s.addNotes(levelNotes(lv, lv.notes.h, lv.notes.hs, lv.hints.map((h, i) => (i + 1) + ". " + h.k + "：" + plain(h.t)).join("\n")));
   }
   if (TALK) { // 解答：只放官方解
-    const s = slide("解答", sec, null, lv.name);
+    const s = slide("宋體標題", sec, null, lv.name);
     if (V.routes) {
       const paths = E.solve(L, { maxPaths: 50 }).paths.map((p) => p.join(" ")).sort().join("|");
       if (V.routes.length !== lv.count || V.routes.map((r) => r.path).sort().join("|") !== paths) throw new Error(lv.name + " 的 visual.routes 和窮舉出的最短路線不同");
     }
-    const read = solutionPage(s, lv, L, F, V.routes ? V.routes.map((r) => r.path) : [lv.route]);
-    s.addNotes(levelNotes(lv, lv.notes.a, lv.notes.as, lv.points.map((p, i) => (i + 1) + ". " + plain(p)).join("\n") + (V.routes ? "\n" + V.routes.map((r, i) => "・" + ["左圖（綠）", "中圖（紫）", "右圖（棕）"][i] + "：" + r.path).join("\n") : "") + read));
+    solutionPage(s, lv, L, F, V.routes ? V.routes.map((r) => r.path) : [lv.route]);
+    s.addNotes(levelNotes(lv, lv.notes.a, lv.notes.as, lv.points.map((p, i) => (i + 1) + ". " + plain(p)).join("\n") + (V.routes ? "\n" + V.routes.map((r, i) => "・解 " + (i + 1) + "：" + r.path).join("\n") : "")));
   } else { // 解法：短句、路線、時間軸上的「你」一起逐步出現，最後才出現答案
     const s = slide("標題與內容", sec, kick("解法"), lv.name + "：怎麼想到的？");
     const stages = lv.stages.map((t) => Object.assign({}, t));
@@ -588,20 +610,19 @@ for (const { lv, F } of all.filter((x) => x.lv.route)) {
 if (TALK) {
   pres.addSection({ title: "感謝" });
   { // 感謝頁
-    const s = slide("封面", "感謝", "古廟逃脫 · 現場解題", "謝謝大家");
+    const s = slide("感謝", "感謝", null, "謝謝大家");
     s.addText("歡迎提問", { placeholder: "lede", lang: "zh-TW" });
     if (R.PLAY_URL) { // QR code 在 finish() 補上（產生圖片要等）
-      thanks = s;
-      s.addShape(SH.roundRect, { rectRadius: 0.05, x: 8.0, y: 1.1, w: 4.6, h: 5.3, fill: { color: "FFFFFF" }, objectName: "QR code 底" });
-      txt(s, "掃描玩遊戲", 8.0, 1.25, 4.6, 0.5, { align: "center", fontSize: 24, bold: true, color: "1E2421", objectName: "QR code 標題" });
-      txt(s, R.PLAY_URL.replace("https://", "").replace(/\/$/, ""), 8.0, 5.75, 4.6, 0.45, { align: "center", fontSize: 16, color: "1E2421", objectName: "遊戲網址" });
+      s.addShape(SH.roundRect, { rectRadius: 0.05, x: 8.0, y: 1.55, w: 4.6, h: 4.85, fill: { color: "FFFFFF" }, objectName: "QR code 底" });
+      txt(s, "掃描玩遊戲", 8.0, 1.65, 4.6, 0.5, { align: "center", fontSize: 24, bold: true, color: "1E2421", objectName: "QR code 標題" });
+      qr.push([s, { x: 8.4, y: 2.15, w: 3.8, h: 3.8 }]);
     } else mini(s, "插圖|", 8.0, 1.35, 1.2, [["", "you", "", ""], ["guard:S", "", "", "lion:W"], ["", "", "", ""], ["", "archer:N", "", ""]]);
     s.addNotes("📌 感謝 ➔ 提問 ➔ 有時間再玩隱藏關卡\n\n🎙️ 我的報告到這裡，謝謝大家。有問題都可以問我。" + (R.PLAY_URL ? "想自己玩的話，可以掃這個 QR code，手機就能玩。" : "") + "\n\n📝 下一頁是隱藏關卡。時間不夠就停在這一頁；時間夠，再按一下。");
   }
   for (const { lv, F } of all.filter((x) => !x.lv.route)) { // 隱藏關卡：沒有預設路徑，解答頁只示範其中一種走法
     const L = F.L, sec = lv.tier + "・" + lv.name;
     pres.addSection({ title: sec });
-    const s = slide("標題與內容", sec, lv.tier + "・題目", lv.name + "：你能走出去嗎？");
+    const s = slide("宋體標題", sec, null, "隱藏題: " + lv.name);
     puzzlePage(s, lv, L, F);
     // 對答案用：每一步哪些格子會被打
     const hit = [];
@@ -609,16 +630,16 @@ if (TALK) {
     if (L.P !== 24) throw new Error(lv.name + " 的週期不是 24 步，備忘稿的對照表要改");
     s.addNotes("📌 " + lv.notes.q.join(" ➔ ") + "\n\n🎙️ " + lv.notes.qs + "\n\n📝 開場狀態：\n" + openings(L) + "\n\n🔒 對答案用（不要投影或唸出來）：沒有預設走法，已用程式確認走得出去：最少 " + lv.best + " 步，光是最短的走法就有 " + lv.count + " 條。\n\n檢查同學的走法：逐步對照下表，那一步站的格子沒有被打到，就算安全（守衛站的格子不能踩；第 25 步起從頭循環）。\n" + hit.join("\n") + "\n\n地圖代碼（可貼進試玩頁工坊）：" + lv.code);
     { // 解答
-      const s = slide("解答", sec, null, lv.name), path = samplePath(lv, L);
+      const s = slide("宋體標題", sec, null, lv.name), path = samplePath(lv, L);
       if (path !== lv.sample) throw new Error(lv.name + " 的 sample 和示範走法不同，應為：" + path);
-      const read = solutionPage(s, lv, L, F, [path]);
-      s.addNotes("📌 " + lv.notes.a.join(" ➔ ") + "\n\n🎙️ " + lv.notes.as + "\n\n📝 官方解：" + path + read);
+      solutionPage(s, lv, L, F, [path]);
+      s.addNotes("📌 " + lv.notes.a.join(" ➔ ") + "\n\n🎙️ " + lv.notes.as + "\n\n📝 官方解：" + path + "\n讀圖：圓圈裡有兩個數字，例如 9·11，表示第 9 步和第 11 步都在這一格。");
     }
   }
 }
 
 /* ---------- 寫檔後補上：主題、群組、動畫 ---------- */
-function groupShapes(xml) {
+function groupShapes(xml, to = {}) { // to：群組名稱 → 放大後的位置（吋）
   const ids = {}, members = {};
   const sps = [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map((m) => m[0]);
   for (const sp of sps) {
@@ -634,7 +655,8 @@ function groupShapes(xml) {
       x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h);
     }
     ids[name] = next++;
-    const box = '<a:off x="' + x0 + '" y="' + y0 + '"/><a:ext cx="' + (x1 - x0) + '" cy="' + (y1 - y0) + '"/><a:chOff x="' + x0 + '" y="' + y0 + '"/><a:chExt cx="' + (x1 - x0) + '" cy="' + (y1 - y0) + '"/>';
+    const [ox, oy, ow, oh] = to[name] ? to[name].map((v) => Math.round(v * 914400)) : [x0, y0, x1 - x0, y1 - y0];
+    const box = '<a:off x="' + ox + '" y="' + oy + '"/><a:ext cx="' + ow + '" cy="' + oh + '"/><a:chOff x="' + x0 + '" y="' + y0 + '"/><a:chExt cx="' + (x1 - x0) + '" cy="' + (y1 - y0) + '"/>';
     const g = '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="' + ids[name] + '" name="' + name + '"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm>' + box + "</a:xfrm></p:grpSpPr>" +
       list.map((sp) => sp.replace('name="' + name + "|", 'name="')).join("") + "</p:grpSp>";
     xml = xml.replace(list[0], () => "@@GROUP@@");
@@ -664,7 +686,7 @@ function timing(clicks, ids) {
 }
 
 async function finish() {
-  if (thanks) thanks.addImage({ data: await QRCode.toDataURL(R.PLAY_URL, { width: 900, margin: 2, errorCorrectionLevel: "M" }), x: 8.4, y: 1.85, w: 3.8, h: 3.8, altText: "QR code：" + R.PLAY_URL, objectName: "QR code" });
+  for (const [s, b] of qr) s.addImage(Object.assign({ data: await QRCode.toDataURL(R.PLAY_URL, { width: 900, margin: 2, errorCorrectionLevel: "M" }), altText: "QR code：" + R.PLAY_URL, objectName: "QR code" }, b));
   const zip = await JSZip.loadAsync(await pres.write({ outputType: "nodebuffer" }));
   for (const name of Object.keys(zip.files).filter((f) => /^ppt\/theme\/theme\d+\.xml$/.test(f))) {
     let t = await zip.file(name).async("string");
@@ -676,10 +698,10 @@ async function finish() {
     const name = "ppt/slides/slide" + i + ".xml";
     // pptxgenjs 在同一段的每個 run 前都重寫一次 <a:pPr>，只有段首那個合法
     const src = (await zip.file(name).async("string")).replace(/<\/a:r>\s*<a:pPr(?:[^>]*\/>|[^>]*>[\s\S]*?<\/a:pPr>)(?=\s*<a:r>)/g, "</a:r>");
-    let { xml, ids } = groupShapes(src);
+    let { xml, ids } = groupShapes(src, place[i]);
     // 版面配置區都被寫成 Text 0，換成看得懂的名稱（選取窗格與螢幕閱讀器會用到）
     xml = xml.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph\s+idx="(\d+)"[\s\S]*?<\/p:sp>/g, (sp, idx) => {
-      const label = /<p:ph\b[^>]*type="title"/.test(sp) ? "標題" : { 100: "章節", 101: "標題", 102: "說明" }[idx];
+      const label = /<p:ph\b[^>]*type="title"/.test(sp) ? "標題" : { 100: "章節", 101: "說明", 102: "說明" }[idx];
       return label ? sp.replace(/(<p:cNvPr id="\d+" name=")[^"]*"/, "$1" + label + '"') : sp;
     });
     if (anim[i]) xml = xml.replace("</p:clrMapOvr>", "</p:clrMapOvr>" + timing(anim[i], ids));
