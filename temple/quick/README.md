@@ -29,12 +29,12 @@ depends: [depths, trials]
 | 檔案 | 內容 |
 | --- | --- |
 | [`export/古廟三階速解-簡報.html`](export/古廟三階速解-簡報.html) | 可直接用瀏覽器打開、放映或列印的單一檔案（操作見下方「現場放映」；列印時一頁一張投影片，內容全部顯示） |
-| [`export/古廟逃脫-上台簡報.pptx`](export/古廟逃脫-上台簡報.pptx) | **12/30 上台用**：9 頁 PowerPoint，每關一頁題目、一頁解答，題目頁只給地圖、守衛的攻擊範圍與動作循環、開場從哪個動作開始，不給提示，也不列第幾步出手。新手教學（一種守衛、一條最短路線，11 步）→ 正式關卡（三種守衛、三條最短路線，13 步）→ 感謝頁 → 隱藏關卡（三種守衛各兩座，不設預設路徑，最少 19 步） |
+| [`export/古廟逃脫-上台簡報.pptx`](export/古廟逃脫-上台簡報.pptx) | **12/30 上台用**：9 頁 PowerPoint，每關一頁題目、一頁解答，題目頁只給地圖、守衛動作的連環圖（綠色箭頭指第 1 步的動作）與圖例，不給提示，也不列第幾步出手；解答頁用連環圖對照「會被打到的走法」和「躲得過的走法」，最後才出現完整路線與步數。新手教學（一種守衛、一條最短路線，11 步）→ 正式關卡（三種守衛、三條最短路線，13 步）→ 感謝頁 → 隱藏關卡（三種守衛各兩座，不設預設路徑，最少 19 步） |
 | [`export/古廟三階速解-簡報.pptx`](export/古廟三階速解-簡報.pptx) | 三關完整版的 PowerPoint 圖解版，12 頁：投影片只留圖和短句，完整說明、講稿與答案在備忘稿；圖形可編輯，提示與解法用淡入動畫逐步出現 |
 | [`index.html`](index.html) | 同一份簡報的 Artifact 發佈版（沒有 `<html>`/`<head>`） |
 | [`src/levels.js`](src/levels.js) | 三關的地圖代碼、步數上限 `cap`、最少步數、畫在簡報上的路線、提示 `hints`、解法要點與逐步顯示順序 `stages`、講稿 |
 | [`src/deck.html`](src/deck.html) | 簡報的版型、題目頁與玩法說明頁的文字、翻頁與講者視窗程式 |
-| [`src/talk.js`](src/talk.js) | 上台版三關的地圖、解法與講稿，格式和 `levels.js` 相同，但沒有 `hints`；題目頁的動作循環由 `build_pptx.js` 依地圖代碼畫出，並和規則引擎比對；隱藏關卡沒有 `route` |
+| [`src/talk.js`](src/talk.js) | 上台版三關的地圖、解法與講稿，格式和 `levels.js` 相同，但沒有 `hints`；題目頁的動作連環圖由 `build_pptx.js` 依地圖代碼畫出，並和規則引擎比對；解答頁的連環圖寫在 `visual.panels`，哪一格被打由規則引擎算，`ok` 和實際結果不符就停止；隱藏關卡沒有 `route`。[網頁遊戲](../depths/)的簡報三關也讀這一份，改了要到 `../depths/` 重跑 `node build.js` |
 | [`build.js`](build.js) | 呼叫 `../trials/src/deckgen.js`：用 `../depths/src/engine.js` 重新窮舉每一關，再把地圖、開場狀態與解法填進 `src/deck.html` |
 | [`build_pptx.js`](build_pptx.js) | 產生 PowerPoint 版。關卡與圖解短句（`visual`）讀 `src/levels.js`，題目頁標題與講稿讀 `src/deck.html`；時間軸由規則引擎計算，路線和攻擊重疊就停止。加 `--talk` 產生上台版，關卡改讀 `src/talk.js` |
 
@@ -67,6 +67,8 @@ npm run build        # HTML、完整版與上台版 PPTX 一起產生
 `build.js` 會在這些情況停下來：最少步數或最短路線數量和 `levels.js` 不符、最少步數超過 `cap`、`route` 不是最短路線之一、`stages` 沒有走完全部重點與路線，或某一座守衛沒有作用。
 
 ## 試玩
+
+上台版的三關已經放進[古廟地宮迴廊](../depths/export/古廟地宮迴廊.html)，網址加 `#tutorial`、`#formal`、`#hidden` 可以直接開啟該關。
 
 地圖格式和進階篇工坊共用，`levels.js` 的 `code` 就是地圖代碼。題目頁的連結會開啟 `../depths/export/古廟地宮迴廊.html#map-<代碼>`；也可以把代碼貼進工坊的「匯入」欄位。
 

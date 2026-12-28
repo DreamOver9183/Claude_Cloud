@@ -1,4 +1,5 @@
 <title>古廟地宮迴廊</title>
+<meta name="claude:search" content="古廟逃脫的網頁解謎遊戲：你每走一格，守衛石像就做一個動作，要在不被打到的前提下用最少步數走出古廟。包含新手教學、正式關卡、隱藏關卡與地宮三層，有解答重播，還能用地圖工坊自己出題。棋盤格畫面、石磚配玉綠色，屬於回合制走格子的邏輯謎題。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +81,9 @@ header { display: grid; gap: 14px; }
 
 /* ---------- floor tabs ---------- */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+[hidden] { display: none !important; }
+.tab-group { display: grid; gap: 6px; margin-bottom: 14px; }
+.tab-group > span { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
 .tab { font: inherit; text-align: left; cursor: pointer; padding: 10px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; line-height: 1.4; }
 .tab b { font-family: var(--display); font-size: 1.05rem; }
 .tab span { font-size: 0.8rem; color: var(--muted); }
@@ -296,7 +300,8 @@ input[type=text] { font-family: var(--mono); width: 100%; }
     <div class="eyebrow">邏輯謎題 · 古廟逃脫 第二部</div>
     <h1>古廟地宮迴廊</h1>
     <p class="lede">你逃出了石廳，腳下的地板卻塌了，把你摔進古廟底下的地宮。這裡的守衛更狡猾：會巡邏的<strong>石僧</strong>、盯著你看的<strong>千里眼</strong>，有的樓層還有一道<strong>影子</strong>緊跟在你身後；最深的一層，地板上還藏著翻轉石柱的<strong>機關</strong>。規矩和上面一樣：石像在你<strong>每踩一格</strong>時各做一個動作，一次都不能被打到。</p>
-    <div class="tabs" role="group" aria-label="選擇樓層" id="tabs"></div>
+    <div class="tab-group"><span id="tg-talk">簡報關卡：第一次玩從這裡開始</span><div class="tabs" role="group" aria-labelledby="tg-talk" id="tabsTalk"></div></div>
+    <div class="tab-group"><span id="tg-floors">地宮三層</span><div class="tabs" role="group" aria-labelledby="tg-floors" id="tabs"></div></div>
   </header>
 
   <!-- ===== Board + rules ===== -->
@@ -324,7 +329,7 @@ input[type=text] { font-family: var(--mono); width: 100%; }
           <div class="controls">
             <button class="btn" id="undo" type="button">撤回一步</button>
             <button class="btn" id="reset" type="button">重來</button>
-            <label class="toggle"><input type="checkbox" id="preview"> 顯示下一步會被打的格子</label>
+            <label class="toggle" id="previewRow"><input type="checkbox" id="preview"> 顯示下一步會被打的格子</label>
           </div>
         </div>
         <div class="msg" id="msg" aria-live="polite"></div>
@@ -400,12 +405,12 @@ input[type=text] { font-family: var(--mono); width: 100%; }
 
   <div class="ask">
     <div class="eyebrow" style="color:inherit;opacity:.8" id="askLevel">題目</div>
-    <h2>最少要走幾步，才能毫髮無傷地走出這一層？</h2>
-    <p>請寫出完整路線（「走出出口」那一步也算一步）。</p>
+    <h2 id="askText"></h2>
+    <p id="askNote">請寫出完整路線（「走出出口」那一步也算一步）。</p>
   </div>
 
   <!-- ===== Hints ===== -->
-  <section aria-labelledby="h-hints">
+  <section aria-labelledby="h-hints" id="hintsSec">
     <div class="sec-head"><h2 id="h-hints">提示</h2><p id="hintsNote">卡關時再一個一個打開。</p></div>
     <div class="hints" id="hints"></div>
   </section>
@@ -479,7 +484,7 @@ input[type=text] { font-family: var(--mono); width: 100%; }
           <label class="toggle"><input type="checkbox" id="edRoute"> 在圖上顯示最短路線</label>
         </div>
         <div class="ws-row">
-          <label>從樓層複製 <select id="edLoad"></select></label>
+          <label>從關卡複製 <select id="edLoad"></select></label>
           <button class="btn" id="edClear" type="button">清空地圖</button>
         </div>
         <div>
@@ -515,10 +520,14 @@ input[type=text] { font-family: var(--mono); width: 100%; }
 /*@LEVELS@*/
 </script>
 <script>
+/*@TALK@*/
+</script>
+<script>
 (function () {
   "use strict";
   const E = window.TempleEngine;
-  const DEFS = window.TEMPLE_LEVELS;
+  const FLOORS = window.TEMPLE_LEVELS;
+  const DEFS = window.TEMPLE_TALK.concat(FLOORS); // 簡報關卡（talk）排在前面：不給提示，也不列第幾步出手
   const GLYPH = { guard: "衛", lion: "獅", archer: "弓", eye: "眼", monk: "僧", stone: "石" };
   const DIRNAME = { N: "北", E: "東", S: "南", W: "西" };
   const ROT = { N: 0, E: 90, S: 180, W: 270 };
@@ -558,8 +567,10 @@ input[type=text] { font-family: var(--mono); width: 100%; }
     if (s.kind === "monk") return "在 " + c(L.key(E.monkCell(s, t))) + "，下一步走到 " + c(L.key(E.monkCell(s, t + 1)));
     return "";
   }
-  function obsText(L, s) {
+  const LOOP = { guard: ["砍", "右轉"], lion: ["蓄力", "蓄力", "橫掃"], archer: ["拉弓", "拉弓", "拉弓", "放箭"] };
+  function obsText(L, s, talk) {
     const base = "面朝<strong>" + DIRNAME[s.dir] + "</strong>，";
+    if (talk && LOOP[s.kind]) return base + "動作循環：" + LOOP[s.kind].map((a, i) => (i === s.phase ? "<strong>▼" + a + "</strong>" : a)).join(" → ") + "。▼ 是第 1 步的動作，之後每走一步換下一個，走完重來。";
     if (s.kind === "guard") return base + (s.phase === 0 ? "刀已舉起：下一個動作是<strong>攻擊</strong>。" : "刀已放下：下一個動作是<strong>右轉</strong>。");
     if (s.kind === "lion" || s.kind === "archer") {
       const max = E.MAXPIPS[s.kind], unit = s.kind === "lion" ? "顆眼睛" : "顆寶石", first = max - s.phase + 1;
@@ -666,8 +677,8 @@ input[type=text] { font-family: var(--mono); width: 100%; }
   function prepare(def) {
     const L = E.compile(def.spec);
     const res = E.solve(L, { maxPaths: 1 });
-    const sol = res.best ? res.paths[0].map((k) => (k === "出口" ? E.EXIT : L.idx(k))) : null;
-    if (def.solution && res.paths[0] && res.paths[0].join(" ") !== def.solution) console.warn("解答和窮舉結果不一致", def.id);
+    const sol = res.best ? (def.talk ? def.solution.split(" ") : res.paths[0]).map((k) => (k === "出口" ? E.EXIT : L.idx(k))) : null;
+    if (def.solution && !def.talk && res.paths[0] && res.paths[0].join(" ") !== def.solution) console.warn("解答和窮舉結果不一致", def.id);
     return { def, L, res, sol, frames: sol ? E.simulate(L, sol) : null, bare: E.bareDistance(L) };
   }
   const LV = DEFS.map((d) => Object.assign({ prep: null }, d));
@@ -696,7 +707,7 @@ input[type=text] { font-family: var(--mono); width: 100%; }
 
   function draw() {
     const L = cur.L, st = game.st, last = game.frames[game.frames.length - 1];
-    renderBoard($("board"), { L, st, hits: last ? last.hits : null, trail: game.frames.map((f) => f.state.pos), interactive: true, status: game.status, preview: previewBox.checked, onMove: move });
+    renderBoard($("board"), { L, st, hits: last ? last.hits : null, trail: game.frames.map((f) => f.state.pos), interactive: true, status: game.status, preview: previewBox.checked && !cur.def.talk, onMove: move });
     const at = st.pos === E.EXIT ? "已脫出" : st.pos >= 0 ? "站在 " + L.key(st.pos) : "站在入口";
     $("turn").innerHTML = "第 " + st.t + " 步<small>" + at + "</small>";
     const msg = $("msg"), best = cur.res.best;
@@ -706,10 +717,10 @@ input[type=text] { font-family: var(--mono); width: 100%; }
       msg.innerHTML = "第 " + st.t + " 步在 " + c(L.key(st.pos)) + (others.length ? " 被" + others.join("、") + "打中" : "") + (others.length && monks.length ? "，又" : "") + (monks.length ? " 被" + monks.join("、") + "撞上" : "") + "了。撤回一步再想想。";
     } else if (game.status === "won") {
       msg.className = "msg win";
-      msg.innerHTML = "成功脫出，共 " + st.t + " 步。" + (best && st.t === best ? "這就是最少步數。" : "能走出來就很厲害了，不過還有更少步數的走法。");
+      msg.innerHTML = "成功脫出，" + (cur.def.open ? "過關！" : "") + "共 " + st.t + " 步。" + (best && st.t === best ? "這就是最少步數。" : "能走出來就很厲害了，不過還有更少步數的走法。");
     } else if (st.t === 0) {
       msg.className = "msg";
-      msg.innerHTML = E.moves(L, st).length ? "點 " + c(L.key(L.start)) + " 踏進這一層。" : "起點現在踩不上去。這張地圖一開始就無路可走。";
+      msg.innerHTML = E.moves(L, st).length ? "點 " + c(L.key(L.start)) + " 踏進" + (cur.def.talk ? "石室" : "這一層") + "。" : "起點現在踩不上去。這張地圖一開始就無路可走。";
     } else {
       const mv = E.moves(L, st);
       msg.className = "msg ok";
@@ -816,12 +827,16 @@ input[type=text] { font-family: var(--mono); width: 100%; }
   function renderLevel() {
     const def = cur.def, L = cur.L;
     const isCustom = !!def.custom;
-    $("levelBlurb").innerHTML = def.name + "「" + def.title + "」：" + def.blurb + "。" + "可以直接在地圖上試走：綠框是下一步能踩的格子，每一步之後被攻擊的格子會打上紅色斜線，紫點是千里眼的視線。";
+    $("levelBlurb").innerHTML = def.name + "「" + def.title + "」：" + def.blurb + "。" + "可以直接在地圖上試走：綠框是下一步能踩的格子，每一步之後被攻擊的格子會打上紅色斜線" + (L.eyes.length ? "，紫點是千里眼的視線" : "") + "。";
     $("askLevel").textContent = def.name + " · 題目";
+    $("askText").textContent = def.ask || "最少要走幾步，才能毫髮無傷地走出這一層？";
+    $("askNote").hidden = !!def.open;
+    $("previewRow").hidden = $("hintsSec").hidden = !!def.talk;
+    $("solution").open = false; // 換關時收起來，免得直接看到下一關的答案
     $("ruleShadow").hidden = !L.shadow;
     $("rulePlate").hidden = !L.hasGates;
     const obs = $("observed"); obs.innerHTML = "";
-    for (const s of L.statues) obs.appendChild(el("div", "card", "<div class='kind'>" + E.KIND_NAME[s.kind] + "</div><h3>" + s.name + (s.kind === "monk" ? "" : " " + c(s.at)) + "</h3><p>" + obsText(L, s) + "</p>"));
+    for (const s of L.statues) obs.appendChild(el("div", "card", "<div class='kind'>" + E.KIND_NAME[s.kind] + "</div><h3>" + s.name + (s.kind === "monk" ? "" : " " + c(s.at)) + "</h3><p>" + obsText(L, s, def.talk) + "</p>"));
     if (L.hasGates) obs.appendChild(el("div", "card", "<div class='kind'>機關</div><h3>機關石板 " + c(def.spec.plates.join("、")) + "</h3><p>石柱 " + def.spec.pillars.map((p) => c(p.at) + (p.up ? " 升起" : " 降下")).join("、") + "。踩一次機關，全部翻轉。</p>"));
     if (L.shadow) obs.appendChild(el("div", "card", "<div class='kind'>影子</div><h3>這一層有影子</h3><p>影子站在你上一步的格子，不能立刻折返。</p>"));
     $("obsNote").textContent = "地圖大小 " + L.W + "×" + L.H + "，從 " + L.key(L.start) + " 進來，從 " + L.key(L.exit) + " 往上走出去。";
@@ -842,7 +857,7 @@ input[type=text] { font-family: var(--mono); width: 100%; }
     } else {
       $("answer").innerHTML = "最少 " + r.best + " 步：<br>" + c(cur.sol.filter((k) => k !== E.EXIT).map((k) => L.key(k)).join(" → ") + " →") + " 出口";
       const extra = cur.bare ? "沒有任何石像時最少 " + cur.bare + " 步，守衛逼你多走了 " + (r.best - cur.bare) + " 步。" : "";
-      $("answerNote").textContent = (r.count === 1 ? "這也是唯一的最短路線（窮舉所有走法驗證過）。" : "最短路線一共有 " + r.count + " 條，這裡列出其中一條。") + extra;
+      $("answerNote").textContent = (r.count === 1 ? "這也是唯一的最短路線（窮舉所有走法驗證過）。" : (def.open ? "走得出去就算過關。" : "") + "最短路線一共有 " + r.count + " 條，這裡列出其中一條。") + (def.alt || "") + extra;
       const steps = $("steps"); steps.innerHTML = "";
       (def.steps || []).forEach((s, i) => {
         const box = el("div", "step"), dia = el("div"), txt = el("div", "txt"), d = s.diagram || {};
@@ -884,7 +899,7 @@ input[type=text] { font-family: var(--mono); width: 100%; }
     const b = el("button", "tab" + (def.custom ? " custom" : ""), "<b>" + def.name + "：" + def.title + "</b><span>" + def.blurb + "</span>");
     b.type = "button"; b.dataset.id = def.id;
     b.addEventListener("click", () => { select(def); setHash(def.custom ? "map-" + E.encode(def.spec) : def.id); });
-    tabs.appendChild(b);
+    (def.talk ? $("tabsTalk") : tabs).appendChild(b);
     return b;
   }
   LV.forEach(addTab);
@@ -1172,7 +1187,7 @@ input[type=text] { font-family: var(--mono); width: 100%; }
   // 工坊的控制項
   fill($("edW"), [3, 4, 5, 6, 7, 8, 9].map((v) => [String(v), String(v)]));
   fill($("edH"), [3, 4, 5, 6, 7, 8, 9].map((v) => [String(v), String(v)]));
-  fill($("edLoad"), [["", "選擇樓層…"]].concat(LV.map((d) => [d.id, d.name + "：" + d.title])));
+  fill($("edLoad"), [["", "選擇關卡…"]].concat(LV.map((d) => [d.id, d.name + "：" + d.title])));
   const toolBox = $("tools");
   for (const [id, label, glyph, style] of TOOLS) {
     const b = el("button", "tool", (glyph || style ? "<i style='" + style + "'>" + glyph + "</i>" : "") + label);
@@ -1205,7 +1220,7 @@ input[type=text] { font-family: var(--mono); width: 100%; }
   });
 
   /* ---------- 開場 ---------- */
-  loadSpec(LV[0].spec);
+  loadSpec(FLOORS[0].spec); // 工坊會直接顯示最少步數，所以不用簡報關卡當範例
   const hash = location.hash.replace(/^#/, "");
   const fromHash = LV.find((d) => d.id === hash);
   if (hash.indexOf("map-") === 0) {

@@ -13,7 +13,7 @@ status: stable
 | 部分 | 路徑 | 內容 | 入口 | 指令 |
 | --- | --- | --- | --- | --- |
 | 基礎篇 | [`hopscotch/`](hopscotch/) | 古廟跳格子陷阱（2 關；刀衛、石獅、弓手） | `index.html` | `python3 src/solver.py` |
-| 進階篇 | [`depths/`](depths/) | 古廟地宮迴廊（3 層；石僧、千里眼、影子、機關 + 地圖工坊） | `index.html` | `node build.js`、`node src/solver.js` |
+| 進階篇 | [`depths/`](depths/) | 古廟地宮迴廊（上台版簡報的 3 關 + 地宮 3 層；石僧、千里眼、影子、機關 + 地圖工坊） | `index.html` | `node build.js`、`node src/solver.js` |
 | 說明書 | [`guide/`](guide/) | 兩部合併的玩法與解法（14 頁簡報分段） | `index.html` | `node build.js` |
 | 三階試煉 | [`trials/`](trials/) | 普通、進階、史詩各一關（16／31／60 步，最短路線不只一條）＋ 13 頁 HTML 簡報 | `export/古廟三階試煉-簡報.html` | `node build.js` |
 | 三階速解 | [`quick/`](quick/) | 另一組普通、進階、史詩（9／17／26 步，給人現場推）＋ 精簡簡報（HTML 11 頁、PPTX 圖解版 12 頁、PPTX 上台版 9 頁） | `export/古廟三階速解-簡報.html` | `node build.js` |
