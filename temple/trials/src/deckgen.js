@@ -9,7 +9,10 @@
 //   cell        { normal, adv, epic } 地圖格子大小（px）
 //   tabs        頁首的章節標籤（可省略，預設 說明／玩法／普通／進階／史詩）
 // 關卡資料的選用欄位：split（解法拆成上下兩頁，下半頁畫翻轉後的石柱）、solG（單頁解法地圖的石柱狀態）、
-//   caption（解法地圖下的說明）、skills（解法頁的技巧標籤）
+//   caption（解法地圖下的說明）、skills（解法頁的技巧標籤）、
+//   hints（題目後多一頁提示，一次出一個：[{ k: 標題, t: 內文 }]，講稿用 notes.h、notes.hs）、
+//   stages（解法頁逐步顯示：[{ points: 顯示到第幾點, to: 路線畫到第幾步 }]，全部出完後才顯示答案；
+//   需要版型的翻頁程式支援 data-stages，不能和 split 併用）
 const fs = require("fs");
 const path = require("path");
 const E = require("../../depths/src/engine.js");
@@ -36,6 +39,12 @@ function verify(lv) {
   if (!r.paths.some((p) => p.join(" ") === lv.route)) throw new Error(lv.name + " 的 route 不是最短路線之一");
   const frames = E.simulate(L, route.map((k) => (k === "出口" ? E.EXIT : L.idx(k))));
   if (frames.length !== route.length + 1 || frames.some((f) => f.hit || f.illegal)) throw new Error(lv.name + " 的 route 走不通");
+  if (lv.stages) {
+    if (lv.split) throw new Error(lv.name + " 的 stages 不能和 split 併用");
+    const last = lv.stages[lv.stages.length - 1];
+    const back = lv.stages.some((s, i) => i > 0 && (s.to < lv.stages[i - 1].to || s.points < lv.stages[i - 1].points));
+    if (back || last.points !== lv.points.length || last.to !== route.length - 1) throw new Error(lv.name + " 的 stages 沒有依序走完全部重點與路線");
+  }
   // 每座石像的作用：換成不會動的石塊（石僧拿掉）後的最少步數
   const roles = spec.statues.map((s, i) => ({ name: s.name, kind: s.kind, best: E.solve(E.compile(E.without(spec, i)), { maxPaths: 1 }).best }));
   if (L.shadow) roles.push({ name: "影子", kind: "shade", best: E.solve(E.compile(Object.assign({}, spec, { shadow: false })), { maxPaths: 1 }).best });
@@ -45,7 +54,7 @@ function verify(lv) {
 }
 
 /* ---------- 地圖 ---------- */
-// opts: { route: [格子...], from: 第幾步起標（1 起算）, to: 標到第幾步, g: 石柱狀態, cell: 格子大小 }
+// opts: { route: [格子...], from: 第幾步起標（1 起算）, to: 標到第幾步, g: 石柱狀態, cell: 格子大小, staged: 供逐步顯示 }
 function mapHTML(lv, F, opts) {
   const L = F.L, g = opts.g || 0;
   const steps = {};
@@ -68,12 +77,13 @@ function mapHTML(lv, F, opts) {
     if (rail.has(i)) inner += "<span class='rail " + rail.get(i) + "'></span>";
     if (sight.has(i) && !L.hole[i]) cls.push("sight");
     if (L.plate[i]) inner += "<span class='plate'>機</span>";
-    if (L.pillar[i] >= 0) { const up = (L.pillar[i] ^ g) === 1; inner += "<span class='pillar" + (up ? " up" : "") + "'>" + (up ? "柱" : "") + "</span>"; }
+    if (L.pillar[i] >= 0) { const up = (L.pillar[i] ^ g) === 1; inner += "<span class='pillar" + (up ? " up" : "") + (opts.staged ? " post" : "") + "'>" + (up ? "柱" : "") + "</span>";
+      if (opts.staged) inner += "<span class='pillar pre" + (up ? "" : " up") + "'>" + (up ? "" : "柱") + "</span>"; }
     const tok = st || monkStart.get(i);
     if (tok) inner += "<span class='tok " + tok.kind + "'><b>" + GLYPH[tok.kind] + "</b><em>" + ARROW[tok.dir] + "</em>" + (tok.tag ? "<i>" + tok.tag + "</i>" : "") + "</span>";
-    if (i === L.start && !steps[key]) inner += "<span class='mark'>起</span>";
+    if (i === L.start && (!steps[key] || opts.staged)) inner += "<span class='mark'>起</span>";
     if (steps[key]) { cls.push("on"); inner += "<span class='n'>" + steps[key].join("·") + "</span>"; }
-    cells += "<div class='" + cls.join(" ") + "' title='" + key + "'>" + inner + "</div>";
+    cells += "<div class='" + cls.join(" ") + "'" + (opts.staged && steps[key] ? " data-n='" + steps[key][0] + "'" : "") + " title='" + key + "'>" + inner + "</div>";
   }
   const [sx] = L.xy(L.start), [ex] = L.xy(L.exit);
   const cols = "repeat(" + L.W + ", var(--cell))";
@@ -89,7 +99,8 @@ function mapHTML(lv, F, opts) {
 }
 
 /* ---------- 開場狀態 ---------- */
-function rosterHTML(F) {
+// 每一列：{ kind, name, at（石僧、影子沒有）, state（可能含座標標記） }，HTML 版與 PPTX 版（quick/build_pptx.js）共用
+function rosterRows(F) {
   const L = F.L, spec = F.spec;
   const rows = L.statues.map((s) => {
     let state = "";
@@ -98,10 +109,15 @@ function rosterHTML(F) {
     else if (s.kind === "archer") state = "面" + DIRNAME[s.dir] + "，第 " + (4 - s.phase) + " 步放箭";
     else if (s.kind === "eye") { const ln = E.line(L, s.cell, s.dir, 0); state = "面" + DIRNAME[s.dir] + "，盯著 " + c(L.key(ln[0]) + "–" + L.key(ln[ln.length - 1])); }
     else if (s.kind === "monk") state = "軌道 " + c(L.key(s.cells[0]) + "–" + L.key(s.cells[s.cells.length - 1])) + "，從 " + c(s.at) + " 往" + DIRNAME[s.dir];
-    return "<li><span class='glyph " + s.kind + "'>" + GLYPH[s.kind] + "</span><b>" + s.name + "</b>" + (s.kind === "monk" ? "" : " " + c(s.at)) + "：" + state + "</li>";
+    return { kind: s.kind, name: s.name, at: s.kind === "monk" ? "" : s.at, state };
   });
-  if (L.shadow) rows.push("<li><span class='glyph shade'>影</span><b>影子</b>：跟著你，站在你上一步的格子</li>");
-  if (L.hasGates) rows.push("<li><span class='glyph plate'>機</span><b>機關</b> " + c(spec.plates.join("、")) + "：石柱 " + spec.pillars.map((p) => c(p.at) + (p.up ? "升" : "降")).join("、") + "</li>");
+  if (L.shadow) rows.push({ kind: "shade", name: "影子", at: "", state: "跟著你，站在你上一步的格子" });
+  if (L.hasGates) rows.push({ kind: "plate", name: "機關", at: spec.plates.join("、"), state: "石柱 " + spec.pillars.map((p) => c(p.at) + (p.up ? "升" : "降")).join("、") });
+  return rows;
+}
+function rosterHTML(F) {
+  const glyph = Object.assign({ shade: "影", plate: "機" }, GLYPH);
+  const rows = rosterRows(F).map((r) => "<li><span class='glyph " + r.kind + "'>" + glyph[r.kind] + "</span><b>" + r.name + "</b>" + (r.at ? " " + c(r.at) : "") + "：" + r.state + "</li>");
   return "<ul class='roster" + (rows.length > 6 ? " two" : "") + "'>" + rows.join("") + "</ul>";
 }
 
@@ -124,9 +140,12 @@ function legendHTML(F) {
 const playLink = (lv, prefix) => "<a class='play' href='" + prefix + PLAY + "#map-" + lv.code + "' target='_blank' rel='noopener'>在進階篇試玩頁打開這張地圖 ↗</a>";
 
 /* ---------- 投影片 ---------- */
-function notesHTML(keys, script) {
-  return "<aside class='notes'><p class='keys'>📌 " + keys.join(" ➔ ") + "</p><p>🎙️ " + script + "</p></aside>";
+function notesHTML(keys, script, extra) {
+  return "<aside class='notes'><p class='keys'>📌 " + keys.join(" ➔ ") + "</p><p>🎙️ " + script + "</p>" + (extra || "") + "</aside>";
 }
+
+// 只給講者視窗看的答案，方便判斷同學答得對不對
+const secretHTML = (lv) => "<p class='secret'>🔒 答案：最少 " + lv.best + " 步，最短路線 " + lv.count + " 條<br>" + routeText(lv.route.split(" ")) + "<br>" + lv.alt + "</p>";
 
 function puzzleSlide(lv, F, prefix) {
   return "<section class='slide level-slide' data-sec='" + lv.tier + "'>" +
@@ -136,7 +155,16 @@ function puzzleSlide(lv, F, prefix) {
     "<p class='question'>" + lv.question + "</p>" +
     "<div><h3>開場狀態</h3>" + rosterHTML(F) + "</div>" + legendHTML(F) +
     "<div class='play-row'>" + playLink(lv, prefix) + "<p class='code'>地圖代碼 <span>" + lv.code + "</span></p></div>" +
-    "</div></div>" + notesHTML(lv.notes.q, lv.notes.qs) + "</section>";
+    "</div></div>" + notesHTML(lv.notes.q, lv.notes.qs, lv.hints ? secretHTML(lv) : "") + "</section>";
+}
+
+function hintSlide(lv, F) {
+  return "<section class='slide level-slide hint-slide' data-sec='" + lv.tier + "' data-hints='" + lv.hints.length + "'>" +
+    "<header class='s-head'><p class='kicker'>" + lv.tier + "・提示</p><h2>" + lv.name + "：卡住了？一次看一個提示</h2></header>" +
+    "<div class='lv-grid'>" + mapHTML(lv, F, { cell: CELL[lv.id] }) +
+    "<div class='lv-side'><ol class='hints'>" + lv.hints.map((h, i) => "<li data-h='" + i + "'><span class='hk'>提示 " + (i + 1) + "</span><div><b>" + h.k + "</b><p>" + h.t + "</p></div></li>").join("") + "</ol>" +
+    "<div><h3>開場狀態</h3>" + rosterHTML(F) + "</div>" +
+    "</div></div>" + notesHTML(lv.notes.h, lv.notes.hs, secretHTML(lv)) + "</section>";
 }
 
 function routeText(route) {
@@ -156,6 +184,14 @@ function solutionSlide(lv, F, part) {
     ? "<div class='answer'><span class='k'>前半段 · 第 1–" + lv.split + " 步</span><strong>第 " + lv.split + " 步踩下機關</strong><p class='route'>" + routeText(seg) + "</p></div>"
     : "<div class='answer'><span class='k'>答案" + (epic ? " · 後半段第 " + from + "–" + lv.best + " 步" : "") + "</span><strong>最少 " + lv.best + " 步 · 最短路線 " + lv.count + " 條</strong><p class='route'>" + routeText(seg) + "</p><p class='alt'>" + lv.alt + "</p></div>";
   const caption = epic ? (part === 1 ? "格子數字＝第幾步踩到（只標第 1–" + lv.split + " 步）。" : "石柱已翻轉；只標第 " + from + "–" + lv.best + " 步。石像畫的是開場位置。") : lv.caption || "格子數字＝第幾步踩到。";
+  if (lv.stages) {
+    const flip = route.findIndex((k) => F.spec.plates && F.spec.plates.includes(k)) + 1;
+    return "<section class='slide level-slide sol-slide' data-sec='" + lv.tier + "' data-stages='" + JSON.stringify(lv.stages) + "' data-flip='" + flip + "'>" +
+      "<header class='s-head'><p class='kicker'>" + lv.tier + "・解法</p><h2 class='h-pre'>" + lv.name + "：怎麼想到的？</h2><h2 class='h-fin'>" + title + "</h2></header>" +
+      "<div class='lv-grid'><div class='map-col'>" + mapHTML(lv, F, { route, g, cell: CELL[lv.id], staged: true }) + "<p class='cap fin'>" + caption + "</p></div>" +
+      "<div class='lv-side'><ol class='points'>" + points.map((p, i) => "<li data-p='" + (i + 1) + "'>" + p + "</li>").join("") + "</ol><div class='fin'>" + answer + "</div>" +
+      "</div></div>" + notesHTML(lv.notes.a, lv.notes.as, secretHTML(lv)) + "</section>";
+  }
   const notes = part === 2 ? notesHTML(lv.notes.b, lv.notes.bs) : notesHTML(lv.notes.a, lv.notes.as);
   return "<section class='slide level-slide' data-sec='" + lv.tier + "'>" +
     "<header class='s-head'><p class='kicker'>" + lv.tier + "・解法" + (epic ? (part === 1 ? "（上）" : "（下）") : "") + "</p><h2>" + title + "</h2></header>" +
@@ -205,7 +241,7 @@ function summaryHTML(all) {
 function render(all, deck, prefix, TABS) {
   const levelSlides = (id) => {
     const { lv, F } = all.find((x) => x.lv.id === id);
-    return [puzzleSlide(lv, F, prefix), solutionSlide(lv, F, 1)].concat(lv.split ? [solutionSlide(lv, F, 2)] : []).join("\n");
+    return [puzzleSlide(lv, F, prefix)].concat(lv.hints ? [hintSlide(lv, F)] : [], solutionSlide(lv, F, 1)).concat(lv.split ? [solutionSlide(lv, F, 2)] : []).join("\n");
   };
   let page = fs.readFileSync(deck, "utf8")
     .replace("<!--@MATRIX@-->", () => matrixHTML(all))
@@ -245,4 +281,4 @@ function build(opts) {
   return all;
 }
 
-module.exports = { build };
+module.exports = { build, verify, rosterRows, GLYPH };

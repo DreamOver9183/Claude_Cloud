@@ -1,0 +1,11 @@
+{
+  "name": "temple-quick",
+  "private": true,
+  "scripts": {
+    "build": "node build.js && node build_pptx.js && node build_pptx.js --talk"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^4.0.1"
+  }
+}

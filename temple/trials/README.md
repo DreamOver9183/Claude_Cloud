@@ -27,7 +27,7 @@ depends: [depths]
 | [`src/levels.js`](src/levels.js) | 三關的地圖代碼、最少步數、畫在簡報上的路線、解法要點與講稿 |
 | [`src/deck.html`](src/deck.html) | 簡報版型、說明與玩法頁的文字、翻頁程式 |
 | [`build.js`](build.js) | 呼叫 `src/deckgen.js`，指定本部分的關卡、版型與輸出檔名 |
-| [`src/deckgen.js`](src/deckgen.js) | 簡報產生器（和 [三階速解](../quick/) 共用）：用 `../depths/src/engine.js` 重新窮舉每一關，再把地圖、開場狀態、守衛矩陣與難度圖填進簡報版型 |
+| [`src/deckgen.js`](src/deckgen.js) | 簡報產生器（和 [三階速解](../quick/) 共用）：用 `../depths/src/engine.js` 重新窮舉每一關，再把地圖、開場狀態、守衛矩陣與難度圖填進簡報版型。`hints`（提示頁）與 `stages`（逐步解法）是選用欄位，目前只有三階速解使用 |
 
 ## 指令
 
