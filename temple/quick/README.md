@@ -29,14 +29,14 @@ depends: [depths, trials]
 | 檔案 | 內容 |
 | --- | --- |
 | [`export/古廟三階速解-簡報.html`](export/古廟三階速解-簡報.html) | 可直接用瀏覽器打開、放映或列印的單一檔案（操作見下方「現場放映」；列印時一頁一張投影片，內容全部顯示） |
-| [`export/古廟逃脫-上台簡報.pptx`](export/古廟逃脫-上台簡報.pptx) | **12/30 上台用**：9 頁 PowerPoint，每關一頁題目、一頁解答，題目頁只給地圖、守衛動作的連環圖（綠色箭頭指第 1 步的動作）與圖例，不給提示，也不列第幾步出手；解答頁用連環圖對照「會被打到的走法」和「躲得過的走法」，最後才出現完整路線與步數。新手教學（一種守衛、一條最短路線，11 步）→ 正式關卡（三種守衛、三條最短路線，13 步）→ 感謝頁 → 隱藏關卡（三種守衛各兩座，不設預設路徑，最少 19 步） |
+| [`export/古廟逃脫-上台簡報.pptx`](export/古廟逃脫-上台簡報.pptx) | **12/30 上台用**：9 頁 PowerPoint，每關一頁題目、一頁解答，題目頁只給地圖、守衛動作的連環圖（綠色箭頭指第 1 步的動作）與圖例，不給提示，也不列第幾步出手；玩法與守衛的說明文字讀 [`../depths/src/rules.js`](../depths/src/rules.js)，和網頁遊戲相同；感謝頁有網頁遊戲的 QR code（網址是 `rules.js` 的 `PLAY_URL`）；解答頁用連環圖對照「會被打到的走法」和「躲得過的走法」，最後才出現完整路線與步數。新手教學（一種守衛、一條最短路線，11 步）→ 正式關卡（三種守衛、三條最短路線，13 步）→ 感謝頁 → 隱藏關卡（三種守衛各兩座，不設預設路徑，最少 19 步） |
 | [`export/古廟三階速解-簡報.pptx`](export/古廟三階速解-簡報.pptx) | 三關完整版的 PowerPoint 圖解版，12 頁：投影片只留圖和短句，完整說明、講稿與答案在備忘稿；圖形可編輯，提示與解法用淡入動畫逐步出現 |
 | [`index.html`](index.html) | 同一份簡報的 Artifact 發佈版（沒有 `<html>`/`<head>`） |
 | [`src/levels.js`](src/levels.js) | 三關的地圖代碼、步數上限 `cap`、最少步數、畫在簡報上的路線、提示 `hints`、解法要點與逐步顯示順序 `stages`、講稿 |
 | [`src/deck.html`](src/deck.html) | 簡報的版型、題目頁與玩法說明頁的文字、翻頁與講者視窗程式 |
 | [`src/talk.js`](src/talk.js) | 上台版三關的地圖、解法與講稿，格式和 `levels.js` 相同，但沒有 `hints`；題目頁的動作連環圖由 `build_pptx.js` 依地圖代碼畫出，並和規則引擎比對；解答頁的連環圖寫在 `visual.panels`，哪一格被打由規則引擎算，`ok` 和實際結果不符就停止；隱藏關卡沒有 `route`。[網頁遊戲](../depths/)的簡報三關也讀這一份，改了要到 `../depths/` 重跑 `node build.js` |
 | [`build.js`](build.js) | 呼叫 `../trials/src/deckgen.js`：用 `../depths/src/engine.js` 重新窮舉每一關，再把地圖、開場狀態與解法填進 `src/deck.html` |
-| [`build_pptx.js`](build_pptx.js) | 產生 PowerPoint 版。關卡與圖解短句（`visual`）讀 `src/levels.js`，題目頁標題與講稿讀 `src/deck.html`；時間軸由規則引擎計算，路線和攻擊重疊就停止。加 `--talk` 產生上台版，關卡改讀 `src/talk.js` |
+| [`build_pptx.js`](build_pptx.js) | 產生 PowerPoint 版。關卡與圖解短句（`visual`）讀 `src/levels.js`，題目頁標題與講稿讀 `src/deck.html`；時間軸由規則引擎計算，路線和攻擊重疊就停止。加 `--talk` 產生上台版，關卡改讀 `src/talk.js`，說明文字和網址讀 `../depths/src/rules.js` |
 
 ## 現場放映
 
@@ -74,7 +74,7 @@ npm run build        # HTML、完整版與上台版 PPTX 一起產生
 
 ## 注意事項
 
-- 依賴 [depths](../depths/)（規則引擎與試玩頁）和 [trials](../trials/)（簡報產生器 `src/deckgen.js`）。改了其中任何一個，要重跑本部分的 `build.js`。
+- 依賴 [depths](../depths/)（規則引擎、說明文字 `src/rules.js` 與試玩頁）和 [trials](../trials/)（簡報產生器 `src/deckgen.js`）。改了其中任何一個，要重跑本部分的 `build.js`。
 - 和三階試煉是兩組不同的關卡，互不影響。簡報版型 `src/deck.html` 是從三階試煉複製後精簡的，兩邊要分開維護。
 - 史詩關的解答只有一頁，地圖畫的是踩下機關之後的石柱（`levels.js` 的 `solG: 1`），圖下有說明。
 - 解法要點（`points`）裡的步數都是窮舉或模擬算出來的；改了地圖就要一起改文字。

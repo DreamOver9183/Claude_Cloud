@@ -13,6 +13,9 @@ const JSZip = require("jszip");
 const E = require("../depths/src/engine.js");
 const { verify, rosterRows, GLYPH } = require("../trials/src/deckgen.js");
 const TALK = process.argv.includes("--talk");
+const R = require("../depths/src/rules.js"); // 上台版的說明文字和網頁遊戲共用
+const QRCode = require("qrcode");
+let thanks = null;
 const LEVELS = require(TALK ? "./src/talk.js" : "./src/levels.js");
 const OUT = path.join(__dirname, "export", TALK ? "古廟逃脫-上台簡報.pptx" : "古廟三階速解-簡報.pptx");
 const FONT = "Microsoft JhengHei"; // Windows 內建，教室電腦也有
@@ -265,22 +268,27 @@ function samplePath(lv, L) {
 // 上台版題目頁：只給守衛怎麼打、動作怎麼循環、從哪一格開始；第幾步出手留給同學推
 // pic：這個動作做完的樣子，一律畫成開場面朝上。用語和網頁遊戲的守衛圖鑑（../depths/src/page.html）一致
 const still = (k) => [["", "", ""], ["", "", ""], ["", k + ":N", ""]];
+const act = (k, a) => R.GUARDS[k].acts[a];
 const MOVES = {
-  guard: { say: "攻擊面前 1 格，再右轉 90°，然後攻擊新的方向", loop: [["攻擊", "attack"], ["右轉", "turn"]], frames: [
-    { t: "攻擊！", hit: true, pic: [["", "hit", ""], ["", "guard:N", ""], ["", "", ""]] },
-    { t: "右轉", pic: [["", "", ""], ["", "guard:E", ""], ["", "", ""]] },
-    { t: "攻擊！", hit: true, pic: [["", "", ""], ["", "guard:E", "hit"], ["", "", ""]] },
-    { t: "右轉", pic: [["", "", ""], ["", "guard:S", ""], ["", "", ""]] },
+  guard: { loop: ["attack", "turn"], frames: [
+    { t: act("guard", "attack"), hit: true, pic: [["", "hit", ""], ["", "guard:N", ""], ["", "", ""]] },
+    { t: act("guard", "turn"), pic: [["", "", ""], ["", "guard:E", ""], ["", "", ""]] },
+    { t: act("guard", "attack"), hit: true, pic: [["", "", ""], ["", "guard:E", "hit"], ["", "", ""]] },
+    { t: act("guard", "turn"), pic: [["", "", ""], ["", "guard:S", ""], ["", "", ""]] },
   ] },
-  lion: { say: "蓄力 2 次，再橫掃左前、正前、右前 3 格", loop: [["蓄力", "charge"], ["蓄力", "charge"], ["橫掃", "sweep"]], frames: [
-    { t: "蓄力 1/2", pic: still("lion") }, { t: "蓄力 2/2", pic: still("lion") },
-    { t: "橫掃！", hit: true, pic: [["", "", ""], ["hit", "hit", "hit"], ["", "lion:N", ""]] },
+  lion: { loop: ["charge", "charge", "sweep"], frames: [
+    { t: act("lion", "charge") + " 1/2", pic: still("lion") }, { t: act("lion", "charge") + " 2/2", pic: still("lion") },
+    { t: act("lion", "sweep"), hit: true, pic: [["", "", ""], ["hit", "hit", "hit"], ["", "lion:N", ""]] },
   ] },
-  archer: { say: "拉弓 3 次，再放箭：箭沿面向一直飛到牆邊", loop: [["拉弓", "charge"], ["拉弓", "charge"], ["拉弓", "charge"], ["放箭", "shoot"]], frames: [
-    { t: "拉弓 1/3", pic: still("archer") }, { t: "拉弓 2/3", pic: still("archer") }, { t: "拉弓 3/3", pic: still("archer") },
-    { t: "放箭！", hit: true, pic: [["", "hit", ""], ["", "hit", ""], ["", "archer:N", ""]] },
+  archer: { loop: ["charge", "charge", "charge", "shoot"], frames: [
+    { t: act("archer", "charge") + " 1/3", pic: still("archer") }, { t: act("archer", "charge") + " 2/3", pic: still("archer") }, { t: act("archer", "charge") + " 3/3", pic: still("archer") },
+    { t: act("archer", "shoot"), hit: true, pic: [["", "hit", ""], ["", "hit", ""], ["", "archer:N", ""]] },
   ] },
 };
+for (const k in MOVES) { // 名稱、一句話說明和動作循環都跟網頁遊戲共用 rules.js
+  MOVES[k].say = R.GUARDS[k].say;
+  MOVES[k].loop = MOVES[k].loop.map((a) => [act(k, a), a]);
+}
 // 第 1 步做的是循環裡的第幾個動作（從 0 起算），並和引擎比對整個週期
 function loopStart(L, st) {
   const loop = MOVES[st.kind].loop, kind = (t) => E.action(L, st, t, { g: 0, locked: null }).kind;
@@ -304,47 +312,38 @@ function strip(s, g, x, y, z, gap, L, list) {
   });
   return fs.length * bw + (fs.length - 1) * gap;
 }
-function legend(s, L, x, y, w, rh, size) {
-  const g = "圖例|", q = 0.24, items = [
-    ["face", "守衛面向（動作圖從朝上開始畫）"],
-    ["hit", "這一步會被打到的格子"],
-    ["start", "第 1 步的動作，之後依序輪流"],
-    ["door", "踏進起點算 1 步，走出出口也算"],
-  ];
-  if (L.hole.some((h) => h)) items.splice(2, 0, ["hole", "深淵：不能踩，箭飛得過去"]);
-  items.forEach(([k, t], i) => {
+function legend(s, x, y, w, rh, size) { // 其餘符號在玩法頁說明過了
+  const g = "圖例|", q = 0.24;
+  ["第 1 步從這裡開始，之後輪流", "面向（動作圖從朝上畫起）"].forEach((t, i) => {
     const iy = y + i * rh, cy = iy + (rh - q) / 2, name = g + "圖示 " + (i + 1);
-    if (k === "face") { s.addShape(SH.rect, { x, y: cy, w: q, h: q, fill: { color: C.text2 }, objectName: name + " 底" }); s.addShape(SH.triangle, { x: x + 0.06, y: cy + 0.06, w: 0.12, h: 0.12, fill: { color: ARROW }, objectName: name }); }
-    if (k === "hit") { s.addShape(SH.rect, { x, y: cy, w: q, h: q, fill: { color: HIT }, objectName: name + " 底" }); cross(s, x, cy, q, name); }
-    if (k === "hole") s.addShape(SH.rect, { x, y: cy, w: q, h: q, fill: { color: C.text1 }, objectName: name });
-    if (k === "start") s.addShape(SH.triangle, { x, y: cy + 0.03, w: q, h: 0.19, rotate: 180, fill: { color: C.accent1 }, objectName: name });
-    if (k === "door") txt(s, "起", x, iy, q, rh, { align: "center", fontSize: size, bold: true, color: C.accent1, objectName: name });
+    if (i) { s.addShape(SH.rect, { x, y: cy, w: q, h: q, fill: { color: C.text2 }, objectName: name + " 底" }); s.addShape(SH.triangle, { x: x + 0.05, y: cy + 0.05, w: 0.14, h: 0.14, fill: { color: ARROW }, objectName: name }); }
+    else s.addShape(SH.triangle, { x, y: cy + 0.03, w: q, h: 0.19, rotate: 180, fill: { color: C.accent1 }, objectName: name });
     txt(s, t, x + q + 0.12, iy, w - q - 0.12, rh, { fontSize: size, objectName: g + "說明 " + (i + 1) });
   });
 }
 // 題目頁：左邊地圖，右邊每種守衛一列連環圖
 function puzzlePage(s, lv, L, F) {
-  const kinds = kindsOf(L), one = kinds.length === 1, z = one ? 0.8 : lv.id === "hidden" ? 0.58 : 0.62;
+  const kinds = kindsOf(L), one = kinds.length === 1, z = one ? 1.0 : lv.id === "hidden" ? 0.58 : 0.62;
   const box = { x: 0.76, y: TOP + 0.3, s: z, w: L.W * z, h: L.H * z }, x = box.x + Math.max(box.w, 3.72) + 0.45, w = RIGHT - x;
   drawMap(s, lv, F, box, { badges: false });
   const rows = kinds.map((k) => L.statues.filter((st) => st.kind === k));
   if (one) {
-    const k = kinds[0], g = CARDS[k].name + "|", mz = 0.5, gap = 0.3, sw = 4 * 3 * mz + 3 * gap;
+    const k = kinds[0], g = CARDS[k].name + "|", mz = 0.45, gap = 0.26, sw = 4 * 3 * mz + 3 * gap;
     panel(s, g, x, TOP, w, 3.3);
     txt(s, CARDS[k].name, x + 0.25, TOP + 0.12, 1.0, 0.5, { fontSize: 24, bold: true, objectName: g + "名稱" });
-    txt(s, MOVES[k].say, x + 1.3, TOP + 0.12, w - 1.5, 0.5, { fontSize: 18, objectName: g + "說明" });
+    txt(s, MOVES[k].say, x + 1.3, TOP + 0.12, w - 1.5, 0.5, { fontSize: 20, objectName: g + "說明" });
     strip(s, g, x + (w - sw) / 2, TOP + 0.85, mz, gap, L, rows[0]);
-    legend(s, L, x + 0.1, TOP + 3.5, w - 0.1, 0.37, 17);
+    legend(s, x + 0.1, TOP + 3.55, w - 0.1, 0.42, 18);
   } else {
     const top = 1.4, h = 1.76, mz = 0.37, gap = 0.24;
     kinds.forEach((k, i) => {
       const g = CARDS[k].name + "|", y = top + i * (h + 0.08);
       panel(s, g, x, y, w, h);
       txt(s, CARDS[k].name, x + 0.2, y + 0.16, 2.0, 0.4, { fontSize: 20, bold: true, objectName: g + "名稱" });
-      txt(s, MOVES[k].say, x + 0.2, y + 0.58, 2.1, 1.0, { fontSize: 15, valign: "top", objectName: g + "說明" });
+      txt(s, MOVES[k].say.replace("，", "\n"), x + 0.2, y + 0.62, 2.2, 1.0, { fontSize: 18, valign: "top", objectName: g + "說明" });
       strip(s, g, x + 2.45, y + 0.04, mz, gap, L, rows[i]);
     });
-    legend(s, L, 0.5, box.y + box.h + 0.58, x - 0.65, 0.27, 14);
+    legend(s, 0.5, box.y + box.h + 0.62, x - 0.65, 0.34, 16);
   }
 }
 // 解答頁的連環圖：畫出走到 path 最後一格那一步，全場哪些格子被打、你在哪裡
@@ -442,15 +441,39 @@ if (TALK) { // 1 封面：放正式關卡的地圖
   s.addNotes(htmlNotes(h) + "\n\n📝 " + pick(h, /<p class="lede">(.*?)<\/p>/, "lede"));
 }
 const ruleHtml = section("玩法");
-{ // 2 怎麼走
-  const s = slide("標題與內容", "題目與玩法", "玩法", TALK ? "每一步都一樣：你先走，守衛再動" : pick(ruleHtml, /<h2>(.*?)<\/h2>/, "h2"));
+if (TALK) { // 2 玩法：四張圖，文字和網頁遊戲共用 rules.js
+  const s = slide("標題與內容", "題目與玩法", "玩法", "每一步都一樣：你先走，守衛再動");
+  const gap = 0.24, w = (RIGHT - 0.5 - 3 * gap) / 4, h = 5.2, z = 0.8, by = TOP + 0.62;
+  const P = {
+    move: { n: "1", col: YOU, pic: [["", "", ""], ["", "you", ""], ["", "", ""]] },
+    act: { n: "2", col: HIT, pic: [["", "", ""], ["hit+you", "void", "archer:W"], ["", "", ""]] },
+    block: { n: "✕", col: C.text1, pic: [["void", "", ""], ["", "you", ""], ["", "", "archer:W"]] },
+    count: { n: "＋", col: C.accent1, pic: [["", "", ""], ["", "", ""], ["", "", ""]] },
+  };
+  R.PLAY.forEach((r, i) => {
+    const p = P[r.id], x = 0.5 + i * (w + gap), g = "規則 " + (i + 1) + "|", bx = x + (w - 3 * z) / 2;
+    panel(s, g, x, TOP, w, h);
+    mini(s, g, bx, by, z, p.pic);
+    if (r.id === "move") [["N", 1, 0], ["E", 2, 1], ["S", 1, 2], ["W", 0, 1]].forEach(([d, c, k]) => s.addShape(SH.upArrow, { x: bx + c * z + z * 0.27, y: by + k * z + z * 0.2, w: z * 0.46, h: z * 0.6, rotate: { N: 0, E: 90, S: 180, W: 270 }[d], fill: { color: YOU }, objectName: g + "箭頭 " + d }));
+    if (r.id === "act") s.addShape(SH.leftArrow, { x: bx + z * 0.92, y: by + z * 1.38, w: z * 1.1, h: z * 0.24, fill: { color: ARROW }, objectName: g + "箭" });
+    if (r.id === "block") [[0, 0], [2, 2]].forEach(([c, k]) => s.addText("✕", { shape: SH.ellipse, x: bx + c * z + z * 0.06, y: by + k * z + z * 0.02, w: 0.3, h: 0.3, margin: 0, align: "center", valign: "middle", fontSize: 13, bold: true, color: "FFFFFF", fill: { color: HIT }, objectName: g + "不能踩 " + (c + 1) }));
+    if (r.id === "count") {
+      ["3", "2", "1"].forEach((n, k) => txt(s, n, bx + z, by + k * z, z, z, { align: "center", fontSize: 28, bold: true, color: C.accent1, objectName: g + "步數 " + n }));
+      s.addText("出口 +1", { shape: SH.upArrowCallout, x: bx + z * 0.75, y: TOP + 0.06, w: z * 1.5, h: 0.52, margin: 0, align: "center", valign: "bottom", fontSize: 14, bold: true, color: "FFFFFF", fill: { color: YOU }, lang: "zh-TW", objectName: g + "出口" });
+      txt(s, "入口", bx + z, by + 3 * z + 0.02, z, 0.28, { align: "center", fontSize: 14, bold: true, color: MUTED, objectName: g + "入口" });
+    }
+    s.addText(p.n, { shape: SH.ellipse, x: x + w / 2 - 0.24, y: TOP + 3.34, w: 0.48, h: 0.48, margin: 0, align: "center", valign: "middle", fontSize: 18, bold: true, color: "FFFFFF", fill: { color: p.col }, objectName: g + "順序" });
+    txt(s, r.say.replace("，", "\n").replace("各算", "\n各算"), x + 0.1, TOP + 3.88, w - 0.2, 0.76, { align: "center", valign: "top", fontSize: 21, bold: true, objectName: g + "說明" });
+    if (r.more) txt(s, r.more, x + 0.05, TOP + 4.72, w - 0.1, 0.34, { align: "center", fontSize: 14, color: MUTED, objectName: g + "補充" });
+  });
+  s.addNotes("📌 你先走 ➔ 守衛再動 ➔ 紅格就失敗 ➔ 步數怎麼算\n\n🎙️ 每一步的順序都一樣。第一，你先走一格，上下左右都可以，但不能停在原地，已經走過的格子還能再回去。第二，守衛跟著做一個動作。做完之後，如果你站的格子被打到，就失敗。黑色的深淵和守衛站的格子不能踩。最後是步數：踏進起點算第 1 步，走出出口也算 1 步。\n\n📝 圖上畫的是弓手射箭那一刻。箭會飛過深淵，碰到別的守衛才會停。走出出口那一步不會被打。");
+} else { // 2 怎麼走
+  const s = slide("標題與內容", "題目與玩法", "玩法", pick(ruleHtml, /<h2>(.*?)<\/h2>/, "h2"));
   const w = 3.91, h = 5.2, z = 0.95;
   const P = [
-    { n: "1", say: TALK ? "你先走，可以回頭\n不能原地不動" : "你走一格，不能停", col: YOU, pic: [["", "", ""], ["", "you", ""], ["", "", ""]] },
-    TALK ? { n: "2", say: "守衛再做一個動作\n站在紅格上就失敗", col: HIT, pic: [["", "", ""], ["hit", "hit+you", "archer:W"], ["", "", ""]] }
-      : { n: "2", say: "石像出手，別站紅格", col: HIT, pic: [["", "", ""], ["hit", "hit+you", "hit"], ["", "lion:N", ""]] },
-    TALK ? { n: "✕", say: "不能踩的格子\n黑色深淵、守衛", col: C.text1, pic: [["void", "", ""], ["", "", ""], ["", "", "archer:W"]] }
-      : { n: "✕", say: "這些格子不能踩", col: C.text1, pic: [["void", "", "guard:E"], ["", "pillar", ""], ["monk:W", "", "shade"]] },
+    { n: "1", say: "你走一格，不能停", col: YOU, pic: [["", "", ""], ["", "you", ""], ["", "", ""]] },
+    { n: "2", say: "石像出手，別站紅格", col: HIT, pic: [["", "", ""], ["hit", "hit+you", "hit"], ["", "lion:N", ""]] },
+    { n: "✕", say: "這些格子不能踩", col: C.text1, pic: [["void", "", "guard:E"], ["", "pillar", ""], ["monk:W", "", "shade"]] },
   ];
   P.forEach((p, i) => {
     const x = 0.5 + i * (w + 0.3), g = "規則 " + (i + 1) + "|", bx = x + (w - 3 * z) / 2, by = TOP + 0.35;
@@ -458,12 +481,11 @@ const ruleHtml = section("玩法");
     mini(s, g, bx, by, z, p.pic);
     if (i === 0) [["N", 1, 0], ["E", 2, 1], ["S", 1, 2], ["W", 0, 1]].forEach(([d, c, r]) => s.addShape(SH.upArrow, { x: bx + c * z + z * 0.27, y: by + r * z + z * 0.2, w: z * 0.46, h: z * 0.6, rotate: { N: 0, E: 90, S: 180, W: 270 }[d], fill: { color: YOU }, objectName: g + "箭頭 " + d }));
     s.addText(p.n, { shape: SH.ellipse, x: x + 0.3, y: TOP + 3.72, w: 0.6, h: 0.6, margin: 0, align: "center", valign: "middle", fontSize: 20, bold: true, color: "FFFFFF", fill: { color: p.col }, objectName: g + "順序" });
-    txt(s, p.say, x + 1.05, TOP + 3.42, w - (TALK ? 1.15 : 1.2), 1.2, { fontSize: TALK ? 19 : 20, bold: true, objectName: g + "說明" });
+    txt(s, p.say, x + 1.05, TOP + 3.42, w - 1.2, 1.2, { fontSize: 20, bold: true, objectName: g + "說明" });
   });
   const rules = [...ruleHtml.matchAll(/<li><b>(.*?)<\/b><span>(.*?)<\/span><\/li>/g)].map((m) => plain(m[1]) + "：" + plain(m[2]));
   if (rules.length !== 3) throw new Error("deck.html 的規則解析不完整");
-  s.addNotes(TALK ? "📌 你先走 ➔ 守衛再動 ➔ 紅格就失敗\n\n🎙️ 每一步的順序都一樣。第一，你先走一格，上下左右都可以，但不能停在原地，走過的格子可以再走。第二，守衛跟著做一個動作。做完之後，如果你站的格子被打到，就失敗。黑色的深淵和守衛站的格子不能踩。\n\n📝 圖上畫的是弓手射箭那一刻。箭會飛過深淵，碰到別的守衛才會停。從最上排的出口格再往上走一步就逃出去了，這一步不會被打。"
-    : htmlNotes(ruleHtml) + "\n\n📝 " + rules.join("\n"));
+  s.addNotes(htmlNotes(ruleHtml) + "\n\n📝 " + rules.join("\n"));
 }
 if (!TALK) { // 3 守衛圖鑑（上台版在正式關卡的題目頁說明守衛）
   const s = slide("標題與內容", "題目與玩法", "玩法", "五種守衛、兩種機關：紅格會被打到");
@@ -615,8 +637,13 @@ if (TALK) {
   { // 感謝頁
     const s = slide("封面", "感謝", "古廟逃脫 · 現場解題", "謝謝大家");
     s.addText("歡迎提問", { placeholder: "lede", lang: "zh-TW" });
-    mini(s, "插圖|", 8.0, 1.35, 1.2, [["", "you", "", ""], ["guard:S", "", "", "lion:W"], ["", "", "", ""], ["", "archer:N", "", ""]]);
-    s.addNotes("📌 感謝 ➔ 提問 ➔ 有時間再玩隱藏關卡\n\n🎙️ 我的報告到這裡，謝謝大家。有問題都可以問我。\n\n📝 下一頁是隱藏關卡。時間不夠就停在這一頁；時間夠，再按一下。");
+    if (R.PLAY_URL) { // QR code 在 finish() 補上（產生圖片要等）
+      thanks = s;
+      s.addShape(SH.roundRect, { rectRadius: 0.05, x: 8.0, y: 1.1, w: 4.6, h: 5.3, fill: { color: "FFFFFF" }, objectName: "QR code 底" });
+      txt(s, "掃描玩遊戲", 8.0, 1.25, 4.6, 0.5, { align: "center", fontSize: 24, bold: true, color: "1E2421", objectName: "QR code 標題" });
+      txt(s, R.PLAY_URL.replace("https://", "").replace(/\/$/, ""), 8.0, 5.75, 4.6, 0.45, { align: "center", fontSize: 16, color: "1E2421", objectName: "遊戲網址" });
+    } else mini(s, "插圖|", 8.0, 1.35, 1.2, [["", "you", "", ""], ["guard:S", "", "", "lion:W"], ["", "", "", ""], ["", "archer:N", "", ""]]);
+    s.addNotes("📌 感謝 ➔ 提問 ➔ 有時間再玩隱藏關卡\n\n🎙️ 我的報告到這裡，謝謝大家。有問題都可以問我。" + (R.PLAY_URL ? "想自己玩的話，可以掃這個 QR code，手機就能玩。" : "") + "\n\n📝 下一頁是隱藏關卡。時間不夠就停在這一頁；時間夠，再按一下。");
   }
   for (const { lv, F } of all.filter((x) => !x.lv.route)) { // 隱藏關卡：沒有預設路徑，解答頁只示範其中一種走法
     const L = F.L, sec = lv.tier + "・" + lv.name;
@@ -697,6 +724,7 @@ function timing(clicks, ids) {
 }
 
 async function finish() {
+  if (thanks) thanks.addImage({ data: await QRCode.toDataURL(R.PLAY_URL, { width: 900, margin: 2, errorCorrectionLevel: "M" }), x: 8.4, y: 1.85, w: 3.8, h: 3.8, altText: "QR code：" + R.PLAY_URL, objectName: "QR code" });
   const zip = await JSZip.loadAsync(await pres.write({ outputType: "nodebuffer" }));
   for (const name of Object.keys(zip.files).filter((f) => /^ppt\/theme\/theme\d+\.xml$/.test(f))) {
     let t = await zip.file(name).async("string");
@@ -717,6 +745,7 @@ async function finish() {
     if (anim[i]) xml = xml.replace("</p:clrMapOvr>", "</p:clrMapOvr>" + timing(anim[i], ids));
     zip.file(name, xml);
   }
+  for (const n of Object.keys(zip.files)) if (zip.files[n].dir) delete zip.files[n]; // 資料夾項目會讓部分雲端服務打不開檔案
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
   console.log("✓ " + page + " 頁 → " + path.relative(__dirname, OUT));
