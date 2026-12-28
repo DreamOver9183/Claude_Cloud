@@ -14,8 +14,8 @@
     // 每種守衛的名稱、一句話說明、每個動作的名稱（kind 和 engine.js 的 action() 相同）
     GUARDS: {
       guard: { name: "刀衛", say: "打面前 1 格，再右轉", acts: { attack: "攻擊", turn: "右轉" } },
-      lion: { name: "石獅", say: "蓄力 2 次，掃前方 3 格", acts: { charge: "蓄力", sweep: "橫掃" } },
-      archer: { name: "弓手", say: "拉弓 3 次，一箭射到牆", acts: { charge: "拉弓", shoot: "放箭" } },
+      lion: { name: "石獅", say: "每蓄力 2 步，掃前方 3 格", acts: { charge: "蓄力", sweep: "橫掃" } },
+      archer: { name: "弓手", say: "每拉弓 3 步，射一直線", acts: { charge: "拉弓", shoot: "放箭" } },
     },
     // 四條玩法，順序就是每一步的順序；每句配一張圖，more 是圖下的小字
     PLAY: [
