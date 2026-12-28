@@ -1,0 +1,3 @@
+# Python 快取
+__pycache__/
+*.py[cod]
