@@ -48,6 +48,7 @@ pres.defineSlideMaster({ title: "封面", background: { color: C.background1 }, 
   ph("lede", "body", { x: 0.5, y: 3.5, w: 6.5, h: 0.6, fontSize: 22, color: C.text1 }),
 ] });
 pres.defineSlideMaster({ title: "標題與內容", background: { color: C.background1 }, slideNumber: Object.assign({}, pageNo), objects: [kicker, title] });
+if (TALK) pres.defineSlideMaster({ title: "解答", background: { color: C.background1 }, slideNumber: Object.assign({}, pageNo), objects: [title] }); // 只有關名，沒有小標
 
 /* ---------- 文字處理 ---------- */
 const plain = (h) => h.replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "").replace(/[ \t]*\n[ \t]*/g, "\n").trim();
@@ -80,7 +81,8 @@ function drawMap(s, lv, F, box, opts) {
   const L = F.L, z = box.s, g = (opts.group || "地圖") + "|";
   const at = (i) => { const [x, r] = L.xy(i); return [box.x + x * z, box.y + (L.H - 1 - r) * z]; };
   const label = (t, x, y, w, h, o) => s.addText(t, Object.assign({ x, y, w, h, margin: 0, align: "center", valign: "middle", fontSize: 10, color: MUTED, isTextBox: true, lang: "zh-TW", objectName: g + "標示 " + t }, o));
-  s.addShape(SH.rect, { x: box.x - 0.05, y: box.y - 0.05, w: box.w + 0.1, h: box.h + 0.1, fill: { color: C.text1 }, objectName: g + "底板" });
+  const pad = opts.pad || 0.05; // 外框粗細
+  s.addShape(SH.rect, { x: box.x - pad, y: box.y - pad, w: box.w + 2 * pad, h: box.h + 2 * pad, fill: { color: C.text1 }, objectName: g + "底板" });
   const sight = new Set(), rail = new Map(), monk = new Map();
   for (const e of L.eyes) for (const x of E.line(L, e.cell, e.dir, 0)) sight.add(x);
   for (const m of L.monks) { monk.set(m.cell, m); for (const x of m.cells) rail.set(x, m.fwd === "N" || m.fwd === "S"); }
@@ -242,17 +244,17 @@ function bestWithPlateAt(L, at) {
 const jump = (s, page) => s.addText([{ text: "有人答對：跳到解法 »", options: { hyperlink: { slide: String(page), tooltip: "跳到這一題的解法" }, color: C.accent1, lang: "zh-TW" } }], { x: 9.4, y: 6.98, w: 2.7, h: 0.3, margin: 0, align: "right", valign: "middle", fontSize: 12, isTextBox: true, objectName: "跳到解法" });
 
 // 路線：連線＋每格的步數；走過兩次的格子寫成「1·3」，走出出口也畫一步
-function drawRoute(s, g, L, box, path, color) {
-  const out = path[path.length - 1] === "出口", cells = out ? path.slice(0, -1) : path, z = box.s, seen = {}, d = 0.09, ph = Math.min(0.3, z * 0.72);
+function drawRoute(s, g, L, box, path, color, grow = 1) { // grow：線、圓圈和數字的放大倍率
+  const out = path[path.length - 1] === "出口", cells = out ? path.slice(0, -1) : path, z = box.s, seen = {}, d = 0.09 * grow, ph = Math.min(0.3 * grow, z * 0.72);
   const mid = (k) => { const [cx, row] = L.xy(L.idx(k)); return [box.x + (cx + 0.5) * z, box.y + (L.H - 0.5 - row) * z]; };
   const bar = ([x0, y0], [x1, y1], name) => s.addShape(SH.rect, { x: Math.min(x0, x1) - d / 2, y: Math.min(y0, y1) - d / 2, w: Math.abs(x1 - x0) + d, h: Math.abs(y1 - y0) + d, fill: { color }, objectName: g + name });
   cells.forEach((k, n) => {
     (seen[k] = seen[k] || []).push(n + 1);
     if (n) bar(mid(cells[n - 1]), mid(k), "線 " + (n + 1));
   });
-  const pill = (t, cx, cy, bw, name) => s.addText(t, { shape: SH.roundRect, rectRadius: ph / 2, x: cx - bw / 2, y: cy - ph / 2, w: bw, h: ph, margin: 0, align: "center", valign: "middle", fontSize: 12, bold: true, color: "FFFFFF", fill: { color }, lang: "zh-TW", objectName: g + name });
-  if (out) { const [ex, ey] = mid(cells[cells.length - 1]), oy = box.y - 0.22; bar([ex, ey], [ex, oy], "線 出口"); pill(path.length + " 出口", ex, oy, 0.78, "出口"); }
-  for (const [k, ns] of Object.entries(seen)) { const [cx, cy] = mid(k); pill(ns.join("·"), cx, cy, Math.min(z - 0.04, 0.34) + (ns.length - 1) * 0.12, "步數 " + ns.join("、")); }
+  const pill = (t, cx, cy, bw, name) => s.addText(t, { shape: SH.roundRect, rectRadius: ph / 2, x: cx - bw / 2, y: cy - ph / 2, w: bw, h: ph, margin: 0, align: "center", valign: "middle", fontSize: Math.round(12 * grow), bold: true, color: "FFFFFF", fill: { color }, lang: "zh-TW", objectName: g + name });
+  if (out) { const [ex, ey] = mid(cells[cells.length - 1]), oy = box.y - 0.22 * grow; bar([ex, ey], [ex, oy], "線 出口"); pill(path.length + " 出口", ex, oy, 0.78 * grow, "出口"); }
+  for (const [k, ns] of Object.entries(seen)) { const [cx, cy] = mid(k); pill(ns.join("·"), cx, cy, Math.min(z - 0.04, 0.34 * grow) + (ns.length - 1) * 0.12 * grow, "步數 " + ns.join("、")); }
 }
 // 沒有預設路徑的關卡：從全部最短走法挑最好看懂的一條（重複踩的格子最少，再來轉彎最少）
 function samplePath(lv, L) {
@@ -328,21 +330,21 @@ function puzzlePage(s, lv, L, F) {
     }
   });
 }
-// 解答頁：只放官方解的路線和步數，不解釋過程（過程在講稿）
+// 解答頁：左上關名和「最少 N 步」，其餘空間放大路線圖；過程和讀圖方式都在講稿。回傳要寫進講稿的讀圖說明
 function solutionPage(s, lv, L, F, paths) {
-  const many = paths.length > 1, z = many ? 0.6 : Math.min(0.95, 4.6 / L.H), gap = 0.6, col = [C.accent1, C.accent4, C.accent3], twice = paths.map((p) => p.split(" ").find((k, i, a) => a.indexOf(k) !== i)).find(Boolean);
-  paths.forEach((p, i) => {
-    const g = "官方解" + (many ? " " + (i + 1) : ""), b = { x: many ? 0.67 + i * (L.W * z + gap) : 0.76, y: TOP + 0.45, s: z, w: L.W * z, h: L.H * z };
-    drawMap(s, lv, F, b, { badges: false, bare: true, group: g });
-    drawRoute(s, g + "|", L, b, p.split(" "), col[i]);
-    if (many) txt(s, g, b.x, b.y + b.h + 0.08, b.w, 0.34, { align: "center", fontSize: 16, bold: true, color: col[i], objectName: g + "|名稱" });
+  const many = paths.length > 1, col = [C.accent1, C.accent4, C.accent3];
+  s.addText("最少 " + lv.best + " 步", { shape: SH.roundRect, rectRadius: 0.017, x: 0.5, y: 1.45, w: 3.7, h: 1.1, margin: 10, align: "center", valign: "middle", fontSize: 48, bold: true, color: C.background1, fill: { color: C.accent1 }, lang: "zh-TW", objectName: "答案" });
+  const gap = 0.4, z = many ? (RIGHT - 0.6 - (paths.length - 1) * gap) / (paths.length * L.W) : Math.min(1.369, 5.476 / L.H), w = L.W * z, h = L.H * z, grow = many ? 1.1 : z > 1 ? 1.44 : 1.2;
+  paths.forEach((p, i) => { // 一條：放在右側、上下撐滿；多條：在綠卡下方並排，用顏色區分
+    const g = "官方解" + (many ? " " + (i + 1) : ""), b = many ? { x: 0.55 + i * (w + gap), y: 3.2, s: z, w, h } : { x: 8.734 - w / 2, y: 1.243, s: z, w, h };
+    drawMap(s, lv, F, b, { badges: false, bare: true, group: g, pad: 0.05 * grow });
+    drawRoute(s, g + "|", L, b, p.split(" "), col[i], grow);
   });
-  const x = many ? 0.62 : 0.76 + L.W * z + 0.65, w = RIGHT - x, y = many ? TOP + 0.45 + L.H * z + 0.58 : TOP + 0.4, h = many ? 0.85 : L.H * z - 0.55;
-  const big = "最少 " + lv.best + " 步", small = "官方解，不是唯一解";
-  s.addText([{ text: big, options: { fontSize: many ? 30 : 48, bold: true, breakLine: !many, lang: "zh-TW" } }, { text: (many ? "　　" : "") + small, options: { fontSize: many ? 20 : 22, lang: "zh-TW" } }],
-    { shape: SH.roundRect, rectRadius: 0.05, x, y, w, h, margin: 10, align: "center", valign: "middle", color: C.background1, fill: { color: C.accent1 }, objectName: "答案" });
-  const seen = twice && paths.find((p) => p.split(" ").indexOf(twice) !== p.split(" ").lastIndexOf(twice)).split(" "), ab = twice && [seen.indexOf(twice) + 1, seen.lastIndexOf(twice) + 1];
-  txt(s, "圓圈裡的數字＝第幾步" + (twice ? "；" + ab.join("·") + "＝第 " + ab.join("、") + " 步都在這格" : ""), x, y + h + (many ? 0.06 : 0.16), w, 0.36, { align: "center", fontSize: 14, objectName: "讀圖" });
+  for (const p of paths) {
+    const a = p.split(" "), k = a.find((c, i) => a.indexOf(c) !== i);
+    if (k) { const [m, n] = [a.indexOf(k) + 1, a.lastIndexOf(k) + 1]; return "\n讀圖：圓圈裡有兩個數字，例如 " + m + "·" + n + "，表示第 " + m + " 步和第 " + n + " 步都在這一格。"; }
+  }
+  return "";
 }
 // 備忘稿的開場狀態，同樣不寫第幾步出手
 const FACE = { N: "北（上）", E: "東（右）", S: "南（下）", W: "西（左）" };
@@ -365,7 +367,7 @@ let page = 0;
 function slide(masterName, sec, kick, ttl) {
   page += 1;
   const s = pres.addSlide({ masterName, sectionTitle: sec });
-  s.addText(kick, { placeholder: "kicker", lang: "zh-TW" });
+  if (kick) s.addText(kick, { placeholder: "kicker", lang: "zh-TW" });
   s.addText(ttl, { placeholder: "title", lang: "zh-TW" });
   return s;
 }
@@ -530,13 +532,13 @@ for (const { lv, F } of all.filter((x) => x.lv.route)) {
     s.addNotes(levelNotes(lv, lv.notes.h, lv.notes.hs, lv.hints.map((h, i) => (i + 1) + ". " + h.k + "：" + plain(h.t)).join("\n")));
   }
   if (TALK) { // 解答：只放官方解
-    const s = slide("標題與內容", sec, kick("解答"), lv.name + "：官方解");
+    const s = slide("解答", sec, null, lv.name);
     if (V.routes) {
       const paths = E.solve(L, { maxPaths: 50 }).paths.map((p) => p.join(" ")).sort().join("|");
       if (V.routes.length !== lv.count || V.routes.map((r) => r.path).sort().join("|") !== paths) throw new Error(lv.name + " 的 visual.routes 和窮舉出的最短路線不同");
     }
-    solutionPage(s, lv, L, F, V.routes ? V.routes.map((r) => r.path) : [lv.route]);
-    s.addNotes(levelNotes(lv, lv.notes.a, lv.notes.as, lv.points.map((p, i) => (i + 1) + ". " + plain(p)).join("\n") + (V.routes ? "\n" + V.routes.map((r) => "・" + r.name + "：" + r.path).join("\n") : "")));
+    const read = solutionPage(s, lv, L, F, V.routes ? V.routes.map((r) => r.path) : [lv.route]);
+    s.addNotes(levelNotes(lv, lv.notes.a, lv.notes.as, lv.points.map((p, i) => (i + 1) + ". " + plain(p)).join("\n") + (V.routes ? "\n" + V.routes.map((r, i) => "・" + ["左圖（綠）", "中圖（紫）", "右圖（棕）"][i] + "：" + r.path).join("\n") : "") + read));
   } else { // 解法：短句、路線、時間軸上的「你」一起逐步出現，最後才出現答案
     const s = slide("標題與內容", sec, kick("解法"), lv.name + "：怎麼想到的？");
     const stages = lv.stages.map((t) => Object.assign({}, t));
@@ -607,10 +609,10 @@ if (TALK) {
     if (L.P !== 24) throw new Error(lv.name + " 的週期不是 24 步，備忘稿的對照表要改");
     s.addNotes("📌 " + lv.notes.q.join(" ➔ ") + "\n\n🎙️ " + lv.notes.qs + "\n\n📝 開場狀態：\n" + openings(L) + "\n\n🔒 對答案用（不要投影或唸出來）：沒有預設走法，已用程式確認走得出去：最少 " + lv.best + " 步，光是最短的走法就有 " + lv.count + " 條。\n\n檢查同學的走法：逐步對照下表，那一步站的格子沒有被打到，就算安全（守衛站的格子不能踩；第 25 步起從頭循環）。\n" + hit.join("\n") + "\n\n地圖代碼（可貼進試玩頁工坊）：" + lv.code);
     { // 解答
-      const s = slide("標題與內容", sec, lv.tier + "・解答", lv.name + "：官方解"), path = samplePath(lv, L);
+      const s = slide("解答", sec, null, lv.name), path = samplePath(lv, L);
       if (path !== lv.sample) throw new Error(lv.name + " 的 sample 和示範走法不同，應為：" + path);
-      solutionPage(s, lv, L, F, [path]);
-      s.addNotes("📌 " + lv.notes.a.join(" ➔ ") + "\n\n🎙️ " + lv.notes.as + "\n\n📝 官方解：" + path);
+      const read = solutionPage(s, lv, L, F, [path]);
+      s.addNotes("📌 " + lv.notes.a.join(" ➔ ") + "\n\n🎙️ " + lv.notes.as + "\n\n📝 官方解：" + path + read);
     }
   }
 }
@@ -677,7 +679,7 @@ async function finish() {
     let { xml, ids } = groupShapes(src);
     // 版面配置區都被寫成 Text 0，換成看得懂的名稱（選取窗格與螢幕閱讀器會用到）
     xml = xml.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph\s+idx="(\d+)"[\s\S]*?<\/p:sp>/g, (sp, idx) => {
-      const label = { 100: "章節", 101: "標題", 102: "說明" }[idx];
+      const label = /<p:ph\b[^>]*type="title"/.test(sp) ? "標題" : { 100: "章節", 101: "標題", 102: "說明" }[idx];
       return label ? sp.replace(/(<p:cNvPr id="\d+" name=")[^"]*"/, "$1" + label + '"') : sp;
     });
     if (anim[i]) xml = xml.replace("</p:clrMapOvr>", "</p:clrMapOvr>" + timing(anim[i], ids));
