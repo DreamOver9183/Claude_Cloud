@@ -10,7 +10,7 @@
   "use strict";
   return {
     // 遊戲網址：簡報感謝頁的 QR code 和網頁的靜態說明頁都用它。設成空字串，兩邊就都不放網址
-    PLAY_URL: "https://dreamover9183.github.io/Claude_Cloud/",
+    PLAY_URL: "https://dreamover9183.github.io/temple-escape/",
     // 每種守衛的名稱、一句話說明、每個動作的名稱（kind 和 engine.js 的 action() 相同）
     GUARDS: {
       guard: { name: "刀衛", say: "打面前 1 格，再右轉", acts: { attack: "攻擊", turn: "右轉" } },

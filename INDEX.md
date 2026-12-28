@@ -17,7 +17,7 @@
 | 部分 | 路徑 | 內容 | 入口 | 依賴 |
 | --- | --- | --- | --- | --- |
 | hopscotch | [`temple/hopscotch/`](temple/hopscotch/) | 基礎篇：古廟跳格子陷阱（2 關；刀衛、石獅、弓手） | `index.html` | — |
-| depths | [`temple/depths/`](temple/depths/) | 進階篇：古廟地宮迴廊（上台版簡報的 3 關 + 地宮 3 層；石僧、千里眼、影子、機關）+ 地圖工坊；線上版 <https://dreamover9183.github.io/Claude_Cloud/>（`gh-pages` 分支） | `index.html` | quick（`build.js` 載入其 `src/talk.js`） |
+| depths | [`temple/depths/`](temple/depths/) | 進階篇：古廟地宮迴廊（上台版簡報的 3 關 + 地宮 3 層；石僧、千里眼、影子、機關）+ 地圖工坊；線上版 <https://dreamover9183.github.io/temple-escape/>（另一個 repo：[`temple-escape`](https://github.com/DreamOver9183/temple-escape)） | `index.html` | quick（`build.js` 載入其 `src/talk.js`） |
 | guide | [`temple/guide/`](temple/guide/) | 兩部合併的玩法與解法說明書（14 頁簡報分段） | `index.html` | depths（`build.js` 載入其 `engine.js`、`levels.js` 驗證答案） |
 | trials | [`temple/trials/`](temple/trials/) | 三階試煉：普通、進階、史詩各一關（16／31／60 步，最短路線不只一條）＋ 13 頁 HTML 簡報；簡報產生器 `src/deckgen.js` 與 quick 共用 | `export/古廟三階試煉-簡報.html` | depths（`deckgen.js` 載入其 `engine.js` 驗證；試玩連結開其試玩頁） |
 | quick | [`temple/quick/`](temple/quick/) | 三階速解：另一組普通、進階、史詩（9／17／26 步，給人現場推）＋ 11 頁精簡 HTML 簡報（含提示頁、逐步解法、講者視窗），另有 12 頁圖解版 PPTX 與 9 頁上台版 PPTX（新手教學、正式關卡、感謝頁後的隱藏關卡，每關一頁題目、一頁解答） | `export/古廟三階速解-簡報.html` | depths（規則引擎、說明文字 `rules.js`、試玩頁）、trials（`src/deckgen.js`） |

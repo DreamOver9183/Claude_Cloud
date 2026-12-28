@@ -30,7 +30,7 @@ depends: [quick]
 
 ## 畫面
 
-線上版：<https://dreamover9183.github.io/Claude_Cloud/>（`gh-pages` 分支，內容就是 `export/古廟地宮迴廊.html`）。
+線上版：<https://dreamover9183.github.io/temple-escape/>（放在另一個 repo [`temple-escape`](https://github.com/DreamOver9183/temple-escape)，內容就是 `export/古廟地宮迴廊.html`）。舊網址 <https://dreamover9183.github.io/Claude_Cloud/> 由本 repo 的 `gh-pages` 分支自動轉到新網址。
 
 打開頁面只看得到簡報三關的選關、棋盤和訊息，其他內容都收起來：
 
@@ -43,7 +43,7 @@ depends: [quick]
 
 - 支援下限是 iOS 14.5、Chrome／Edge 87。只用系統字型；`color-mix()` 前面一定要先寫固定色，不用 `inset`、`aspect-ratio`；`build.js` 會檢查。
 - 不能執行程式的地方（例如 iPhone 從「檔案」預覽）會看到靜態頁：網址、玩法圖和三張地圖。遊戲畫好棋盤後才換掉它。
-- 更新線上版：把單一檔案存成 `index.html`，推到 `gh-pages` 分支（分支裡只有它和 `.nojekyll`）。換網址時改 `src/rules.js` 的 `PLAY_URL`，再重跑這裡和 `../quick` 的 build，QR code 會跟著換。
+- 更新線上版：把單一檔案存成 `index.html`，推到 `temple-escape` repo 的 `main` 分支（裡面只有它和 `.nojekyll`）。換網址時改 `src/rules.js` 的 `PLAY_URL`，再重跑這裡和 `../quick` 的 build，QR code 會跟著換。
 
 ## 新守衛與新規則
 
