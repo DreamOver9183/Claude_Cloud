@@ -6,6 +6,7 @@
 // 用法：npm install（第一次），然後
 //   node build_pptx.js           完整版：三關，12 頁
 //   node build_pptx.js --talk    上台版：新手教學、正式關卡、感謝頁、隱藏關卡，每關一頁題目、一頁解答，共 10 頁（關卡讀 src/talk.js）
+//   node build_pptx.js --talk --members <repo 外的名單.txt>   封面填入組員（一行一位：班級 姓名 學號），輸出到名單旁邊，不會動到 export/
 const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
@@ -17,7 +18,12 @@ const R = require("../depths/src/rules.js"); // 上台版的說明文字和網�
 const QRCode = require("qrcode");
 const qr = []; // 要放 QR code 的位置，圖片在 finish() 補上
 const LEVELS = require(TALK ? "./src/talk.js" : "./src/levels.js");
-const OUT = path.join(__dirname, "export", TALK ? "古廟逃脫-上台簡報.pptx" : "古廟三階速解-簡報.pptx");
+// repo 是公開的：名單和填好的簡報都只能放在 repo 外面
+const mi = process.argv.indexOf("--members"), MFILE = mi > 0 ? path.resolve(process.argv[mi + 1] || "") : null;
+if (MFILE && (!TALK || !path.relative(path.join(__dirname, "../.."), MFILE).match(/^(\.\.|[A-Za-z]:)/))) throw new Error("--members 要和 --talk 一起用，而且名單要放在 repo 外面");
+const MEMBERS = MFILE ? fs.readFileSync(MFILE, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim()).map((l) => l.trim().split(/\s+/)) : [];
+MEMBERS.forEach((m) => { if (m.length !== 3) throw new Error("名單每行要是「班級 姓名 學號」：" + m.join(" ")); });
+const OUT = path.join(MFILE ? path.dirname(MFILE) : path.join(__dirname, "export"), TALK ? "古廟逃脫-上台簡報.pptx" : "古廟三階速解-簡報.pptx");
 const FONT = "Microsoft JhengHei"; // Windows 內建，教室電腦也有
 
 /* ---------- 主題 ---------- */
@@ -392,7 +398,9 @@ pres.addSection({ title: "題目與玩法" });
 if (TALK) { // 1 封面：放正式關卡的地圖
   const s = slide("上台封面", "題目與玩法", null, "古廟逃脫");
   s.addShape(SH.rect, { x: 1.1, y: 3.31, w: 4.778, h: 0.05, fill: { color: C.text2 }, objectName: "分隔線" });
-  ["姓名", "學號"].forEach((t, i) => txt(s, t, 1.1 + i * 2.4, 3.416, 2.388, 0.572, { align: "center", fontSize: 28, bold: true, color: "000000", objectName: t })); // 只留欄位名稱：repo 是公開的，不要填真實資料
+  const col = [1.45, 1.45, 1.878], cell = (o) => (v) => ({ text: v, options: Object.assign({ align: "center", valign: "middle", color: C.text1, lang: "zh-TW" }, o) });
+  s.addTable([["班級", "姓名", "學號"].map(cell({ fontSize: 22, bold: true }))].concat(MEMBERS.map((m) => m.map(cell({ fontSize: 20 })))),
+    { x: 1.1, y: 3.45, w: 4.778, colW: col, rowH: [0.52].concat(MEMBERS.map(() => 0.46)), margin: 0, border: { type: "none" }, objectName: "組員" });
   const z = 0.9, { lv, F } = all[1];
   drawMap(s, lv, F, { x: RIGHT - F.L.W * z - 0.05, y: 1.3, s: z, w: F.L.W * z, h: F.L.H * z }, { badges: false });
   s.addNotes("📌 先暖身 ➔ 再正式解題 ➔ 沒人解開再說明\n\n🎙️ 今天請大家幫我逃出古廟：從入口走到出口，最少要幾步？我先用一題簡單的帶大家暖身，再換正式關卡讓大家解。真的沒人解開，就由我來說明怎麼想。\n\n📝 感謝頁之後還有一個隱藏關卡，時間夠再往下按。");
