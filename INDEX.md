@@ -121,6 +121,7 @@
 | 改 B 題的輸入、輸出格式 | [`DataMining/期末專題/suffix-tree/src/main.py`](DataMining/期末專題/suffix-tree/src/main.py) | 同上 |
 | 看參考來源、原版改了哪裡 | [`fp-tree/參考來源與修改說明.md`](DataMining/期末專題/fp-tree/參考來源與修改說明.md)、[`suffix-tree/參考來源與修改說明.md`](DataMining/期末專題/suffix-tree/參考來源與修改說明.md) | 改了核心程式就要同步更新 |
 | 只看演算法本身（精簡程式） | [`DataMining/期末專題/pure-logic/`](DataMining/期末專題/pure-logic/) | 改了要和正式版重新比對結果 |
+| 展示 A 題 min_conf 的作用 | [`fp-tree/src/demo.txt`](DataMining/期末專題/fp-tree/src/demo.txt)（`t2.txt` 去掉商品 1～9） | 在 `fp-tree/src/` 執行 `python main.py demo.txt` |
 | 看 A 題的互動圖解 | [`fp-tree/圖解.html`](DataMining/期末專題/fp-tree/圖解.html)（瀏覽器直接開） | 改了 `fp_growth.py` 要同步改裡面的行號與數字 |
 | 看程式逐行解釋 | [`fp-tree/逐行說明.md`](DataMining/期末專題/fp-tree/逐行說明.md)、[`suffix-tree/逐行說明.md`](DataMining/期末專題/suffix-tree/逐行說明.md) | — |
 
