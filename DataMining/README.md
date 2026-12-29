@@ -3,7 +3,7 @@ id: DataMining
 summary: 資料探勘課程作業；期末專題用 FP-Tree 與 Suffix Tree 查詢交易資料
 tech: [Python]
 entry: [期末專題/README.md]
-status: active
+status: archived
 depends: []
 ---
 
