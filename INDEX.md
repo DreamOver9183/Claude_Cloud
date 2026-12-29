@@ -116,11 +116,12 @@
 | --- | --- | --- |
 | 看題目要求、資料特徵 | [`DataMining/期末專題/README.md`](DataMining/期末專題/README.md) | — |
 | 改 FP-Growth 演算法 | [`DataMining/期末專題/fp-tree/src/fp_growth.py`](DataMining/期末專題/fp-tree/src/fp_growth.py) | `python verify.py`（在 `fp-tree/src/`），再同步改 `fp-tree/逐行說明.md` 的行號 |
-| 改 A 題的輸入、輸出格式 | [`DataMining/期末專題/fp-tree/src/main.py`](DataMining/期末專題/fp-tree/src/main.py) | 同上 |
+| 改 A 題的輸入、輸出格式 | [`DataMining/期末專題/fp-tree/src/main.py`](DataMining/期末專題/fp-tree/src/main.py)；英文完整輸出版 [`main_full.py`](DataMining/期末專題/fp-tree/src/main_full.py)、極簡版 [`main_simple.py`](DataMining/期末專題/fp-tree/src/main_simple.py) | 同上 |
 | 改後綴樹演算法 | [`DataMining/期末專題/suffix-tree/src/stree.py`](DataMining/期末專題/suffix-tree/src/stree.py) | `python verify.py`（在 `suffix-tree/src/`），再同步改 `suffix-tree/逐行說明.md` 的行號 |
 | 改 B 題的輸入、輸出格式 | [`DataMining/期末專題/suffix-tree/src/main.py`](DataMining/期末專題/suffix-tree/src/main.py) | 同上 |
 | 看參考來源、原版改了哪裡 | [`fp-tree/參考來源與修改說明.md`](DataMining/期末專題/fp-tree/參考來源與修改說明.md)、[`suffix-tree/參考來源與修改說明.md`](DataMining/期末專題/suffix-tree/參考來源與修改說明.md) | 改了核心程式就要同步更新 |
 | 只看演算法本身（精簡程式） | [`DataMining/期末專題/pure-logic/`](DataMining/期末專題/pure-logic/) | 改了要和正式版重新比對結果 |
+| 看 A 題的互動圖解 | [`fp-tree/圖解.html`](DataMining/期末專題/fp-tree/圖解.html)（瀏覽器直接開） | 改了 `fp_growth.py` 要同步改裡面的行號與數字 |
 | 看程式逐行解釋 | [`fp-tree/逐行說明.md`](DataMining/期末專題/fp-tree/逐行說明.md)、[`suffix-tree/逐行說明.md`](DataMining/期末專題/suffix-tree/逐行說明.md) | — |
 
 ## 狀態值

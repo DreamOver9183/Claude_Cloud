@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FP-Tree 圖解</title>
+<meta name="claude:search" content="An interactive explainer in Traditional Chinese of the FP-Growth algorithm. The reader steps through counting items, building the FP-Tree, mining conditional patterns and producing association rules, and can type in other transactions and thresholds. Yellow supermarket-flyer look with coloured item discs. Also known as a frequent itemset or market basket analysis visualizer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#17150f);--ink:light-dark(#1d1a12,#f6f0dd);--soft:light-dark(#5d574a,#bdb49c);
+--field:light-dark(#ffd93b,#4a3c05);--card:light-dark(#fff,#211d12);--rule:light-dark(#d9d3c3,#453f2e);
+--red:light-dark(#c9261d,#ff8a7c);--redfill:#c9261d;
+--c0:#c9261d;--c1:#1c57c4;--c2:#1b7a43;--c3:#7a3aa8;--c4:#a34a00;--c5:#0b6d78;--c6:#a3266f;--c7:#4b5563}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.field{background:var(--field)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;font-weight:900}
+h2{font-size:clamp(25px,3.2vw,36px);line-height:1.2;font-weight:900}
+h3{font-size:18px;line-height:1.4;font-weight:700}
+.lead{max-width:44em;margin-top:10px}
+.scroll{overflow-x:auto}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--card);font-weight:700;cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* 舞台 */
+.phases{margin-top:20px}
+.stage{margin-top:12px;background:var(--card);border-radius:14px;padding:clamp(14px,2vw,26px)}
+.say{min-height:6.8em}
+.say p{max-width:46em;margin-top:4px}
+.fn{font-size:14px;color:var(--soft)}
+.ctl{margin-block:12px 16px}
+.ctl input{flex:1 1 140px;height:44px;accent-color:var(--redfill)}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.tx{list-style:none;margin:8px 0 0;padding:0}
+.tx li{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:8px}
+.tx li.on{background:var(--field)}
+.tx b{width:2.2em;font-size:14px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.i{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 7px;border-radius:15px;background:var(--c);color:#fff;font-weight:700;font-size:14px;line-height:1}
+.i.off{background:none;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--soft);text-decoration:line-through}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:8px;align-items:center;margin-top:6px}
+.bar>div{height:18px;position:relative}
+.bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--c,var(--ink))}
+.bar.no i{opacity:.35}
+.bar span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+svg{display:block;max-width:100%;height:auto;margin:auto}
+svg text{font-family:inherit}
+.pats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pat{display:inline-flex;gap:3px;align-items:center;padding:4px 10px 4px 4px;border-radius:20px;border:1.5px solid var(--rule);font-weight:700;font-variant-numeric:tabular-nums}
+.pat .n{margin-left:5px}
+.sub{margin-top:16px}
+.note{color:var(--soft);font-size:14px}
+.edit{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:18px}
+textarea,input[type=number]{width:100%;border:2px solid var(--ink);border-radius:8px;background:var(--card);padding:8px 12px;font-size:16px}
+textarea{height:154px;resize:vertical;display:block}
+label{font-weight:700;display:block;margin-bottom:4px}
+.err{color:var(--red);font-weight:700;min-height:1.7em}
+/* 規則 */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:22px}
+.formula{font-size:18px;font-weight:700;margin-top:6px}
+.rule{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.6em;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.rule.no{opacity:.45}
+.rule strong{font-size:18px;text-align:right;font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.y{background:var(--ink)}
+#rules{max-height:470px;overflow-y:auto;padding-right:8px}
+/* 真實資料 */
+.cells{display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:3px;margin-top:14px}
+.cells i{aspect-ratio:1;border-radius:3px;border:1.5px solid var(--ink);opacity:.35}
+.cells i.y{background:var(--redfill);border-color:var(--redfill);opacity:1}
+.big{font-size:clamp(40px,6vw,64px);font-weight:900;line-height:1.05}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.grow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5em;gap:10px;align-items:center;margin-top:8px;font-variant-numeric:tabular-nums}
+.grow i{display:block;height:24px;background:var(--redfill);border-radius:0 4px 4px 0;min-width:2px}
+.fix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin-top:24px}
+.fix p{margin-top:4px}
+.cmp{display:grid;grid-template-columns:4em minmax(0,1fr) 4.4em;gap:10px;align-items:center;margin-top:8px;font-variant-numeric:tabular-nums}
+.cmp i{display:block;height:22px;border-radius:0 4px 4px 0;background:var(--soft);min-width:2px}
+.cmp.ok i{background:var(--redfill)}
+figure{margin:12px 0 0}figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+@media(max-width:980px){.panes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panes>.t{grid-column:1/-1;order:-1}.panes.p0>.t{order:1}}
+@media(max-width:640px){.panes,.edit,.two,.fix{grid-template-columns:minmax(0,1fr)}.panes.mine>#side{order:-1}.figs{grid-template-columns:minmax(0,1fr);gap:18px}.say{min-height:12em}.cells{grid-template-columns:repeat(14,minmax(0,1fr))}.rule{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.4em;gap:8px}.dots i{width:16px;height:16px}}
+</style>
+</head>
+<body>
+<header class="band field"><div class="in">
+<h1>FP-Tree 怎麼找出常一起買的商品</h1>
+<p class="lead">把交易壓成一棵樹，再從樹上往根走，就能找出所有頻繁組合。按「下一步」看它怎麼運作。</p>
+<div class="row phases" id="phases"></div>
+<div class="stage">
+  <div class="say" aria-live="polite"><h3 id="ttl"></h3><p id="txt"></p><p class="fn" id="fn"></p></div>
+  <div class="row ctl">
+    <button id="prev">上一步</button><button id="next" class="main">下一步</button><button id="play">播放</button>
+    <input type="range" id="seek" min="0" value="0" aria-label="步驟">
+    <span id="pos"></span>
+  </div>
+  <div class="panes" id="panes">
+    <section><h3>交易</h3><ul class="tx" id="tx"></ul></section>
+    <section class="t"><h3 id="treeT">FP-Tree</h3><div id="tree"></div></section>
+    <section id="side"></section>
+  </div>
+</div>
+<div class="edit">
+  <div><label for="data">換成自己的交易（一行一筆，商品用逗號或空白分開）</label><textarea id="data" spellcheck="false"></textarea></div>
+  <div><label for="min">min_supp（次數）</label><input type="number" id="min" min="1" max="12" inputmode="numeric">
+    <p class="err" id="err" role="status"></p>
+    <div class="row" id="presets"></div></div>
+</div>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+<h2>信賴度：買了前項的人，有多少也買後項</h2>
+<div class="two">
+  <div>
+    <p>每個圓點是一筆「有買前項」的交易，塗滿代表同一筆也買了後項。塗滿的比例就是信賴度。</p>
+    <p class="formula">conf(X→Y) = supp(X∪Y) ÷ supp(X)</p>
+    <p style="margin-top:20px"><label for="conf">min_conf：<span id="confV"></span></label>
+    <input type="range" id="conf" min="0" max="100" step="5" value="70" style="width:100%;height:44px;accent-color:var(--redfill)"></p>
+    <p><b id="ruleN"></b></p>
+    <p class="note" style="margin-top:8px">規則來自上方目前的交易資料。同一組商品換方向，信賴度可能不同，因為分母換了。程式：generate_association_rules()，第 203 行。</p>
+  </div>
+  <div id="rules" tabindex="0" aria-label="關聯規則"></div>
+</div>
+</div></section>
+
+<section class="band field"><div class="in">
+<h2>老師的 t2.txt：59 筆交易都有完整的 1～9</h2>
+<div class="two">
+  <div><p>每一格是一筆交易，共 154 筆。紅色的 59 筆同時包含商品 1 到 9；其餘交易一個都沒有。</p>
+  <div class="cells" id="cells" role="img" aria-label="154 筆交易中有 59 筆包含完整的 1 到 9"></div></div>
+  <div><p>輸入 0.3 時，門檻是 154 × 0.3 = 46.2，進位成 47 次。只有 1～9 達標，所以整棵樹只剩一條路：</p>
+  <figure><div id="chain"></div></figure>
+  <p style="margin-top:14px">單一路徑不必再遞迴，直接列出所有組合即可。</p></div>
+</div>
+<div class="figs">
+  <div><div class="big">511</div><p>組頻繁項目集：9 個商品各自「選或不選」，扣掉全都不選，2⁹ − 1。</p></div>
+  <div><div class="big">18,660</div><p>條規則：每個商品放前項、後項或不用，再扣掉前項或後項為空的情況，3⁹ − 2×2⁹ + 1。</p></div>
+  <div><div class="big">100%</div><p>1～9 之間任意互推的信賴度，因為它們永遠一起出現。</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>門檻調低，結果會暴增</h2>
+<p class="lead">t2.txt 在不同 min_supp 下的頻繁項目集數量。門檻低於 10%（15 次以下）時，程式會先跟你確認。</p>
+<div id="grow" style="margin-top:16px"></div>
+<p class="note" style="margin-top:12px">15 次時規則有 1,044,960 條（min_conf 0.9）。同樣算到 15 次，FP-Growth 花 0.11 秒，逐層列舉的暴力法花 35.4 秒（本機單次實測）。</p>
+</div></section>
+
+<section class="band field"><div class="in">
+<h2>原版套件會算錯的四個地方</h2>
+<p class="lead">核心改寫自 Evan Dempsey 的 pyfpgrowth 1.0（ISC 授權）。程式裡以 [修正1]～[修正4] 標示。</p>
+<div class="fix">
+  <div><h3>修正 1：同一筆的重複商品只算一次</h3><p>支持度數的是「幾筆交易」。商品 71 在 46 筆交易裡出現，但有些交易買了不只一個。</p><div id="f1"></div></div>
+  <div><h3>修正 2：次數相同時，順序也要固定</h3><p>a、b 都出現 4 次，但兩筆寫 a,b，兩筆寫 b,a。門檻 3 次：</p>
+    <figure><div id="f2"></div><figcaption>左：{a,b} 被拆成 2＋2，兩邊都不到 3，於是漏掉。右：同一條路上是 4，正確找到。</figcaption></figure></div>
+  <div><h3>修正 3：別漏掉商品自己</h3><p>條件樹有分岔時，原版忘了把後綴商品本身加進結果。t2.txt 門檻 15 次時，少了 15 個單一商品，例如 {15}、{31}、{41}。</p></div>
+  <div><h3>修正 4：同一前項可以有很多規則</h3><p>原版用 dict 以前項當 key，1→2 會被 1→3 蓋掉。改用 list 才能全部保留（門檻 46 次、min_conf 0.9）。</p><div id="f4"></div></div>
+</div>
+</div></section>
+</main>
+
+<script>
+{
+/* ==algo== 純函式，不碰畫面 */
+const parse=s=>s.split(/\n/).map(l=>l.replace(/^[^:：]*[:：]/,'').split(/[,，、\s]+/).filter(Boolean)).filter(t=>t.length);
+const cmp=(f)=>(a,b)=>f.get(b)-f.get(a)||(a<b?-1:a>b?1:0);
+function grow(db,min,suffix=[],out=[]){            // db: [[商品陣列, 次數]]
+  const f=new Map();
+  for(const [t,c] of db)for(const x of t)f.set(x,(f.get(x)||0)+c);
+  for(const [x,c] of [...f])if(c<min)f.delete(x);
+  const order=[...f.keys()].sort(cmp(f));
+  for(const x of [...order].reverse()){
+    const set=[x,...suffix];
+    out.push({set,count:f.get(x)});
+    const k=order.indexOf(x),base=[];
+    for(const [t,c] of db)if(t.includes(x)){const p=t.filter(y=>f.has(y)&&order.indexOf(y)<k);if(p.length)base.push([p,c])}
+    grow(base,min,set,out);
+  }
+  return out;
+}
+function tree(paths){                              // paths: [[已排序商品, 次數]]
+  const root={item:null,count:0,kids:[],key:'',up:null};
+  for(const [t,c] of paths){let n=root;for(const x of t){
+    let k=n.kids.find(z=>z.item===x);
+    if(!k){k={item:x,count:0,kids:[],key:n.key+'\u0001'+x,up:n};n.kids.push(k)}
+    k.count+=c;n=k}}
+  return root;
+}
+const all=n=>[n,...n.kids.flatMap(all)];
+function rules(pats){
+  const key=s=>[...s].sort().join('\u0001'),m=new Map(pats.map(p=>[key(p.set),p.count])),r=[];
+  for(const {set,count} of pats)for(let b=1;b<(1<<set.length)-1;b++){
+    const a=set.filter((_,i)=>b>>i&1),c=set.filter((_,i)=>!(b>>i&1));
+    r.push({a,c,both:count,base:m.get(key(a)),conf:count/m.get(key(a))})}
+  return r.sort((x,y)=>y.conf-x.conf||y.both-x.both||x.a.length-y.a.length);
+}
+/* ==/algo== */
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PRE={
+ '5 筆小例子':{d:'A,B,C\nA,B,D\nA,B\nA,C\nB,C',m:2},
+ '課本 9 筆':{d:'I1,I2,I5\nI2,I4\nI2,I3\nI1,I2,I4\nI1,I3\nI2,I3\nI1,I3\nI1,I2,I3,I5\nI1,I2,I3',m:2},
+ '含重複商品':{d:'A,A,B\nA,B,B,C\nB,C\nA,C,C\nA,B,C,D',m:2}};
+let st={d:PRE['5 筆小例子'].d,m:2,s:4,c:70},M,timer;
+
+const col=x=>`var(--c${M.color.get(x)??7})`;
+const chip=(x,off)=>`<span class="i${off?' off':''}" style="--c:${col(x)}">${esc(x)}</span>`;
+const pat=p=>`<span class="pat">${M.sort(p.set).map(x=>chip(x)).join('')}<span class="n">${p.count} 次</span></span>`;
+const setTx=s=>'{'+M.sort(s).join(', ')+'}';
+
+function model(raw,min){
+  const T=raw.map(t=>[...new Set(t)]),cnt=new Map();
+  T.forEach(t=>t.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1)));
+  const items=[...cnt.keys()].sort(cmp(cnt)),freq=items.filter(x=>cnt.get(x)>=min);
+  if(raw.length>12)return{err:'最多 12 筆交易，畫面才看得清楚。'};
+  if(freq.length>8)return{err:'達標的商品超過 8 種，請提高 min_supp。'};
+  if(!freq.length)return{err:'沒有商品達到這個門檻，請降低 min_supp。'};
+  if(items.some(x=>x.length>4))return{err:'商品名稱請在 4 個字以內。'};
+  const sorted=T.map(t=>freq.filter(x=>t.includes(x)));
+  const m={raw,T,cnt,items,freq,sorted,min,color:new Map(freq.map((x,i)=>[x,i])),
+    full:tree(sorted.map(t=>[t,1])),pats:grow(T.map(t=>[t,1]),min)};
+  m.sort=s=>[...s].sort((a,b)=>freq.indexOf(a)-freq.indexOf(b));
+  const S=[],dup=raw.some((t,i)=>t.length>T[i].length),n=T.length;
+  S.push({ph:0,k:0,mode:'raw',ttl:'數每個商品出現在幾筆交易',txt:'支持度就是「包含這個商品的交易筆數」。'+(dup?'同一筆裡重複的商品只算一次，所以多出來的已劃掉。':'每筆交易裡，一個商品最多算一次。'),fn:'find_frequent_items()，第 61 行'});
+  const bad=items.filter(x=>cnt.get(x)<min);
+  S.push({ph:0,k:0,mode:'cut',ttl:'刪掉不到 '+min+' 次的商品',txt:bad.length?bad.join('、')+' 沒達標。單獨都不常見，和別人組合只會更少見，所以可以直接丟掉。':'這份資料的商品全都達標，沒有東西要刪。',fn:'find_frequent_items()，第 67 行'});
+  S.push({ph:1,k:0,mode:'sort',ttl:'每筆交易依次數由多到少重排',txt:'全部交易都用同一套順序：'+freq.join(' → ')+'。常見的排前面，開頭才容易重疊，樹會比較小。',fn:'build_fptree()，第 86 行'});
+  sorted.forEach((t,i)=>{
+    const old=new Set(all(tree(sorted.slice(0,i).map(x=>[x,1]))).map(z=>z.key));let k='',share=0;
+    for(const x of t){k+='\u0001'+x;if(old.has(k))share++}
+    S.push({ph:1,k:i+1,mode:'sort',on:i,ttl:`插入 T${i+1}：${t.join(' → ')||'（沒有達標商品）'}`,
+      txt:!t.length?'這筆沒有達標的商品，直接略過。':(share?`前 ${share} 個節點已經存在，次數各加 1。`:'開頭沒有可共用的節點。')+(t.length>share?`再長出 ${t.length-share} 個新節點，次數是 1。`:'這筆不需要新節點。'),fn:'insert_tree()，第 91 行'})});
+  for(const x of [...freq].reverse()){
+    const N=all(m.full).filter(z=>z.item===x),base=N.map(z=>{const p=[];for(let u=z.up;u.item!==null;u=u.up)p.unshift(u.item);return{p,c:z.count}});
+    const c=new Map();base.forEach(b=>b.p.forEach(y=>c.set(y,(c.get(y)||0)+b.c)));
+    const got=m.pats.filter(p=>p.set[p.set.length-1]===x),has=base.some(b=>b.p.length);
+    S.push({ph:2,k:n,mode:'sort',item:x,base,ttl:`挖 ${x}：從每個 ${x} 節點往根走`,
+      txt:has?`樹上有 ${N.length} 個 ${x} 節點。往上走經過的商品，就是和 ${x} 一起買的東西；次數要用 ${x} 節點的次數。`:`${x} 直接接在根下面，上面沒有其他商品。`,fn:'mine_sub_trees()，第 165–178 行'});
+    if(has)S.push({ph:2,k:n,mode:'sort',item:x,base,cond:c,got,ttl:`挖 ${x}：把這些路徑當成新的小資料`,
+      txt:`重新數次數，達到 ${min} 次的留下來建「條件樹」，再用同樣方法挖一次。找到的組合都接上 ${x}。`,fn:'mine_sub_trees()，第 180 行，遞迴'});
+    else S[S.length-1].got=got;
+  }
+  S.push({ph:3,k:n,mode:'sort',done:1,ttl:`完成：共 ${m.pats.length} 組頻繁項目集`,txt:'原始交易只讀兩遍：數次數一遍、建樹一遍，之後都只查樹。Apriori 則要先產生大量候選組合，再一一回頭數。',fn:'find_frequent_patterns()，第 191 行'});
+  m.steps=S;return m;
+}
+
+function draw(full,o={}){                          // full 決定位置，o.count 決定顯示哪些節點
+  const dx=o.dx||86,dy=o.dy||82,r=o.r||22;let leaf=0;const P=new Map();
+  (function put(n,d){n.kids.forEach(k=>put(k,d+1));
+    const x=n.kids.length?(P.get(n.kids[0]).x+P.get(n.kids[n.kids.length-1]).x)/2:dx*(leaf+++.5);P.set(n,{x,d})})(full,0);
+  const depth=Math.max(...[...P.values()].map(p=>p.d)),W=Math.max(leaf*dx,o.minW||220),H=depth*dy+r*2+14,off=(W-leaf*dx)/2;
+  const X=n=>P.get(n).x+off,Y=n=>P.get(n).d*dy+r+5,vis=n=>n.item===null||(o.count?o.count.has(n.key):true);
+  let e='',v='',l='';const N=all(full).filter(vis);
+  for(const n of N){
+    if(n.up){const h=o.edge?.has(n.key);
+      e+=`<line x1="${X(n.up)}" y1="${Y(n.up)}" x2="${X(n)}" y2="${Y(n)}" stroke="var(--${h?'red':'soft'})" stroke-width="${h?6:2}"/>`}
+    const c=n.item===null?'':o.count?o.count.get(n.key):n.count,dim=o.dim&&n.item!==null&&!o.dim.has(n.key);
+    v+=n.item===null?`<circle cx="${X(n)}" cy="${Y(n)}" r="${r}" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="${X(n)}" y="${Y(n)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${esc(o.root||'根')}</text>`
+     :(dim?`<circle cx="${X(n)}" cy="${Y(n)}" r="${r}" fill="var(--card)"/>`:'')+`<g opacity="${dim?.3:1}"><circle cx="${X(n)}" cy="${Y(n)}" r="${r}" fill="${o.fill?o.fill(n.item):col(n.item)}"/><text x="${X(n)}" y="${Y(n)+6}" text-anchor="middle" font-size="${n.item.length>2?13:17}" font-weight="700" fill="#fff">${esc(n.item)}</text><text x="${X(n)+r+4}" y="${Y(n)+6}" font-size="17" font-weight="900" fill="var(--ink)">${c}</text></g>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W*(o.z||1.15)}" role="img" aria-label="${esc(o.label||'FP-Tree')}">${e}${l}${v}</svg>`;
+}
+
+function render(){
+  const S=M.steps,s=S[st.s],names=['數次數','建樹','挖掘','結果'];
+  $('phases').innerHTML=names.map((x,i)=>`<button data-p="${i}" aria-pressed="${s.ph===i}">${x}</button>`).join('');
+  $('ttl').textContent=s.ttl;$('txt').textContent=s.txt;$('fn').textContent='對應程式：'+s.fn;
+  $('seek').max=S.length-1;$('seek').value=st.s;$('pos').textContent=`${st.s+1} / ${S.length}`;
+  $('prev').disabled=!st.s;$('next').disabled=st.s===S.length-1;
+  $('tx').innerHTML=M.raw.map((t,i)=>{
+    const seen=new Set(),cells=s.mode==='sort'?M.sorted[i].map(x=>chip(x)):t.map(x=>{const d=seen.has(x);seen.add(x);return chip(x,d||s.mode==='cut'&&!M.color.has(x))});
+    return `<li class="${s.on===i?'on':''}"><b>T${i+1}</b><span class="chips">${cells.join('')||'<span class="note">無</span>'}</span></li>`}).join('');
+  $('panes').className='panes'+(s.ph===0?' p0':s.ph>1?' mine':'');
+  $('treeT').textContent=s.k?'FP-Tree':'FP-Tree（還沒開始插入）';
+  // 樹
+  const cur=tree(M.sorted.slice(0,s.k).map(t=>[t,1])),count=new Map(all(cur).filter(n=>n.item!==null).map(n=>[n.key,n.count]));
+  let edge=new Set(),dim=null;
+  if(s.on!=null){let k='';for(const x of M.sorted[s.on]){k+='\u0001'+x;edge.add(k)}}
+  if(s.item!=null){all(M.full).filter(n=>n.item===s.item).forEach(n=>{for(let u=n;u.item!==null;u=u.up)edge.add(u.key)});dim=edge}
+  $('tree').innerHTML=draw(M.full,{count,edge,dim,label:s.ttl});
+  // 右欄
+  let h='';
+  if(s.ph<2){const mx=Math.max(...M.cnt.values());
+    h='<h3>出現在幾筆交易</h3>'+M.items.map(x=>{const c=M.cnt.get(x),no=s.mode!=='raw'&&c<M.min;
+      return `<div class="bar${no?' no':''}" style="--c:${col(x)}">${chip(x,no)}<div><i style="width:${c/mx*100}%"></i></div><span>${c}</span></div>`}).join('')+`<p class="note" style="margin-top:8px">門檻 ${M.min} 次</p>`}
+  else if(s.ph===2){
+    h=`<h3>條件模式基（往上走的路徑）</h3>`+s.base.map(b=>`<div class="row" style="margin-top:6px">${b.p.length?b.p.map(x=>chip(x)).join(''):'<span class="note">到根了，沒有路徑</span>'}<b>× ${b.c}</b></div>`).join('');
+    if(s.cond){const keep=M.freq.filter(x=>s.cond.get(x)>=M.min).sort(cmp(s.cond));
+      h+=`<div class="sub"><h3>重新數次數</h3>`+M.freq.filter(x=>s.cond.has(x)).map(x=>{const c=s.cond.get(x),no=c<M.min;return `<span class="pat" style="margin:6px 6px 0 0">${chip(x,no)}<span class="n">${c} 次${no?'，刪除':''}</span></span>`}).join('')+'</div>';
+      if(keep.length)h+=`<div class="sub"><h3>${esc(s.item)} 的條件樹</h3>${draw(tree(s.base.map(b=>[keep.filter(x=>b.p.includes(x)),b.c])),{z:.85,minW:180,root:s.item,label:s.item+' 的條件樹'})}</div>`}
+    if(s.got)h+=`<div class="sub"><h3>找到 ${s.got.length} 組</h3><div class="pats">${s.got.map(pat).join('')}</div></div>`}
+  else h=`<h3>全部頻繁項目集</h3><div class="pats">${[...M.pats].sort((a,b)=>a.set.length-b.set.length||b.count-a.count).map(pat).join('')}</div>`;
+  $('side').innerHTML=h;
+}
+function ruleView(){
+  const R=rules(M.pats),c=st.c/100,ok=R.filter(r=>r.conf>=c-1e-9);
+  $('confV').textContent=st.c+'%';
+  $('ruleN').textContent=R.length?`${R.length} 條候選規則，留下 ${ok.length} 條`:'沒有兩項以上的頻繁組合，所以沒有規則。';
+  $('rules').innerHTML=R.slice(0,60).map(r=>`<div class="rule${r.conf>=c-1e-9?'':' no'}"><span class="chips">${M.sort(r.a).map(x=>chip(x)).join('')}<b>→</b>${M.sort(r.c).map(x=>chip(x)).join('')}</span><span class="dots" role="img" aria-label="${r.base} 筆中有 ${r.both} 筆">${Array.from({length:r.base},(_,i)=>`<i class="${i<r.both?'y':''}"></i>`).join('')}</span><strong>${Math.round(r.conf*100)}%</strong></div>`).join('')+(R.length>60?`<p class="note">其餘 ${R.length-60} 條未列出</p>`:'');
+}
+function load(keep){
+  const raw=parse($('data').value),min=+$('min').value;
+  const m=!raw.length?{err:'請至少輸入一筆交易。'}:!Number.isInteger(min)||min<1?{err:'min_supp 請輸入 1 以上的整數。'}:model(raw,min);
+  $('err').textContent=m.err||'';
+  if(m.err)return;                                 // 輸入有誤時保留上一次的畫面
+  M=m;st.d=$('data').value;st.m=min;st.s=keep?Math.min(st.s,M.steps.length-1):0;stop();render();ruleView();
+}
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='播放'};
+const go=i=>{st.s=Math.max(0,Math.min(M.steps.length-1,i));render()};
+$('prev').onclick=()=>{stop();go(st.s-1)};$('next').onclick=()=>{stop();go(st.s+1)};
+$('seek').oninput=e=>{stop();go(+e.target.value)};
+$('play').onclick=()=>{if(timer)return stop();if(st.s===M.steps.length-1)go(0);$('play').textContent='暫停';
+  timer=setInterval(()=>{go(st.s+1);if(st.s===M.steps.length-1)stop()},2600)};
+$('phases').onclick=e=>{const b=e.target.closest('button');if(b){stop();const p=+b.dataset.p;go(M.steps.findIndex(s=>s.ph===p));$('phases').children[p].focus()}};
+$('presets').innerHTML=Object.keys(PRE).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('presets').onclick=e=>{const p=PRE[e.target.dataset.k];if(p){$('data').value=p.d;$('min').value=p.m;load()}};
+$('data').oninput=$('min').oninput=()=>load();
+$('conf').oninput=e=>{st.c=+e.target.value;ruleView()};
+
+function fixed(){
+  const Y=new Set([2,11,16,18,23,26,29,30,31,32,34,35,36,40,41,43,48,53,55,56,57,61,66,69,74,75,79,81,82,83,84,86,90,91,94,97,100,102,109,111,114,116,119,121,125,126,127,128,129,130,134,139,141,144,145,148,149,151,154]);
+  $('cells').innerHTML=Array.from({length:154},(_,i)=>`<i class="${Y.has(i+1)?'y':''}" title="T${String(i+1).padStart(3,'0')}"></i>`).join('');
+  let c='';for(let i=0;i<9;i++){const x=24+(i%5)*88,y=26+(i/5|0)*76;
+    if(i<8)c+=i===4?`<path d="M${x} ${y}V${y+38}H24V${y+76}" fill="none" stroke="var(--ink)" stroke-width="3"/>`:`<line x1="${x}" y1="${y}" x2="${x+88}" y2="${y}" stroke="var(--ink)" stroke-width="3"/>`;}
+  for(let i=0;i<9;i++){const x=24+(i%5)*88,y=26+(i/5|0)*76;c+=`<circle cx="${x}" cy="${y}" r="20" fill="var(--redfill)"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${i+1}</text><text x="${x+24}" y="${y-7}" font-size="14" font-weight="700" fill="var(--ink)">59</text>`}
+  $('chain').innerHTML=`<svg viewBox="0 0 424 128" width="480" style="margin:0" role="img" aria-label="單一路徑 1 到 9，每個節點次數都是 59">${c}</svg>`;
+  $('grow').innerHTML=[[47,511],[46,512],[30,581],[20,6733],[15,28733]].map(([m,n])=>`<div class="grow"><span>${m} 次</span><div><i style="width:${n/28733*100}%"></i></div><b>${n.toLocaleString('en-US')}</b></div>`).join('');
+  const cmpRow=(a,b,fmt)=>[['原版',a,''],['修正後',b,' ok']].map(([l,n,k])=>`<div class="cmp${k}"><span>${l}</span><div><i style="width:${n/Math.max(a,b)*100}%"></i></div><b>${n.toLocaleString('en-US')}</b></div>`).join('');
+  $('f1').innerHTML=cmpRow(53,46);$('f4').innerHTML=cmpRow(510,18660);
+  const fill=x=>x==='a'?'var(--c0)':'var(--c1)',o={fill,minW:200,z:1,dx:90,dy:68};
+  $('f2').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div>${draw(tree([[['a','b'],2],[['b','a'],2]]),{...o,label:'順序不固定，拆成兩條路'})}</div><div>${draw(tree([[['a','b'],4]]),{...o,label:'順序固定，合成一條路'})}</div></div>`;
+}
+const start=d=>{if(d&&d.d)st={...st,...d};$('data').value=st.d;$('min').value=st.m;$('conf').value=st.c;load(1);if(!M){$('data').value=PRE['5 筆小例子'].d;$('min').value=2;load()}fixed()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>st);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>

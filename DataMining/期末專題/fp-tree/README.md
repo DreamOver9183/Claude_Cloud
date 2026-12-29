@@ -7,8 +7,11 @@
 | 檔案 | 內容 |
 | --- | --- |
 | [`src/main.py`](src/main.py) | 互動查詢介面：讀資料、詢問門檻、印出結果、存檔 |
+| [`src/main_full.py`](src/main_full.py) | 另一個查詢介面：英文、不存檔、結果全部印出（不受 20 筆限制，門檻低也不會先確認） |
+| [`src/main_simple.py`](src/main_simple.py) | 極簡版：輸入兩個門檻就印出全部結果，沒有防呆（只讀 `t2.txt`，按 Ctrl+C 離開） |
 | [`src/fp_growth.py`](src/fp_growth.py) | FP-Growth 核心（改寫自 pyfpgrowth，修正 4 個問題） |
 | [`src/verify.py`](src/verify.py) | 驗證工具：用暴力法算標準答案，逐一比對（不是作業要求） |
+| [`圖解.html`](圖解.html) | 互動圖解：逐步播放數次數、建樹、挖掘、產生規則，可換成自己的交易；用瀏覽器直接開啟 |
 | [`逐行說明.md`](逐行說明.md) | `fp_growth.py` 和 `main.py` 的逐行說明 |
 | [`參考來源與修改說明.md`](參考來源與修改說明.md) | 參考的程式與論文；原版改了哪裡、怎麼改（附修改前後程式碼與行號對照） |
 
@@ -22,6 +25,8 @@
 cd src
 python main.py                 # 讀預設的 t2.txt
 python main.py 其他資料.txt     # 讀別的檔案（格式：交易編號:商品,商品,…）
+python main_full.py            # 英文介面、完整輸出
+python main_simple.py          # 極簡版：輸入 → 完整輸出
 python verify.py               # 驗證：預設門檻 46、30、20 次
 python verify.py 15 12         # 指定門檻（次數）；門檻越低暴力法越慢
 ```
@@ -77,4 +82,4 @@ min_conf（0～1，Enter 只看頻繁項目集）> 0.8
 ## 注意事項
 
 - 規則數量隨門檻下降暴增，主要來自 1～9 這組 59 筆交易共有的商品：任意子集互推都是 100% 信賴度。
-- `逐行說明.md` 的行號對應目前版本的程式；修改程式後要同步更新。
+- `逐行說明.md` 的行號對應目前版本的程式；修改程式後要同步更新。`圖解.html` 也寫了函式名稱、行號和 `t2.txt` 的實測數字，同樣要更新。
