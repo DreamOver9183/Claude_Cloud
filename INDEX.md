@@ -7,7 +7,7 @@
 
 | ID | 路徑 | 一句話 | 技術 | 狀態 | 關鍵字 |
 | --- | --- | --- | --- | --- | --- |
-| `temple` | [`temple/`](temple/) | 古廟逃脫：石像邏輯謎題系列 | HTML、Node、Python | stable | 古廟 謎題 邏輯 石像 解題 說明書 簡報 地圖工坊 三階試煉 三階速解 普通 進階 史詩 |
+| `temple` | [`temple/`](temple/) | 古廟逃脫：石像邏輯謎題系列 | HTML、Node、Python | archived | 古廟 謎題 邏輯 石像 解題 說明書 簡報 地圖工坊 三階試煉 三階速解 普通 進階 史詩 |
 | `black-myth-wukong` | [`black-myth-wukong/`](black-myth-wukong/) | 黑神話：悟空 真結局與 Steam 全成就攻略爬取（每個網頁一份 Markdown，簡中附繁中版） | Python | stable | 黑神話 悟空 攻略 真結局 二郎神 成就 Steam 爬蟲 Markdown 簡繁轉換 |
 | `Arduino_class` | [`Arduino_class/`](Arduino_class/) | 嵌入式系統課作業，依週次分資料夾 | Arduino C++、Kotlin、Node | active | Arduino ESP32-S3 BLE 藍牙 LED 語音 Android App 簡報 作業 繳交 week11 CH10 week12 WiFi 配網 AP Preferences |
 | `DataMining` | [`DataMining/`](DataMining/) | 資料探勘課作業；期末專題用 FP-Tree、Suffix Tree 查詢交易資料 | Python | archived | 資料探勘 期末專題 FP-Tree FP-Growth 頻繁項目集 關聯規則 min_supp min_conf Suffix Tree 後綴樹 McCreight t2.txt 逐行說明 |
